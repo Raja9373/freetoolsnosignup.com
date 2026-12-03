@@ -1,135 +1,53 @@
 @import "tailwindcss";
 
 @theme {
-  --color-royal-navy: #0A1931;
-  --color-royal-navy-dark: #060F1E;
-  --color-royal-gold: #C5A059;
-  --color-royal-gold-light: #F7F3EB;
-  --color-royal-gold-border: #E8DCBE;
-  --color-slate-subtle: #475569;
-  
-  --color-navy-950: #060F1E;
-  --color-navy-900: #0A1931;
-  --color-navy-850: #0E2242;
-  --color-navy-800: #142D54;
-  --color-navy-700: #1B3968;
-  
-  --color-brand-blue: #0A1931;
-  --color-brand-blue-hover: #142D54;
-  --color-brand-blue-light: #F8FAFC;
-  --color-brand-blue-border: #E2E8F0;
-  
-  --color-page-bg: #F8FAFC;
-  --color-card-bg: #FFFFFF;
-  --color-card-tinted: #FFFFFF;
-  
-  --color-border-subtle: #E2E8F0;
-  --color-border-hover: #CBD5E1;
-  --color-border-accent: #E2E8F0;
+  --color-royal-navy: #0A1633;
+  --color-royal-navy-light: #13254D;
+  --color-royal-gold: #C9A227;
+  --color-royal-gold-dark: #A68216;
+  --color-soft-ivory: #FAF8F3;
+  --color-pure-white: #FFFFFF;
+  --color-studio-blue: #1D4ED8;
+  --color-studio-purple: #7C3AED;
+  --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
-  body {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-    background-color: #F8FAFC;
-    color: #0F172A;
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-body);
+    background-color: #FAF8F3;
+    color: #0A1633;
   }
 
-  h1, h2, .font-serif-royal {
-    font-family: 'Instrument Serif', 'Playfair Display', Georgia, serif;
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
     letter-spacing: -0.02em;
   }
+
+  button, a, select, input, textarea {
+    outline-color: #C9A227;
+  }
 }
 
-/* Royal Premium Modern Card Surfaces */
-.modern-card {
-  background-color: #FFFFFF;
-  border: 1px solid #E2E8F0;
-  box-shadow: 0 4px 24px rgba(10, 25, 49, 0.04), 0 1px 2px rgba(10, 25, 49, 0.03);
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
-.modern-card:hover {
-  border-color: #CBD5E1;
-  box-shadow: 0 12px 32px rgba(10, 25, 49, 0.08), 0 2px 6px rgba(10, 25, 49, 0.04);
-  transform: translateY(-2px);
+.studio-card {
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms ease;
 }
 
-.modern-card-interactive {
-  background-color: #FFFFFF;
-  border: 1px solid #E2E8F0;
-  box-shadow: 0 4px 24px rgba(10, 25, 49, 0.04), 0 1px 2px rgba(10, 25, 49, 0.03);
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+.studio-card:hover {
+  transform: translateY(-3px);
 }
 
-.modern-card-interactive:hover {
-  transform: translateY(-2px);
-  border-color: #0A1931;
-  box-shadow: 0 14px 36px -4px rgba(10, 25, 49, 0.10), 0 2px 6px rgba(10, 25, 49, 0.04);
+@media (prefers-reduced-motion: reduce) {
+  .studio-card,
+  .studio-card:hover {
+    transition: none;
+    transform: none;
+  }
 }
-
-/* Royal Navy Primary Action Buttons */
-.btn-brand-primary {
-  background: #0A1931;
-  color: #FFFFFF;
-  font-weight: 600;
-  border: 1px solid #0A1931;
-  box-shadow: 0 2px 8px rgba(10, 25, 49, 0.15);
-  transition: all 0.2s ease;
-}
-
-.btn-brand-primary:hover {
-  background: #142D54;
-  border-color: #142D54;
-  box-shadow: 0 4px 16px rgba(10, 25, 49, 0.22);
-  transform: translateY(-1px);
-}
-
-.btn-brand-primary:active {
-  transform: translateY(0);
-}
-
-.btn-brand-gold {
-  background: #C5A059;
-  color: #0A1931;
-  font-weight: 700;
-  border: 1px solid #B89246;
-  box-shadow: 0 2px 8px rgba(197, 160, 89, 0.25);
-  transition: all 0.2s ease;
-}
-
-.btn-brand-gold:hover {
-  background: #D4AF67;
-  box-shadow: 0 4px 14px rgba(197, 160, 89, 0.35);
-  transform: translateY(-1px);
-}
-
-
-/* Custom subtle scrollbars */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.35);
-  border-radius: 9999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.65);
-}
-
-.category-pill {
-  user-select: none !important;
-  -webkit-user-select: none !important;
-  cursor: pointer;
-  pointer-events: auto;
-}
-
-

@@ -1,58 +1,55 @@
 const fs = require('fs');
 const path = require('path');
 
-const tools = require('../src/data/tools.json');
-const domain = 'https://www.freetoolsnosignup.com';
-const lastmod = '2026-09-15';
+const domain = 'https://freetoolsnosignup.com';
+const lastmod = new Date().toISOString().split('T')[0];
 
-const keyPages = [
-  { loc: `${domain}/`, priority: '1.0', changefreq: 'weekly' },
-  { loc: `${domain}/pdf-tools`, priority: '0.9', changefreq: 'weekly' },
-  { loc: `${domain}/image-tools`, priority: '0.9', changefreq: 'weekly' },
-  { loc: `${domain}/calculators`, priority: '0.9', changefreq: 'weekly' },
-  { loc: `${domain}/job-ats`, priority: '0.9', changefreq: 'weekly' },
-  { loc: `${domain}/tool/custom-notion-template-database-builder`, priority: '0.9', changefreq: 'weekly' },
+const corePages = [
+  { loc: `${domain}/`, priority: '1.0', changefreq: 'daily' },
+  { loc: `${domain}/pdf-studio`, priority: '0.95', changefreq: 'weekly' },
+  { loc: `${domain}/writing-studio`, priority: '0.95', changefreq: 'weekly' },
+  { loc: `${domain}/gif-studio`, priority: '0.95', changefreq: 'weekly' },
+  { loc: `${domain}/about`, priority: '0.6', changefreq: 'monthly' },
+  { loc: `${domain}/contact`, priority: '0.6', changefreq: 'monthly' },
+  { loc: `${domain}/privacy`, priority: '0.5', changefreq: 'monthly' },
+  { loc: `${domain}/terms`, priority: '0.5', changefreq: 'monthly' },
 ];
 
-// Tool URLs (4753 tools)
-const toolUrls = tools.map((tool) => ({
-  loc: `${domain}/tool/${tool.slug || tool.id}`,
-  priority: '0.8',
-  changefreq: 'weekly'
+const toolSlugs = [
+  // PDF Studio (20)
+  'merge-pdf', 'split-pdf', 'compress-pdf', 'edit-pdf', 'pdf-to-word',
+  'word-to-pdf', 'jpg-to-pdf', 'pdf-to-jpg', 'rotate-pdf', 'delete-pages',
+  'extract-pages', 'sign-pdf', 'protect-pdf', 'unlock-pdf', 'watermark-pdf',
+  'pdf-to-excel', 'pdf-to-ppt', 'pdf-to-text', 'add-page-numbers', 'repair-pdf',
+  // Writing & SEO Studio (20)
+  'plagiarism-checker', 'paraphrase-tool', 'ai-writer', 'grammar-checker', 'word-counter',
+  'article-rewriter', 'text-to-speech', 'ai-detector', 'backlink-checker', 'keyword-density-checker',
+  'meta-tag-generator', 'sitemap-generator', 'robots-txt-generator', 'seo-score-checker', 'domain-authority-checker',
+  'youtube-title-generator', 'hashtag-generator', 'case-converter', 'lorem-ipsum-generator', 'password-generator',
+  // GIF & Video Studio (20)
+  'video-to-gif', 'gif-maker', 'gif-editor', 'gif-crop', 'gif-resize',
+  'gif-compress', 'gif-to-mp4', 'mp4-to-gif', 'video-trimmer', 'video-compressor',
+  'video-to-mp3', 'meme-generator', 'add-text-to-gif', 'gif-reverser', 'gif-speed-changer',
+  'video-rotator', 'video-merger', 'video-to-webp', 'webp-to-gif', 'screen-recorder',
+];
+
+const toolUrls = toolSlugs.map((slug) => ({
+  loc: `${domain}/tool/${slug}`,
+  priority: '0.85',
+  changefreq: 'weekly',
 }));
 
-const allUrls = [...keyPages, ...toolUrls];
-console.log(`Generating sitemap with ${allUrls.length} URLs (6 pages + ${toolUrls.length} tools)...`);
+const allUrls = [...corePages, ...toolUrls];
 
-let sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-`;
-
+let sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
 for (const item of allUrls) {
-  sitemapXml += `  <url>
-    <loc>${item.loc}</loc>
-    <lastmod>${lastmod}</lastmod>
-    <changefreq>${item.changefreq}</changefreq>
-    <priority>${item.priority}</priority>
-  </url>
-`;
+  sitemapXml += `  <url>\n    <loc>${item.loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${item.changefreq}</changefreq>\n    <priority>${item.priority}</priority>\n  </url>\n`;
 }
-
 sitemapXml += `</urlset>\n`;
 
-// Write public/sitemap.xml
 fs.writeFileSync(path.join(__dirname, '../public/sitemap.xml'), sitemapXml, 'utf-8');
-console.log(`Written public/sitemap.xml with ${allUrls.length} URLs.`);
 
-// Also generate sitemap-index.xml
-const sitemapIndexXml = `<?xml version="1.0" encoding="UTF-8"?>
-<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <sitemap>
-    <loc>${domain}/sitemap.xml</loc>
-    <lastmod>${lastmod}</lastmod>
-  </sitemap>
-</sitemapindex>
-`;
+const sitemapIndexXml = `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <sitemap>\n    <loc>${domain}/sitemap.xml</loc>\n    <lastmod>${lastmod}</lastmod>\n  </sitemap>\n</sitemapindex>\n`;
 
 fs.writeFileSync(path.join(__dirname, '../public/sitemap-index.xml'), sitemapIndexXml, 'utf-8');
-console.log(`Written public/sitemap-index.xml.`);
+console.log(`Generated clean sitemap with ${allUrls.length} URLs (8 core pages + 60 verified tools).`);
