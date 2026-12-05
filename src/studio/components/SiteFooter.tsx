@@ -1,17 +1,19 @@
 import React from 'react';
-import type { UIStrings } from '../i18n';
+import { buildLocalizedPath, type LangCode, type UIStrings } from '../i18n';
 
 interface SiteFooterProps {
+  lang: LangCode;
   t: UIStrings;
   onNavigate: (path: string) => void;
 }
 
-export const SiteFooter: React.FC<SiteFooterProps> = ({ t, onNavigate }) => {
+export const SiteFooter: React.FC<SiteFooterProps> = ({ lang, t, onNavigate }) => {
   const links = [
-    { label: t.footerAbout, path: '/about' },
-    { label: t.footerContact, path: '/contact' },
-    { label: t.footerPrivacy, path: '/privacy' },
-    { label: t.footerTerms, path: '/terms' },
+    { label: t.navBlog, path: buildLocalizedPath('/blog', lang) },
+    { label: t.footerAbout, path: buildLocalizedPath('/about', lang) },
+    { label: t.footerContact, path: buildLocalizedPath('/contact', lang) },
+    { label: t.footerPrivacy, path: buildLocalizedPath('/privacy', lang) },
+    { label: t.footerTerms, path: buildLocalizedPath('/terms', lang) },
   ];
 
   return (
@@ -20,7 +22,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ t, onNavigate }) => {
         <div className="text-sm font-medium text-white/90">
           © {new Date().getFullYear()} {t.footerCopyright}
         </div>
-        <nav aria-label="Footer" className="flex items-center gap-6 text-sm">
+        <nav aria-label="Footer" className="flex flex-wrap items-center justify-center gap-5 sm:gap-6 text-sm">
           {links.map((item) => (
             <a
               key={item.path}

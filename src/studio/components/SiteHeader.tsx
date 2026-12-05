@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { Search, Globe, X, ArrowRight } from 'lucide-react';
-import { LANGUAGES, type LangCode, type UIStrings } from '../i18n';
-import { STUDIO_TOOLS, getLocalizedToolName, getLocalizedToolDesc } from '../toolsCatalog';
+import { LANGUAGES, buildLocalizedPath, type LangCode, type UIStrings } from '../i18n';
+import { STUDIO_TOOLS, getLocalizedToolName, getLocalizedToolDesc, type StudioId } from '../toolsCatalog';
 import { ToolIcon } from './ToolIcon';
 
 interface SiteHeaderProps {
@@ -47,24 +47,24 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
     }).slice(0, 8);
   }, [query, lang]);
 
-  const studioLabel = (studio: 'pdf' | 'writing' | 'gif') => t.studios[studio].title;
+  const studioLabel = (studio: StudioId) => t.studios[studio].title;
 
   return (
     <header className="sticky top-0 z-40 bg-[#FFFFFF]/95 backdrop-blur-md border-b border-[#0A1633]/10">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4 sm:gap-8">
+      <div className="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2.5 sm:gap-6">
         {/* Zone 1: Brand Wordmark */}
         <a
-          href="/"
+          href={buildLocalizedPath('/', lang)}
           onClick={(e) => {
             e.preventDefault();
-            onNavigate('/');
+            onNavigate(buildLocalizedPath('/', lang));
           }}
-          className="flex items-center gap-2.5 whitespace-nowrap shrink-0 group focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="flex items-center gap-2 whitespace-nowrap shrink-0 group focus-visible:outline-2 focus-visible:outline-offset-2"
           aria-label="freetoolsnosignup.com home"
         >
           <svg
-            width="30"
-            height="30"
+            width="28"
+            height="28"
             viewBox="0 0 32 32"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
@@ -75,16 +75,16 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
             <path d="M9 11H23V14.2H12.6V16.6H20.4V19.6H12.6V23.5H9V11Z" fill="#FFFFFF" />
             <rect x="19" y="20" width="4" height="3.5" rx="0.8" fill="#C9A227" />
           </svg>
-          <span className="font-display font-extrabold text-[15px] sm:text-lg tracking-tight text-[#0A1633]">
+          <span className="font-display font-extrabold text-[13px] sm:text-lg tracking-tight text-[#0A1633]">
             freetoolsnosignup<span className="text-[#C9A227]">.com</span>
           </span>
         </a>
 
         {/* Zone 2: Big Search Bar */}
-        <div ref={searchBoxRef} className="relative flex-1 max-w-xl">
+        <div ref={searchBoxRef} className="relative flex-1 min-w-0 max-w-xl">
           <div className="relative flex items-center">
             <Search
-              className="w-4 h-4 text-[#0A1633]/50 absolute start-3.5 pointer-events-none"
+              className="w-4 h-4 text-[#0A1633]/50 absolute start-3 pointer-events-none"
               aria-hidden="true"
             />
             <input
@@ -97,14 +97,14 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
               }}
               placeholder={t.searchPlaceholder}
               aria-label={t.searchPlaceholder}
-              className="w-full h-10 ps-10 pe-9 rounded-xl bg-[#FAF8F3] border border-[#0A1633]/15 text-sm text-[#0A1633] placeholder:text-[#0A1633]/45 focus:bg-white focus:border-[#C9A227] focus:ring-2 focus:ring-[#C9A227]/25 transition-colors"
+              className="w-full h-9 sm:h-10 ps-9 pe-8 rounded-xl bg-[#FAF8F3] border border-[#0A1633]/15 text-xs sm:text-sm text-[#0A1633] placeholder:text-[#0A1633]/45 focus:bg-white focus:border-[#C9A227] focus:ring-2 focus:ring-[#C9A227]/25 transition-colors"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery('')}
                 aria-label="Clear search"
-                className="absolute end-2.5 p-1 text-[#0A1633]/50 hover:text-[#0A1633] cursor-pointer"
+                className="absolute end-2 p-1 text-[#0A1633]/50 hover:text-[#0A1633] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -126,7 +126,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
                         onClick={() => {
                           setIsOpen(false);
                           setQuery('');
-                          onNavigate(`/tool/${tool.slug}`);
+                          onNavigate(buildLocalizedPath(`/tool/${tool.slug}`, lang));
                         }}
                         className="w-full px-4 py-3 flex items-center justify-between gap-3 text-start hover:bg-[#FAF8F3] transition-colors cursor-pointer"
                       >
@@ -137,6 +137,8 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
                                 ? 'bg-[#1D4ED8]/10 text-[#1D4ED8]'
                                 : tool.studio === 'writing'
                                 ? 'bg-[#C9A227]/15 text-[#9A7812]'
+                                : tool.studio === 'notion'
+                                ? 'bg-[#111111] text-white'
                                 : 'bg-[#7C3AED]/10 text-[#7C3AED]'
                             }`}
                           >
@@ -161,24 +163,37 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
           )}
         </div>
 
-        {/* Zone 3: Clean Language Switcher (10 Languages, Zero Duplicates) */}
-        <div className="relative flex items-center shrink-0">
-          <Globe
-            className="w-4 h-4 text-[#0A1633]/60 absolute start-3 pointer-events-none"
-            aria-hidden="true"
-          />
-          <select
-            aria-label="Language"
-            value={lang}
-            onChange={(e) => onChangeLang(e.target.value as LangCode)}
-            className="h-10 ps-9 pe-3 rounded-xl bg-white border border-[#0A1633]/15 text-xs sm:text-sm font-medium text-[#0A1633] hover:border-[#0A1633]/35 focus:border-[#C9A227] focus:ring-2 focus:ring-[#C9A227]/25 cursor-pointer whitespace-nowrap"
+        {/* Zone 3: Top Menu Blog Link + Language Switcher */}
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <a
+            href={buildLocalizedPath('/blog', lang)}
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate(buildLocalizedPath('/blog', lang));
+            }}
+            className="px-2.5 sm:px-3.5 h-9 sm:h-10 inline-flex items-center rounded-xl border border-[#0A1633]/12 hover:border-[#C9A227] bg-white text-xs sm:text-sm font-semibold text-[#0A1633] hover:text-[#1D4ED8] transition-colors whitespace-nowrap shrink-0"
           >
-            {LANGUAGES.map((item) => (
-              <option key={item.code} value={item.code}>
-                {item.nativeName}
-              </option>
-            ))}
-          </select>
+            {t.navBlog}
+          </a>
+
+          <div className="relative flex items-center shrink-0">
+            <Globe
+              className="w-4 h-4 text-[#0A1633]/60 absolute start-2.5 pointer-events-none"
+              aria-hidden="true"
+            />
+            <select
+              aria-label="Language"
+              value={lang}
+              onChange={(e) => onChangeLang(e.target.value as LangCode)}
+              className="h-9 sm:h-10 ps-8 pe-2 sm:pe-3 rounded-xl bg-white border border-[#0A1633]/15 text-xs sm:text-sm font-medium text-[#0A1633] hover:border-[#0A1633]/35 focus:border-[#C9A227] focus:ring-2 focus:ring-[#C9A227]/25 cursor-pointer whitespace-nowrap max-w-[92px] sm:max-w-none"
+            >
+              {LANGUAGES.map((item) => (
+                <option key={item.code} value={item.code}>
+                  {item.nativeName}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
       </div>
     </header>

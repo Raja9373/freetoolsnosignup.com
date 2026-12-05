@@ -1,9 +1,5 @@
 User-agent: *
 Allow: /
-
-# Sitemap location
-Sitemap: https://freetoolsnosignup.com/sitemap.xml
-
-# Disallow private areas if any
 Disallow: /api/
-Disallow: /admin/
+
+Sitemap: https://freetoolsnosignup.com/sitemap.xml

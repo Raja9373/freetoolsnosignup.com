@@ -24,8 +24,9 @@ export default defineConfig(() => {
       target: 'es2020',
       outDir: 'dist',
       emptyOutDir: true,
-      sourcemap: true,
+      sourcemap: false,
       minify: 'esbuild',
+      cssMinify: 'esbuild',
       chunkSizeWarningLimit: 1500,
       rollupOptions: {
         output: {
@@ -47,9 +48,9 @@ export default defineConfig(() => {
                 return 'vendor-docs';
               }
             }
-          }
-        }
-      }
+          },
+        },
+      },
     },
     server: {
       hmr: process.env.DISABLE_HMR !== 'true',

@@ -12,15 +12,32 @@ import {
   VolumeX,
   AlertCircle,
   Loader2,
+  BookOpen,
+  ArrowRight,
+  Printer,
+  Plus,
+  Trash2,
+  Mic,
 } from 'lucide-react';
-import type { LangCode, UIStrings } from '../i18n';
+import { LANGUAGES, buildLocalizedPath, type LangCode, type UIStrings } from '../i18n';
 import {
   getToolsByStudio,
   getLocalizedToolName,
   getLocalizedToolDesc,
   type StudioTool,
 } from '../toolsCatalog';
+import { getRelatedArticlesForTool } from '../blog/blogIndex';
+import type { NotionPreviewBlock, NotionTodoItem } from '../engines/notionEngine';
+import type {
+  AvatarStyle,
+  BgRemovalMode,
+  ImagePromptResult,
+  PassportPhotoResult,
+  PassportSizePreset,
+} from '../engines/browserAiImageEngine';
 import { ToolIcon } from '../components/ToolIcon';
+import { AdSlot } from '../components/AdSlot';
+import { trackToolEvent } from '../analytics';
 
 interface ToolWorkspacePageProps {
   tool: StudioTool;
@@ -56,6 +73,11 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
   const [includeSymbols, setIncludeSymbols] = useState(true);
   const [disallowPaths, setDisallowPaths] = useState('/admin/\n/private/');
   const [sitemapUrl, setSitemapUrl] = useState('https://freetoolsnosignup.com/sitemap.xml');
+  const [sortOrder, setSortOrder] = useState<'az' | 'za' | 'short' | 'long' | 'num' | 'shuffle'>('az');
+  const [schemaType, setSchemaType] = useState('Article');
+  const [urlInput, setUrlInput] = useState('https://freetoolsnosignup.com');
+  const [imageUrl, setImageUrl] = useState('https://freetoolsnosignup.com/og-preview.png');
+  const [reverseMode, setReverseMode] = useState<'chars' | 'words' | 'lines'>('chars');
 
   // PDF & Media options
   const [angle, setAngle] = useState(90);
@@ -64,6 +86,11 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
   const [watermarkText, setWatermarkText] = useState('CONFIDENTIAL');
   const [signatureText, setSignatureText] = useState('Your Name');
   const [pageNumberPos, setPageNumberPos] = useState<'bottom-center' | 'bottom-right' | 'top-right'>('bottom-center');
+  const [headerText, setHeaderText] = useState('Confidential Report');
+  const [footerText, setFooterText] = useState('freetoolsnosignup.com');
+  const [htmlMarkup, setHtmlMarkup] = useState('');
+  const [splitPagesPerPart, setSplitPagesPerPart] = useState(2);
+  const [maxSizeKb, setMaxSizeKb] = useState(500);
   const [topText, setTopText] = useState('WHEN IT WORKS');
   const [bottomText, setBottomText] = useState('WITHOUT SIGNUP');
   const [gifWidth, setGifWidth] = useState(360);
@@ -75,6 +102,47 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
   const [cropMode, setCropMode] = useState<'square' | 'landscape' | 'portrait'>('square');
   const [filter, setFilter] = useState<'none' | 'grayscale' | 'bright' | 'contrast' | 'warm'>('contrast');
 
+  // Notion Studio options
+  const [templateCategory, setTemplateCategory] = useState<'Student' | 'Blogger' | 'Business' | 'To-Do' | 'Habit Tracker' | 'Content Calendar'>('Student');
+  const [notionTitle, setNotionTitle] = useState('Weekly Project & Focus Hub');
+  const [heading1, setHeading1] = useState('1. Primary Goals');
+  const [heading2, setHeading2] = useState('2. Action Checklist');
+  const [heading3, setHeading3] = useState('3. Notes & References');
+  const [checklistItems, setChecklistItems] = useState('Define weekly milestone\nDraft project outline\nComplete 60m focus sprint\nReview notes & deadlines\nPrepare next week plan');
+  const [coverColor, setCoverColor] = useState<'navy' | 'gold' | 'purple' | 'blue'>('navy');
+  const [coverSubtitle, setCoverSubtitle] = useState('Organized Notes, Goals & Weekly Focus');
+  const [todoInput, setTodoInput] = useState('');
+  const [todoItems, setTodoItems] = useState<NotionTodoItem[]>([
+    { id: 't1', text: 'Finish top priority deliverable', done: true },
+    { id: 't2', text: 'Reply to key client messages', done: false },
+    { id: 't3', text: 'Review tomorrow’s schedule', done: false },
+  ]);
+  const [habits, setHabits] = useState<string[]>([
+    'Morning Walk (30m)',
+    'Deep Focus Work (90m)',
+    'Read 20 Pages',
+    'Drink 2L Water',
+    'Zero Refined Sugar',
+    'Journal 5 Minutes',
+    'Sleep 8 Hours',
+  ]);
+  const [monthName, setMonthName] = useState('January');
+  const [plannerDate, setPlannerDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [timeSlots, setTimeSlots] = useState('07:00 AM — Morning Routine\n09:00 AM — Deep Work Block 1\n11:00 AM — Team Sync & Messages\n01:00 PM — Lunch & Walk\n02:30 PM — Deep Work Block 2\n05:00 PM — Wrap Up & Plan Tomorrow');
+  const [plannerTasks, setPlannerTasks] = useState('Complete main project deliverable\nSend weekly progress update\n30 minutes exercise');
+  const [platform, setPlatform] = useState<'YouTube' | 'Instagram' | 'Blog'>('YouTube');
+  const [contentTopic, setContentTopic] = useState('Free Browser Productivity Tools');
+  const [resumeName, setResumeName] = useState('Alex Rivera');
+  const [resumeRole, setResumeRole] = useState('Product Designer & Web Developer');
+  const [resumeSkills, setResumeSkills] = useState('TypeScript, React, UI Design, SEO, Product Strategy');
+  const [resumeExperience, setResumeExperience] = useState('Senior Product Builder — Launched fast web tools used by 50k+ monthly visitors\nUI Systems Lead — Boosted onboarding completion by 34%\nPublished technical guides and templates');
+  const [studySubjects, setStudySubjects] = useState('Mathematics, Physics, Computer Science');
+  const [examDate, setExamDate] = useState(() => new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10));
+  const [studyHours, setStudyHours] = useState(4);
+  const [monthlyIncome, setMonthlyIncome] = useState(4000);
+  const [currency, setCurrency] = useState('$');
+  const [expensesText, setExpensesText] = useState('Housing / Rent: 1200\nGroceries: 420\nUtilities & Internet: 140\nTransport: 150\nSubscriptions: 60\nPersonal & Dining: 250');
+
   // Execution & Output states
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -85,7 +153,32 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
   const [downloadFilename, setDownloadFilename] = useState<string>('');
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [previewKind, setPreviewKind] = useState<'image' | 'video' | 'audio' | null>(null);
+  const [notionPreview, setNotionPreview] = useState<{
+    title?: string;
+    subtitle?: string;
+    blocks: NotionPreviewBlock[];
+  } | null>(null);
   const [copied, setCopied] = useState(false);
+
+  // Browser AI Image & TTS upgrade states
+  const [bgMode, setBgMode] = useState<BgRemovalMode>('neural');
+  const [bgSensitivity, setBgSensitivity] = useState(48);
+  const [bgPreviewChoice, setBgPreviewChoice] = useState<'transparent' | 'white' | 'custom'>('transparent');
+  const [bgPreviewColor, setBgPreviewColor] = useState('#0A1633');
+  const [sharpenAmount, setSharpenAmount] = useState(55);
+  const [originalCompareUrl, setOriginalCompareUrl] = useState<string | null>(null);
+  const [compareSplit, setCompareSplit] = useState(50);
+  const [avatarStyle, setAvatarStyle] = useState<AvatarStyle>('cartoon');
+  const [passportPreset, setPassportPreset] = useState<PassportSizePreset>('35x45mm');
+  const [passportWhiteBg, setPassportWhiteBg] = useState(true);
+  const [passportOffset, setPassportOffset] = useState(0);
+  const [passportResult, setPassportResult] = useState<PassportPhotoResult | null>(null);
+  const [promptResult, setPromptResult] = useState<ImagePromptResult | null>(null);
+  const [copiedPromptKey, setCopiedPromptKey] = useState<'midjourney' | 'dalle' | 'sd' | null>(null);
+  const [ttsVoice, setTtsVoice] = useState<'neutral' | 'warm-female' | 'deep-male' | 'crisp-presenter' | 'calm-storyteller' | 'bright-assistant'>('neutral');
+  const [ttsLang, setTtsLang] = useState<LangCode>(lang);
+  const [ttsSpeed, setTtsSpeed] = useState(1);
+  const [isRecordingTts, setIsRecordingTts] = useState(false);
 
   // Screen Recorder state
   const [isRecording, setIsRecording] = useState(false);
@@ -93,8 +186,14 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
   const streamRef = useRef<MediaStream | null>(null);
 
   const revokePreview = () => {
-    if (previewUrl) {
-      URL.revokeObjectURL(previewUrl);
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    if (originalCompareUrl) URL.revokeObjectURL(originalCompareUrl);
+    if (passportResult) {
+      URL.revokeObjectURL(passportResult.singleUrl);
+      URL.revokeObjectURL(passportResult.sheetUrl);
+    }
+    if (promptResult) {
+      URL.revokeObjectURL(promptResult.originalUrl);
     }
   };
 
@@ -112,15 +211,45 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
       return null;
     });
     setPreviewKind(null);
+    setNotionPreview(null);
+    setOriginalCompareUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return null;
+    });
+    setPassportResult((prev) => {
+      if (prev) {
+        URL.revokeObjectURL(prev.singleUrl);
+        URL.revokeObjectURL(prev.sheetUrl);
+      }
+      return null;
+    });
+    setPromptResult((prev) => {
+      if (prev) URL.revokeObjectURL(prev.originalUrl);
+      return null;
+    });
+    setBgPreviewChoice('transparent');
+    setCompareSplit(50);
+    setTtsLang(lang);
+    if (tool.slug === 'youtube-thumbnail-downloader') {
+      setUrlInput('');
+    } else if (!urlInput) {
+      setUrlInput('https://freetoolsnosignup.com');
+    }
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
     }
+    trackToolEvent('tool_opened', {
+      tool_slug: tool.slug,
+      tool_name: tool.name,
+      studio: tool.studio,
+      language: lang,
+    });
     return () => {
       if (streamRef.current) {
         streamRef.current.getTracks().forEach((tr) => tr.stop());
       }
     };
-  }, [tool.slug]);
+  }, [tool.slug, tool.name, tool.studio, lang]);
 
   const handleReset = () => {
     revokePreview();
@@ -135,6 +264,10 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
     setDownloadFilename('');
     setPreviewUrl(null);
     setPreviewKind(null);
+    setNotionPreview(null);
+    setOriginalCompareUrl(null);
+    setPassportResult(null);
+    setPromptResult(null);
     if (fileInputRef.current) fileInputRef.current.value = '';
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
@@ -146,6 +279,13 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
     const list = Array.from(incoming);
     setFiles(tool.multiple ? [...files, ...list] : [list[0]]);
     setError(null);
+    trackToolEvent('file_uploaded', {
+      tool_slug: tool.slug,
+      tool_name: tool.name,
+      studio: tool.studio,
+      language: lang,
+      file_count: list.length,
+    });
   };
 
   const handleProcess = async () => {
@@ -162,6 +302,11 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           signatureText,
           passwordNote: textOverlay,
           pageNumberPos,
+          headerText,
+          footerText,
+          htmlMarkup,
+          splitPagesPerPart,
+          maxSizeKb,
         });
         revokePreview();
         setDownloadBlob(res.blob);
@@ -175,9 +320,109 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           setPreviewUrl(null);
           setPreviewKind(null);
         }
+      } else if (
+        tool.slug === 'background-remover' ||
+        tool.slug === 'image-upscaler' ||
+        tool.slug === 'ai-profile-picture-maker' ||
+        tool.slug === 'image-to-prompts' ||
+        tool.slug === 'passport-photo-maker'
+      ) {
+        if (!files.length) {
+          throw new Error('Please upload an image photo first.');
+        }
+        const aiImg = await import('../engines/browserAiImageEngine');
+        revokePreview();
+        setNotionPreview(null);
+        setPassportResult(null);
+        setPromptResult(null);
+        setOriginalCompareUrl(null);
+
+        if (tool.slug === 'background-remover') {
+          const res = await aiImg.removeBackgroundBrowser(files[0], {
+            sensitivity: bgSensitivity,
+            mode: bgMode,
+          });
+          setDownloadBlob(res.blob);
+          setDownloadFilename(res.filename);
+          setPreviewUrl(res.previewUrl);
+          setPreviewKind('image');
+          setOriginalCompareUrl(res.originalUrl);
+          setOutputText('');
+          setMetrics([
+            { label: 'Engine', value: res.modeUsed === 'neural' ? 'WebAssembly AI' : 'Instant Canvas' },
+            { label: 'Dimensions', value: `${res.width}×${res.height}` },
+            { label: 'Format', value: 'Transparent PNG' },
+          ]);
+          setSummary(res.summary);
+        } else if (tool.slug === 'image-upscaler') {
+          const res = await aiImg.upscaleImage2xBrowser(files[0], sharpenAmount);
+          setDownloadBlob(res.blob);
+          setDownloadFilename(res.filename);
+          setPreviewUrl(res.previewUrl);
+          setPreviewKind('image');
+          setOriginalCompareUrl(res.originalUrl);
+          setCompareSplit(50);
+          setOutputText('');
+          setMetrics([
+            { label: 'Original Size', value: `${res.originalWidth}×${res.originalHeight}` },
+            { label: 'Upscaled 2x', value: `${res.upscaledWidth}×${res.upscaledHeight}` },
+            { label: 'Sharpen', value: `${sharpenAmount}%` },
+          ]);
+          setSummary(res.summary);
+        } else if (tool.slug === 'ai-profile-picture-maker') {
+          const res = await aiImg.stylizeProfilePictureBrowser(files[0], avatarStyle);
+          setDownloadBlob(res.blob);
+          setDownloadFilename(res.filename);
+          setPreviewUrl(res.previewUrl);
+          setPreviewKind('image');
+          setOriginalCompareUrl(res.originalUrl);
+          setOutputText('');
+          setMetrics([
+            { label: 'Style Filter', value: avatarStyle.toUpperCase() },
+            { label: 'Format', value: 'Square Avatar PNG' },
+          ]);
+          setSummary(res.summary);
+        } else if (tool.slug === 'image-to-prompts') {
+          const res = await aiImg.analyzeImageToPromptsBrowser(files[0]);
+          const combined = [
+            `=== MIDJOURNEY PROMPT ===\n${res.midjourneyPrompt}`,
+            `\n=== DALL-E 3 PROMPT ===\n${res.dallePrompt}`,
+            `\n=== STABLE DIFFUSION PROMPT ===\n${res.stableDiffusionPrompt}\n\nNegative prompt: ${res.negativePrompt}`,
+          ].join('\n');
+          setPromptResult(res);
+          setPreviewUrl(null);
+          setPreviewKind(null);
+          setOutputText(combined);
+          setDownloadBlob(new Blob([combined], { type: 'text/plain;charset=utf-8' }));
+          setDownloadFilename('image-prompts.txt');
+          setMetrics([
+            { label: 'Resolution', value: `${res.width}×${res.height}` },
+            { label: 'Dominant Colors', value: String(res.colors.length) },
+            { label: 'Lighting', value: res.lighting.split(' ')[0] },
+          ]);
+          setSummary(res.summary);
+        } else {
+          const res = await aiImg.generatePassportPhotosBrowser(files[0], {
+            preset: passportPreset,
+            whiteBackground: passportWhiteBg,
+            verticalOffset: passportOffset,
+          });
+          setPassportResult(res);
+          setPreviewUrl(null);
+          setPreviewKind(null);
+          setDownloadBlob(res.sheetBlob);
+          setDownloadFilename(res.sheetFilename);
+          setOutputText('');
+          setMetrics([
+            { label: 'Photo Size', value: res.presetLabel.split(' ')[0] + ' ' + (res.presetLabel.split(' ')[1] || '') },
+            { label: 'Resolution', value: res.dimensionsLabel.split(' ')[0] },
+            { label: 'Print Layout', value: '4 Photos / Sheet' },
+          ]);
+          setSummary(res.summary);
+        }
       } else if (tool.studio === 'writing') {
         const { runWritingTool } = await import('../engines/writingEngine');
-        const res = runWritingTool(tool.slug, {
+        const res = await runWritingTool(tool.slug, {
           text: textInput,
           secondaryText,
           topic,
@@ -194,17 +439,101 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           includeSymbols,
           disallowPaths,
           sitemapUrl,
+          sortOrder,
+          schemaType,
+          urlInput,
+          imageUrl,
+          reverseMode,
+          ttsVoice,
+          ttsLang,
+          ttsSpeed,
         });
+        revokePreview();
         setOutputText(res.outputText);
         setMetrics(res.metrics || []);
         setSummary(res.summary);
-        if (res.downloadFilename) {
+        if (res.previewUrl && res.previewKind) {
+          setPreviewUrl(res.previewUrl);
+          setPreviewKind(res.previewKind);
+        } else {
+          setPreviewUrl(null);
+          setPreviewKind(null);
+        }
+        if (res.downloadBlob) {
+          setDownloadBlob(res.downloadBlob);
+          setDownloadFilename(res.downloadFilename || `${tool.slug}-output`);
+        } else if (res.downloadFilename) {
           const blob = new Blob([res.outputText], { type: res.downloadMime || 'text/plain;charset=utf-8' });
           setDownloadBlob(blob);
           setDownloadFilename(res.downloadFilename);
-        } else {
+        } else if (res.outputText) {
           setDownloadBlob(new Blob([res.outputText], { type: 'text/plain;charset=utf-8' }));
           setDownloadFilename(`${tool.slug}-output.txt`);
+        } else {
+          setDownloadBlob(null);
+          setDownloadFilename('');
+        }
+        setNotionPreview(null);
+      } else if (tool.studio === 'notion') {
+        const { runNotionTool } = await import('../engines/notionEngine');
+        const res = await runNotionTool(tool.slug, {
+          templateCategory,
+          notionTitle,
+          heading1,
+          heading2,
+          heading3,
+          checklistItems,
+          coverColor,
+          coverSubtitle,
+          todoItems,
+          habits,
+          monthName,
+          plannerDate,
+          timeSlots,
+          plannerTasks,
+          platform,
+          contentTopic,
+          resumeName,
+          resumeRole,
+          resumeSkills,
+          resumeExperience,
+          studySubjects,
+          examDate,
+          studyHours,
+          monthlyIncome,
+          currency,
+          expensesText,
+        });
+        revokePreview();
+        setOutputText(res.outputText);
+        setMetrics(res.metrics || []);
+        setSummary(res.summary);
+        if (res.previewUrl && res.previewKind) {
+          setPreviewUrl(res.previewUrl);
+          setPreviewKind(res.previewKind);
+        } else {
+          setPreviewUrl(null);
+          setPreviewKind(null);
+        }
+        if (res.previewBlocks && res.previewBlocks.length > 0) {
+          setNotionPreview({
+            title: res.previewTitle,
+            subtitle: res.previewSubtitle,
+            blocks: res.previewBlocks,
+          });
+        } else {
+          setNotionPreview(null);
+        }
+        if (res.downloadBlob) {
+          setDownloadBlob(res.downloadBlob);
+          setDownloadFilename(res.downloadFilename || `${tool.slug}-output`);
+        } else if (res.downloadFilename) {
+          const blob = new Blob([res.outputText], { type: res.downloadMime || 'text/markdown;charset=utf-8' });
+          setDownloadBlob(blob);
+          setDownloadFilename(res.downloadFilename);
+        } else {
+          setDownloadBlob(null);
+          setDownloadFilename('');
         }
       } else {
         const { runGifVideoTool } = await import('../engines/gifVideoEngine');
@@ -226,6 +555,7 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
         setDownloadFilename(res.filename);
         setPreviewUrl(res.previewUrl);
         setPreviewKind(res.previewKind);
+        setNotionPreview(null);
         setSummary(res.summary);
       }
     } catch (err) {
@@ -282,14 +612,22 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
 
   const handleDownload = () => {
     if (!downloadBlob) return;
+    const targetFilename = downloadFilename || `${tool.slug}-result`;
     const url = URL.createObjectURL(downloadBlob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = downloadFilename || `${tool.slug}-result`;
+    a.download = targetFilename;
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+    trackToolEvent('file_downloaded', {
+      tool_slug: tool.slug,
+      tool_name: tool.name,
+      studio: tool.studio,
+      language: lang,
+      filename: targetFilename,
+    });
   };
 
   const handleCopy = async () => {
@@ -303,18 +641,103 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
     }
   };
 
-  const studioPath =
+  const handleRecordTtsAudio = async () => {
+    if (!textInput.trim()) {
+      setError('Enter text above before recording voice audio.');
+      return;
+    }
+    if (typeof window === 'undefined' || !('speechSynthesis' in window) || !navigator.mediaDevices?.getDisplayMedia) {
+      setError('Browser version: Tab audio recording is unavailable in this browser. Live SpeechSynthesis playback remains available above.');
+      return;
+    }
+    setError(null);
+    setIsRecordingTts(true);
+    try {
+      const displayStream = await navigator.mediaDevices.getDisplayMedia({
+        video: true,
+        audio: true,
+      });
+      const audioTracks = displayStream.getAudioTracks();
+      if (!audioTracks.length) {
+        displayStream.getTracks().forEach((tr) => tr.stop());
+        throw new Error('No tab audio track shared. Select "Also share tab audio" to capture speech.');
+      }
+
+      const audioStream = new MediaStream(audioTracks);
+      const mimeCandidate = MediaRecorder.isTypeSupported('audio/mpeg')
+        ? 'audio/mpeg'
+        : MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+        ? 'audio/webm;codecs=opus'
+        : 'audio/webm';
+      const recorder = new MediaRecorder(audioStream, { mimeType: mimeCandidate });
+      const chunks: Blob[] = [];
+      recorder.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+      };
+
+      const stopped = new Promise<Blob>((resolve) => {
+        recorder.onstop = () => resolve(new Blob(chunks, { type: mimeCandidate }));
+      });
+
+      const LOCALE_MAP: Record<LangCode, string> = {
+        en: 'en-US', hi: 'hi-IN', es: 'es-ES', pt: 'pt-BR', fr: 'fr-FR',
+        de: 'de-DE', ar: 'ar-SA', id: 'id-ID', ja: 'ja-JP', ru: 'ru-RU',
+      };
+      const utter = new SpeechSynthesisUtterance(textInput.trim());
+      utter.lang = LOCALE_MAP[ttsLang] || 'en-US';
+      utter.rate = ttsSpeed;
+      utter.pitch = ttsVoice === 'deep-male' ? 0.78 : ttsVoice === 'warm-female' ? 1.15 : ttsVoice === 'bright-assistant' ? 1.22 : 1.0;
+
+      window.speechSynthesis.cancel();
+      recorder.start();
+
+      await new Promise<void>((resolve) => {
+        utter.onend = () => resolve();
+        utter.onerror = () => resolve();
+        window.speechSynthesis.speak(utter);
+      });
+
+      setTimeout(() => {
+        if (recorder.state !== 'inactive') recorder.stop();
+        displayStream.getTracks().forEach((tr) => tr.stop());
+      }, 250);
+
+      const recordedBlob = await stopped;
+      const ext = mimeCandidate.includes('mpeg') ? 'mp3' : 'webm';
+      revokePreview();
+      setDownloadBlob(recordedBlob);
+      setDownloadFilename(`ai-tts-${ttsLang}.${ext}`);
+      setPreviewUrl(URL.createObjectURL(recordedBlob));
+      setPreviewKind('audio');
+      setSummary(`Browser version (SpeechSynthesis + MediaRecorder): Recorded ${ext.toUpperCase()} audio clip (${(recordedBlob.size / 1024).toFixed(1)} KB).`);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Browser version: Tab audio capture was declined or unsupported here. Play Voice works live without recording.',
+      );
+    } finally {
+      setIsRecordingTts(false);
+    }
+  };
+
+  const studioBasePath =
     tool.studio === 'pdf'
       ? '/pdf-studio'
       : tool.studio === 'writing'
       ? '/writing-studio'
+      : tool.studio === 'notion'
+      ? '/notion-studio'
       : '/gif-studio';
+  const studioPath = buildLocalizedPath(studioBasePath, lang);
 
   const accentBtn =
     tool.studio === 'pdf'
       ? 'bg-[#1D4ED8] hover:bg-[#1E40AF] text-white'
       : tool.studio === 'writing'
       ? 'bg-[#C9A227] hover:bg-[#B28D1C] text-[#0A1633]'
+      : tool.studio === 'notion'
+      ? 'bg-[#111111] hover:bg-[#27272A] text-white'
       : 'bg-[#7C3AED] hover:bg-[#6D28D9] text-white';
 
   const iconBg =
@@ -322,6 +745,8 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
       ? 'bg-[#1D4ED8]/10 text-[#1D4ED8]'
       : tool.studio === 'writing'
       ? 'bg-[#C9A227]/15 text-[#9A7812]'
+      : tool.studio === 'notion'
+      ? 'bg-[#111111] text-white'
       : 'bg-[#7C3AED]/10 text-[#7C3AED]';
 
   const relatedTools = getToolsByStudio(tool.studio)
@@ -517,7 +942,7 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
                   </label>
                 )}
 
-                {tool.slug === 'watermark-pdf' && (
+                {(tool.slug === 'watermark-pdf' || tool.slug === 'add-watermark-bulk') && (
                   <label className="block text-sm sm:col-span-2">
                     <span className="font-semibold text-[#0A1633]">Watermark Text</span>
                     <input
@@ -525,6 +950,71 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
                       value={watermarkText}
                       onChange={(e) => setWatermarkText(e.target.value)}
                       className="mt-1.5 w-full h-10 px-3 rounded-lg border border-[#0A1633]/20 bg-white text-sm"
+                    />
+                  </label>
+                )}
+
+                {tool.slug === 'add-header-footer' && (
+                  <>
+                    <label className="block text-sm">
+                      <span className="font-semibold text-[#0A1633]">Header Text (Top)</span>
+                      <input
+                        type="text"
+                        value={headerText}
+                        onChange={(e) => setHeaderText(e.target.value)}
+                        className="mt-1.5 w-full h-10 px-3 rounded-lg border border-[#0A1633]/20 bg-white text-sm"
+                      />
+                    </label>
+                    <label className="block text-sm">
+                      <span className="font-semibold text-[#0A1633]">Footer Text (Bottom)</span>
+                      <input
+                        type="text"
+                        value={footerText}
+                        onChange={(e) => setFooterText(e.target.value)}
+                        className="mt-1.5 w-full h-10 px-3 rounded-lg border border-[#0A1633]/20 bg-white text-sm"
+                      />
+                    </label>
+                  </>
+                )}
+
+                {tool.slug === 'split-pdf-by-pages' && (
+                  <label className="block text-sm">
+                    <span className="font-semibold text-[#0A1633]">Pages per Split File</span>
+                    <input
+                      type="number"
+                      min={1}
+                      max={100}
+                      value={splitPagesPerPart}
+                      onChange={(e) => setSplitPagesPerPart(Number(e.target.value))}
+                      className="mt-1.5 w-full h-10 px-3 rounded-lg border border-[#0A1633]/20 bg-white text-sm tabular-nums"
+                    />
+                  </label>
+                )}
+
+                {tool.slug === 'split-pdf-by-size' && (
+                  <label className="block text-sm">
+                    <span className="font-semibold text-[#0A1633]">Max Size per Part (KB)</span>
+                    <input
+                      type="number"
+                      min={50}
+                      max={50000}
+                      step={50}
+                      value={maxSizeKb}
+                      onChange={(e) => setMaxSizeKb(Number(e.target.value))}
+                      className="mt-1.5 w-full h-10 px-3 rounded-lg border border-[#0A1633]/20 bg-white text-sm tabular-nums"
+                    />
+                  </label>
+                )}
+
+                {tool.slug === 'html-to-pdf' && (
+                  <label className="block text-sm sm:col-span-2">
+                    <span className="font-semibold text-[#0A1633]">Or Paste HTML Markup Directly</span>
+                    <textarea
+                      rows={5}
+                      value={htmlMarkup}
+                      onChange={(e) => setHtmlMarkup(e.target.value)}
+                      placeholder="<h1>Document Title</h1><p>Paste HTML here instead of uploading a file...</p>"
+                      className="mt-1.5 w-full p-3 rounded-lg border border-[#0A1633]/20 bg-white text-sm font-mono"
                     />
                   </label>
                 )}
@@ -707,6 +1197,126 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
                     />
                   </label>
                 )}
+
+                {tool.slug === 'background-remover' && (
+                  <>
+                    <label className="block text-sm">
+                      <span className="font-semibold text-[#0A1633]">Segmentation Engine</span>
+                      <select
+                        value={bgMode}
+                        onChange={(e) => setBgMode(e.target.value as BgRemovalMode)}
+                        className="mt-1.5 w-full h-10 px-3 rounded-lg border border-[#0A1633]/20 bg-white text-sm"
+                      >
+                        <option value="neural">Browser AI Segmentation (Auto + Fallback)</option>
+                        <option value="local">Instant Local Edge Segmentation</option>
+                      </select>
+                    </label>
+                    <label className="block text-sm">
+                      <span className="font-semibold text-[#0A1633]">Edge Sensitivity ({bgSensitivity}%)</span>
+                      <input
+                        type="range"
+                        min={15}
+                        max={85}
+                        value={bgSensitivity}
+                        onChange={(e) => setBgSensitivity(Number(e.target.value))}
+                        className="mt-2.5 w-full accent-[#7C3AED]"
+                      />
+                    </label>
+                  </>
+                )}
+
+                {tool.slug === 'image-upscaler' && (
+                  <label className="block text-sm sm:col-span-2">
+                    <span className="font-semibold text-[#0A1633]">
+                      Browser 2x Canvas Upscale + Edge Sharpening ({sharpenAmount}%)
+                    </span>
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      step={5}
+                      value={sharpenAmount}
+                      onChange={(e) => setSharpenAmount(Number(e.target.value))}
+                      className="mt-2 w-full accent-[#7C3AED]"
+                    />
+                  </label>
+                )}
+
+                {tool.slug === 'ai-profile-picture-maker' && (
+                  <div className="sm:col-span-2">
+                    <span className="block text-sm font-semibold text-[#0A1633] mb-2">
+                      Choose 1 of 6 Browser Avatar Styles
+                    </span>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                      {(
+                        [
+                          { id: 'cartoon', label: 'Cartoon' },
+                          { id: 'sketch', label: 'Sketch' },
+                          { id: 'oil-painting', label: 'Oil Painting' },
+                          { id: 'black-white', label: 'Black & White' },
+                          { id: 'neon', label: 'Neon' },
+                          { id: 'vintage', label: 'Vintage' },
+                        ] as const
+                      ).map((st) => (
+                        <button
+                          key={st.id}
+                          type="button"
+                          onClick={() => setAvatarStyle(st.id)}
+                          className={`px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border cursor-pointer transition-colors ${
+                            avatarStyle === st.id
+                              ? 'bg-[#7C3AED] text-white border-[#7C3AED]'
+                              : 'bg-white text-[#0A1633] border-[#0A1633]/15 hover:border-[#7C3AED]/45'
+                          }`}
+                        >
+                          {st.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {tool.slug === 'passport-photo-maker' && (
+                  <>
+                    <label className="block text-sm">
+                      <span className="font-semibold text-[#0A1633]">Passport Print Dimensions</span>
+                      <select
+                        value={passportPreset}
+                        onChange={(e) => setPassportPreset(e.target.value as PassportSizePreset)}
+                        className="mt-1.5 w-full h-10 px-3 rounded-lg border border-[#0A1633]/20 bg-white text-sm"
+                      >
+                        <option value="35x45mm">35 × 45 mm (EU / India / UK)</option>
+                        <option value="2x2in">2 × 2 inch (US Standard)</option>
+                        <option value="51x51mm">51 × 51 mm (Visa Square)</option>
+                      </select>
+                    </label>
+                    <label className="block text-sm">
+                      <span className="font-semibold text-[#0A1633]">Vertical Headroom Shift ({passportOffset}%)</span>
+                      <input
+                        type="range"
+                        min={-30}
+                        max={30}
+                        step={5}
+                        value={passportOffset}
+                        onChange={(e) => setPassportOffset(Number(e.target.value))}
+                        className="mt-2.5 w-full accent-[#111111]"
+                      />
+                    </label>
+                    <label className="inline-flex items-center gap-2 text-sm text-[#0A1633] sm:col-span-2">
+                      <input
+                        type="checkbox"
+                        checked={passportWhiteBg}
+                        onChange={(e) => setPassportWhiteBg(e.target.checked)}
+                      />
+                      <span className="font-medium">Clean Pure White Studio Background (#FFFFFF)</span>
+                    </label>
+                  </>
+                )}
+
+                {tool.slug === 'image-to-prompts' && (
+                  <p className="sm:col-span-2 text-xs text-[#0A1633]/70 bg-[#FAF8F3] border border-[#0A1633]/10 rounded-lg px-3.5 py-2.5">
+                    Browser version: Analyzes your image palette, lighting mood, edge texture, and scene cues locally using HTML5 Canvas — no external API key required.
+                  </p>
+                )}
               </div>
             </div>
           )}
@@ -742,13 +1352,27 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
                 </div>
               )}
 
-              {tool.slug === 'lorem-ipsum-generator' && (
+              {(tool.slug === 'lorem-ipsum-generator' ||
+                tool.slug === 'text-summarizer' ||
+                tool.slug === 'random-word-generator' ||
+                tool.slug === 'fake-name-generator' ||
+                tool.slug === 'fake-address-generator') && (
                 <label className="block text-sm">
-                  <span className="font-semibold text-[#0A1633]">Number of Paragraphs</span>
+                  <span className="font-semibold text-[#0A1633]">
+                    {tool.slug === 'lorem-ipsum-generator'
+                      ? 'Number of Paragraphs (1–20)'
+                      : tool.slug === 'text-summarizer'
+                      ? 'Summary Length (Sentences)'
+                      : tool.slug === 'random-word-generator'
+                      ? 'Number of Random Words (1–100)'
+                      : tool.slug === 'fake-name-generator'
+                      ? 'Number of Sample Names (1–50)'
+                      : 'Number of Sample Addresses (1–30)'}
+                  </span>
                   <input
                     type="number"
                     min={1}
-                    max={20}
+                    max={tool.slug === 'random-word-generator' ? 100 : tool.slug === 'fake-name-generator' ? 50 : 30}
                     value={count}
                     onChange={(e) => setCount(Number(e.target.value))}
                     className="mt-1.5 w-32 h-10 px-3 rounded-lg border border-[#0A1633]/20 bg-white text-sm tabular-nums"
@@ -756,10 +1380,31 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
                 </label>
               )}
 
-              {(tool.slug === 'ai-writer' || tool.slug === 'youtube-title-generator' || tool.slug === 'hashtag-generator') && (
+              {(tool.slug === 'ai-writer' ||
+                tool.slug === 'essay-writer' ||
+                tool.slug === 'email-writer' ||
+                tool.slug === 'caption-generator' ||
+                tool.slug === 'story-generator' ||
+                tool.slug === 'blog-ideas-generator' ||
+                tool.slug === 'keyword-research-tool' ||
+                tool.slug === 'youtube-title-generator' ||
+                tool.slug === 'hashtag-generator' ||
+                tool.slug === 'youtube-description-generator' ||
+                tool.slug === 'youtube-tags-generator' ||
+                tool.slug === 'instagram-caption-generator' ||
+                tool.slug === 'tiktok-hashtag-generator' ||
+                tool.slug === 'facebook-post-generator' ||
+                tool.slug === 'linkedin-post-generator' ||
+                tool.slug === 'bio-generator') && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <label className="block text-sm sm:col-span-2">
-                    <span className="font-semibold text-[#0A1633]">Topic or Main Keyword</span>
+                    <span className="font-semibold text-[#0A1633]">
+                      {tool.slug === 'email-writer'
+                        ? 'Email Purpose or Subject'
+                        : tool.slug === 'story-generator'
+                        ? 'Story Idea or Theme'
+                        : 'Topic or Main Keyword'}
+                    </span>
                     <input
                       type="text"
                       value={topic}
@@ -768,27 +1413,134 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
                       className="mt-1.5 w-full h-11 px-3.5 rounded-lg border border-[#0A1633]/20 bg-white text-sm"
                     />
                   </label>
-                  {tool.slug === 'ai-writer' && (
+                  {(tool.slug === 'keyword-research-tool' ||
+                    tool.slug === 'youtube-description-generator' ||
+                    tool.slug === 'youtube-tags-generator' ||
+                    tool.slug === 'linkedin-post-generator' ||
+                    tool.slug === 'bio-generator') && (
+                    <label className="block text-sm sm:col-span-2">
+                      <span className="font-semibold text-[#0A1633]">
+                        {tool.slug === 'bio-generator'
+                          ? 'Niche or Specialty Keywords (comma-separated)'
+                          : 'Extra Keywords (comma-separated)'}
+                      </span>
+                      <input
+                        type="text"
+                        value={keywords}
+                        onChange={(e) => setKeywords(e.target.value)}
+                        placeholder="e.g. free online tools, workflow, creator tips"
+                        className="mt-1.5 w-full h-10 px-3 rounded-lg border border-[#0A1633]/20 bg-white text-sm"
+                      />
+                    </label>
+                  )}
+                  {(tool.slug === 'ai-writer' ||
+                    tool.slug === 'essay-writer' ||
+                    tool.slug === 'email-writer' ||
+                    tool.slug === 'story-generator') && (
                     <label className="block text-sm">
-                      <span className="font-semibold text-[#0A1633]">Writing Tone</span>
+                      <span className="font-semibold text-[#0A1633]">
+                        {tool.slug === 'story-generator' ? 'Story Genre' : 'Writing Tone'}
+                      </span>
                       <select
                         value={tone}
                         onChange={(e) => setTone(e.target.value)}
                         className="mt-1.5 w-full h-10 px-3 rounded-lg border border-[#0A1633]/20 bg-white text-sm"
                       >
-                        <option value="Professional">Professional</option>
-                        <option value="Friendly">Friendly</option>
-                        <option value="Concise">Concise</option>
+                        {tool.slug === 'story-generator' ? (
+                          <>
+                            <option value="Adventure">Adventure</option>
+                            <option value="Mystery">Mystery</option>
+                            <option value="Sci-Fi">Sci-Fi</option>
+                            <option value="Inspirational">Inspirational</option>
+                          </>
+                        ) : tool.slug === 'email-writer' ? (
+                          <>
+                            <option value="Professional">Professional</option>
+                            <option value="Friendly">Friendly</option>
+                            <option value="Follow-Up">Follow-Up</option>
+                            <option value="Apology">Apology</option>
+                            <option value="Concise Cold Outreach">Concise Outreach</option>
+                          </>
+                        ) : (
+                          <>
+                            <option value="Professional">Professional</option>
+                            <option value="Friendly">Friendly</option>
+                            <option value="Concise">Concise</option>
+                            <option value="Persuasive">Persuasive</option>
+                          </>
+                        )}
                       </select>
                     </label>
                   )}
                 </div>
               )}
 
-              {(tool.slug === 'meta-tag-generator' || tool.slug === 'seo-score-checker') && (
+              {(tool.slug === 'youtube-thumbnail-downloader' ||
+                tool.slug === 'qr-code-generator' ||
+                tool.slug === 'website-speed-checker' ||
+                tool.slug === 'rank-checker') && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <label className="block text-sm sm:col-span-2">
-                    <span className="font-semibold text-[#0A1633]">Page Title</span>
+                    <span className="font-semibold text-[#0A1633]">
+                      {tool.slug === 'youtube-thumbnail-downloader'
+                        ? 'YouTube Video URL or 11-Character ID'
+                        : tool.slug === 'qr-code-generator'
+                        ? 'Website URL or Text for QR Code'
+                        : 'Target Website URL'}
+                    </span>
+                    <input
+                      type="text"
+                      value={urlInput}
+                      onChange={(e) => setUrlInput(e.target.value)}
+                      placeholder={
+                        tool.slug === 'youtube-thumbnail-downloader'
+                          ? 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'
+                          : 'https://freetoolsnosignup.com'
+                      }
+                      className="mt-1.5 w-full h-11 px-3.5 rounded-lg border border-[#0A1633]/20 bg-white text-sm"
+                    />
+                  </label>
+                  {tool.slug === 'rank-checker' && (
+                    <label className="block text-sm sm:col-span-2">
+                      <span className="font-semibold text-[#0A1633]">Target Focus Keyword</span>
+                      <input
+                        type="text"
+                        value={keywords}
+                        onChange={(e) => setKeywords(e.target.value)}
+                        placeholder="e.g. free pdf tools"
+                        className="mt-1.5 w-full h-10 px-3 rounded-lg border border-[#0A1633]/20 bg-white text-sm"
+                      />
+                    </label>
+                  )}
+                </div>
+              )}
+
+              {(tool.slug === 'meta-tag-generator' ||
+                tool.slug === 'seo-score-checker' ||
+                tool.slug === 'google-serp-checker' ||
+                tool.slug === 'schema-generator' ||
+                tool.slug === 'open-graph-generator') && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {tool.slug === 'schema-generator' && (
+                    <label className="block text-sm sm:col-span-2">
+                      <span className="font-semibold text-[#0A1633]">Schema Type</span>
+                      <select
+                        value={schemaType}
+                        onChange={(e) => setSchemaType(e.target.value)}
+                        className="mt-1.5 w-full h-10 px-3 rounded-lg border border-[#0A1633]/20 bg-white text-sm"
+                      >
+                        <option value="Article">Article</option>
+                        <option value="FAQPage">FAQPage</option>
+                        <option value="Product">Product</option>
+                        <option value="Organization">Organization</option>
+                        <option value="SoftwareApplication">SoftwareApplication</option>
+                      </select>
+                    </label>
+                  )}
+                  <label className="block text-sm sm:col-span-2">
+                    <span className="font-semibold text-[#0A1633]">
+                      {tool.slug === 'schema-generator' ? 'Title / Entity Name' : 'Page Title'}
+                    </span>
                     <input
                       type="text"
                       value={pageTitle}
@@ -798,7 +1550,9 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
                     />
                   </label>
                   <label className="block text-sm sm:col-span-2">
-                    <span className="font-semibold text-[#0A1633]">Meta Description</span>
+                    <span className="font-semibold text-[#0A1633]">
+                      {tool.slug === 'schema-generator' ? 'Description / Answer Text' : 'Meta Description'}
+                    </span>
                     <textarea
                       rows={2}
                       value={metaDesc}
@@ -807,23 +1561,39 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
                       className="mt-1.5 w-full p-3 rounded-lg border border-[#0A1633]/20 bg-white text-sm"
                     />
                   </label>
-                  <label className="block text-sm">
-                    <span className="font-semibold text-[#0A1633]">Focus Keywords</span>
-                    <input
-                      type="text"
-                      value={keywords}
-                      onChange={(e) => setKeywords(e.target.value)}
-                      placeholder="pdf tools, free online"
-                      className="mt-1.5 w-full h-10 px-3 rounded-lg border border-[#0A1633]/20 bg-white text-sm"
-                    />
-                  </label>
-                  {tool.slug === 'meta-tag-generator' && (
+                  {(tool.slug === 'meta-tag-generator' || tool.slug === 'seo-score-checker') && (
                     <label className="block text-sm">
-                      <span className="font-semibold text-[#0A1633]">Canonical URL</span>
+                      <span className="font-semibold text-[#0A1633]">Focus Keywords</span>
+                      <input
+                        type="text"
+                        value={keywords}
+                        onChange={(e) => setKeywords(e.target.value)}
+                        placeholder="pdf tools, free online"
+                        className="mt-1.5 w-full h-10 px-3 rounded-lg border border-[#0A1633]/20 bg-white text-sm"
+                      />
+                    </label>
+                  )}
+                  {(tool.slug === 'meta-tag-generator' ||
+                    tool.slug === 'google-serp-checker' ||
+                    tool.slug === 'schema-generator' ||
+                    tool.slug === 'open-graph-generator') && (
+                    <label className="block text-sm">
+                      <span className="font-semibold text-[#0A1633]">Canonical / Page URL</span>
                       <input
                         type="url"
                         value={domain}
                         onChange={(e) => setDomain(e.target.value)}
+                        className="mt-1.5 w-full h-10 px-3 rounded-lg border border-[#0A1633]/20 bg-white text-sm"
+                      />
+                    </label>
+                  )}
+                  {(tool.slug === 'open-graph-generator' || tool.slug === 'schema-generator') && (
+                    <label className="block text-sm">
+                      <span className="font-semibold text-[#0A1633]">Share / Preview Image URL</span>
+                      <input
+                        type="url"
+                        value={imageUrl}
+                        onChange={(e) => setImageUrl(e.target.value)}
                         className="mt-1.5 w-full h-10 px-3 rounded-lg border border-[#0A1633]/20 bg-white text-sm"
                       />
                     </label>
@@ -867,7 +1637,7 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
                 </label>
               )}
 
-              {tool.slug === 'paraphrase-tool' && (
+              {(tool.slug === 'paraphrase-tool' || tool.slug === 'paragraph-rewriter') && (
                 <div className="flex flex-wrap gap-2">
                   {(['standard', 'formal', 'simple'] as const).map((m) => (
                     <button
@@ -881,6 +1651,55 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
                       }`}
                     >
                       {m}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {tool.slug === 'sort-text-lines' && (
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    { id: 'az' as const, label: 'A → Z' },
+                    { id: 'za' as const, label: 'Z → A' },
+                    { id: 'short' as const, label: 'Shortest First' },
+                    { id: 'long' as const, label: 'Longest First' },
+                    { id: 'num' as const, label: 'Numeric (0–9)' },
+                    { id: 'shuffle' as const, label: 'Shuffle Random' },
+                  ].map((m) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => setSortOrder(m.id)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border ${
+                        sortOrder === m.id
+                          ? 'bg-[#0A1633] text-white border-[#0A1633]'
+                          : 'bg-white text-[#0A1633]/75 border-[#0A1633]/15'
+                      }`}
+                    >
+                      {m.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {tool.slug === 'reverse-text' && (
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    { id: 'chars' as const, label: 'Reverse Characters' },
+                    { id: 'words' as const, label: 'Reverse Words' },
+                    { id: 'lines' as const, label: 'Reverse Lines' },
+                  ].map((m) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => setReverseMode(m.id)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border ${
+                        reverseMode === m.id
+                          ? 'bg-[#0A1633] text-white border-[#0A1633]'
+                          : 'bg-white text-[#0A1633]/75 border-[#0A1633]/15'
+                      }`}
+                    >
+                      {m.label}
                     </button>
                   ))}
                 </div>
@@ -914,27 +1733,93 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
               )}
 
               {tool.slug === 'text-to-speech' && (
-                <div className="flex items-center gap-4">
-                  <label className="text-sm font-semibold text-[#0A1633]">
-                    Speed: {count === 3 ? 1 : count}x
-                  </label>
-                  <input
-                    type="range"
-                    min={0.5}
-                    max={2}
-                    step={0.25}
-                    value={count === 3 ? 1 : count}
-                    onChange={(e) => setCount(Number(e.target.value))}
-                    className="w-40 accent-[#C9A227]"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => window.speechSynthesis?.cancel()}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-[#0A1633]/20 text-[#0A1633] cursor-pointer"
-                  >
-                    <VolumeX className="w-3.5 h-3.5" />
-                    <span>Stop</span>
-                  </button>
+                <div className="rounded-xl bg-[#FAF8F3] border border-[#0A1633]/10 p-4 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-[#0A1633]/75">
+                      Browser version (Web SpeechSynthesis + MediaRecorder tab-audio export)
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <span className="block text-xs font-semibold text-[#0A1633] mb-2">Voice Style (6 Presets)</span>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {(
+                          [
+                            { id: 'neutral', label: 'Natural Neutral' },
+                            { id: 'warm-female', label: 'Warm Female' },
+                            { id: 'deep-male', label: 'Deep Male' },
+                            { id: 'crisp-presenter', label: 'Crisp Presenter' },
+                            { id: 'calm-storyteller', label: 'Storyteller' },
+                            { id: 'bright-assistant', label: 'Bright Assistant' },
+                          ] as const
+                        ).map((vp) => (
+                          <button
+                            key={vp.id}
+                            type="button"
+                            onClick={() => setTtsVoice(vp.id)}
+                            className={`px-2.5 py-2 rounded-lg text-xs font-semibold border cursor-pointer text-left transition-colors ${
+                              ttsVoice === vp.id
+                                ? 'bg-[#0A1633] text-white border-[#0A1633]'
+                                : 'bg-white text-[#0A1633]/80 border-[#0A1633]/15'
+                            }`}
+                          >
+                            {vp.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="space-y-3">
+                      <label className="block text-sm">
+                        <span className="font-semibold text-[#0A1633] text-xs">Speech Language (10 Languages)</span>
+                        <select
+                          value={ttsLang}
+                          onChange={(e) => setTtsLang(e.target.value as LangCode)}
+                          className="mt-1.5 w-full h-10 px-3 rounded-lg border border-[#0A1633]/20 bg-white text-sm"
+                        >
+                          {LANGUAGES.map((l) => (
+                            <option key={l.code} value={l.code}>
+                              {l.label} ({l.nativeName})
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+
+                      <label className="block text-sm">
+                        <span className="font-semibold text-[#0A1633] text-xs">Speed: {ttsSpeed}x</span>
+                        <input
+                          type="range"
+                          min={0.5}
+                          max={2}
+                          step={0.1}
+                          value={ttsSpeed}
+                          onChange={(e) => setTtsSpeed(Number(e.target.value))}
+                          className="mt-1.5 w-full accent-[#C9A227]"
+                        />
+                      </label>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => window.speechSynthesis?.cancel()}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold border border-[#0A1633]/20 bg-white text-[#0A1633] cursor-pointer"
+                    >
+                      <VolumeX className="w-3.5 h-3.5" />
+                      <span>Stop Speaking</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isRecordingTts}
+                      onClick={handleRecordTtsAudio}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#0A1633] hover:bg-[#13254D] text-white cursor-pointer disabled:opacity-60"
+                    >
+                      <Mic className="w-3.5 h-3.5 text-[#E5C158]" />
+                      <span>{isRecordingTts ? 'Recording Speech Audio...' : 'Record & Download MP3/Audio'}</span>
+                    </button>
+                  </div>
                 </div>
               )}
 
@@ -943,8 +1828,16 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
                   <span className="font-semibold text-[#0A1633]">
                     {tool.slug === 'sitemap-generator'
                       ? 'Page URLs (one full https:// URL per line)'
-                      : tool.slug === 'backlink-checker'
+                      : tool.slug === 'backlink-checker' || tool.slug === 'broken-link-checker'
                       ? 'Paste Page HTML or URLs to Audit'
+                      : tool.slug === 'xml-sitemap-checker'
+                      ? 'Paste sitemap.xml Markup'
+                      : tool.slug === 'page-speed-insights' || tool.slug === 'mobile-friendly-test'
+                      ? 'Paste Webpage HTML Source'
+                      : tool.slug === 'binary-to-text'
+                      ? 'Enter 8-Bit Binary Code (0s and 1s)'
+                      : tool.slug === 'twitter-character-counter'
+                      ? 'Compose Post or Long Thread Text'
                       : 'Input Text'}
                   </span>
                   <textarea
@@ -954,6 +1847,10 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
                     placeholder={
                       tool.slug === 'sitemap-generator'
                         ? 'https://freetoolsnosignup.com/\nhttps://freetoolsnosignup.com/pdf-studio'
+                        : tool.slug === 'xml-sitemap-checker'
+                        ? '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://freetoolsnosignup.com/</loc></url>\n</urlset>'
+                        : tool.slug === 'binary-to-text'
+                        ? '01001000 01100101 01101100 01101100 01101111'
                         : 'Paste or type your content here...'
                     }
                     className="mt-1.5 w-full p-3.5 rounded-xl border border-[#0A1633]/20 bg-[#FAF8F3]/40 focus:bg-white text-sm leading-relaxed"
@@ -974,6 +1871,437 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
                     className="mt-1.5 w-full p-3.5 rounded-xl border border-[#0A1633]/15 bg-[#FAF8F3]/40 focus:bg-white text-sm"
                   />
                 </label>
+              )}
+              {tool.slug === 'notion-template-generator' && (
+                <div className="space-y-4">
+                  <label className="block text-sm">
+                    <span className="font-semibold text-[#0A1633]">Choose Notion Template Type</span>
+                    <select
+                      value={templateCategory}
+                      onChange={(e) =>
+                        setTemplateCategory(
+                          e.target.value as 'Student' | 'Blogger' | 'Business' | 'To-Do' | 'Habit Tracker' | 'Content Calendar',
+                        )
+                      }
+                      className="mt-1.5 w-full h-11 px-3.5 rounded-lg border border-[#0A1633]/20 bg-white text-sm font-medium"
+                    >
+                      <option value="Student">Student Semester Hub</option>
+                      <option value="Blogger">Blogger Editorial & SEO Workspace</option>
+                      <option value="Business">Small Business Operations Hub</option>
+                      <option value="To-Do">Daily To-Do & Priorities</option>
+                      <option value="Habit Tracker">30-Day Habit Tracker</option>
+                      <option value="Content Calendar">Creator Content Calendar</option>
+                    </select>
+                  </label>
+                </div>
+              )}
+
+              {tool.slug === 'notion-page-maker' && (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <label className="block text-sm sm:col-span-3">
+                    <span className="font-semibold text-[#0A1633]">Page Title</span>
+                    <input
+                      type="text"
+                      value={notionTitle}
+                      onChange={(e) => setNotionTitle(e.target.value)}
+                      className="mt-1.5 w-full h-11 px-3.5 rounded-lg border border-[#0A1633]/20 bg-white text-sm"
+                    />
+                  </label>
+                  <label className="block text-sm">
+                    <span className="font-semibold text-[#0A1633]">Heading 1</span>
+                    <input
+                      type="text"
+                      value={heading1}
+                      onChange={(e) => setHeading1(e.target.value)}
+                      className="mt-1.5 w-full h-10 px-3 rounded-lg border border-[#0A1633]/20 bg-white text-sm"
+                    />
+                  </label>
+                  <label className="block text-sm">
+                    <span className="font-semibold text-[#0A1633]">Heading 2</span>
+                    <input
+                      type="text"
+                      value={heading2}
+                      onChange={(e) => setHeading2(e.target.value)}
+                      className="mt-1.5 w-full h-10 px-3 rounded-lg border border-[#0A1633]/20 bg-white text-sm"
+                    />
+                  </label>
+                  <label className="block text-sm">
+                    <span className="font-semibold text-[#0A1633]">Heading 3</span>
+                    <input
+                      type="text"
+                      value={heading3}
+                      onChange={(e) => setHeading3(e.target.value)}
+                      className="mt-1.5 w-full h-10 px-3 rounded-lg border border-[#0A1633]/20 bg-white text-sm"
+                    />
+                  </label>
+                  <label className="block text-sm sm:col-span-3">
+                    <span className="font-semibold text-[#0A1633]">5 Checklist Items (one per line)</span>
+                    <textarea
+                      rows={5}
+                      value={checklistItems}
+                      onChange={(e) => setChecklistItems(e.target.value)}
+                      className="mt-1.5 w-full p-3.5 rounded-xl border border-[#0A1633]/20 bg-[#FAF8F3]/40 focus:bg-white text-sm leading-relaxed"
+                    />
+                  </label>
+                </div>
+              )}
+
+              {tool.slug === 'notion-cover-maker' && (
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <label className="block text-sm sm:col-span-2">
+                      <span className="font-semibold text-[#0A1633]">Cover Title Text</span>
+                      <input
+                        type="text"
+                        value={notionTitle}
+                        onChange={(e) => setNotionTitle(e.target.value)}
+                        placeholder="My Notion Workspace"
+                        className="mt-1.5 w-full h-11 px-3.5 rounded-lg border border-[#0A1633]/20 bg-white text-sm"
+                      />
+                    </label>
+                    <label className="block text-sm sm:col-span-2">
+                      <span className="font-semibold text-[#0A1633]">Subtitle (Optional)</span>
+                      <input
+                        type="text"
+                        value={coverSubtitle}
+                        onChange={(e) => setCoverSubtitle(e.target.value)}
+                        className="mt-1.5 w-full h-10 px-3.5 rounded-lg border border-[#0A1633]/20 bg-white text-sm"
+                      />
+                    </label>
+                  </div>
+                  <div>
+                    <span className="block text-sm font-semibold text-[#0A1633] mb-2">
+                      Cover Color Theme (1500 x 600 PNG)
+                    </span>
+                    <div className="flex flex-wrap gap-2.5">
+                      {(
+                        [
+                          { id: 'navy', label: 'Navy', swatch: 'bg-[#0A1633]' },
+                          { id: 'gold', label: 'Gold', swatch: 'bg-[#C9A227]' },
+                          { id: 'purple', label: 'Purple', swatch: 'bg-[#7C3AED]' },
+                          { id: 'blue', label: 'Blue', swatch: 'bg-[#1D4ED8]' },
+                        ] as const
+                      ).map((c) => (
+                        <button
+                          key={c.id}
+                          type="button"
+                          onClick={() => setCoverColor(c.id)}
+                          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border cursor-pointer transition-colors ${
+                            coverColor === c.id
+                              ? 'bg-[#111111] text-white border-[#111111]'
+                              : 'bg-white text-[#0A1633] border-[#0A1633]/20 hover:border-[#0A1633]/40'
+                          }`}
+                        >
+                          <span className={`w-3.5 h-3.5 rounded-sm ${c.swatch} border border-white/40`} />
+                          <span>{c.label}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {tool.slug === 'todo-list-maker' && (
+                <div className="space-y-4">
+                  <label className="block text-sm">
+                    <span className="font-semibold text-[#0A1633]">List Title</span>
+                    <input
+                      type="text"
+                      value={notionTitle}
+                      onChange={(e) => setNotionTitle(e.target.value)}
+                      className="mt-1.5 w-full h-10 px-3 rounded-lg border border-[#0A1633]/20 bg-white text-sm"
+                    />
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={todoInput}
+                      onChange={(e) => setTodoInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && todoInput.trim()) {
+                          e.preventDefault();
+                          setTodoItems([
+                            ...todoItems,
+                            { id: String(Date.now()), text: todoInput.trim(), done: false },
+                          ]);
+                          setTodoInput('');
+                        }
+                      }}
+                      placeholder="Add a new task and press Enter..."
+                      className="flex-1 h-10 px-3.5 rounded-lg border border-[#0A1633]/20 bg-white text-sm"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!todoInput.trim()) return;
+                        setTodoItems([
+                          ...todoItems,
+                          { id: String(Date.now()), text: todoInput.trim(), done: false },
+                        ]);
+                        setTodoInput('');
+                      }}
+                      className="inline-flex items-center gap-1.5 px-4 h-10 rounded-lg bg-[#111111] text-white text-xs sm:text-sm font-semibold cursor-pointer whitespace-nowrap shrink-0"
+                    >
+                      <Plus className="w-4 h-4" />
+                      <span>Add Task</span>
+                    </button>
+                  </div>
+                  <ul className="divide-y divide-[#0A1633]/10 rounded-xl border border-[#0A1633]/12 bg-[#FAF8F3]/50">
+                    {todoItems.map((item) => (
+                      <li key={item.id} className="px-4 py-2.5 flex items-center justify-between gap-3">
+                        <label className="flex items-center gap-3 flex-1 min-w-0 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={item.done}
+                            onChange={() =>
+                              setTodoItems(
+                                todoItems.map((tItem) =>
+                                  tItem.id === item.id ? { ...tItem, done: !tItem.done } : tItem,
+                                ),
+                              )
+                            }
+                            className="w-4 h-4 accent-[#111111] cursor-pointer"
+                          />
+                          <span
+                            className={`text-sm truncate ${
+                              item.done ? 'line-through text-[#0A1633]/45' : 'text-[#0A1633]'
+                            }`}
+                          >
+                            {item.text}
+                          </span>
+                        </label>
+                        <button
+                          type="button"
+                          aria-label="Delete task"
+                          onClick={() => setTodoItems(todoItems.filter((tItem) => tItem.id !== item.id))}
+                          className="p-1 text-[#0A1633]/45 hover:text-red-600 cursor-pointer"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {tool.slug === 'habit-tracker-maker' && (
+                <div className="space-y-4">
+                  <label className="block text-sm">
+                    <span className="font-semibold text-[#0A1633]">Month</span>
+                    <select
+                      value={monthName}
+                      onChange={(e) => setMonthName(e.target.value)}
+                      className="mt-1.5 w-full sm:w-56 h-10 px-3 rounded-lg border border-[#0A1633]/20 bg-white text-sm"
+                    >
+                      {['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'].map((m) => (
+                        <option key={m} value={m}>{m}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <div>
+                    <span className="block text-sm font-semibold text-[#0A1633] mb-2">
+                      7 Daily Habits (edit any habit name)
+                    </span>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      {habits.map((h, idx) => (
+                        <input
+                          key={idx}
+                          type="text"
+                          value={h}
+                          onChange={(e) => {
+                            const next = [...habits];
+                            next[idx] = e.target.value;
+                            setHabits(next);
+                          }}
+                          placeholder={`Habit ${idx + 1}`}
+                          className="h-10 px-3 rounded-lg border border-[#0A1633]/20 bg-white text-sm"
+                        />
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {tool.slug === 'daily-planner-maker' && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <label className="block text-sm sm:col-span-2">
+                    <span className="font-semibold text-[#0A1633]">Planner Date</span>
+                    <input
+                      type="date"
+                      value={plannerDate}
+                      onChange={(e) => setPlannerDate(e.target.value)}
+                      className="mt-1.5 w-full sm:w-60 h-10 px-3 rounded-lg border border-[#0A1633]/20 bg-white text-sm tabular-nums"
+                    />
+                  </label>
+                  <label className="block text-sm">
+                    <span className="font-semibold text-[#0A1633]">Time Slots (one per line)</span>
+                    <textarea
+                      rows={6}
+                      value={timeSlots}
+                      onChange={(e) => setTimeSlots(e.target.value)}
+                      className="mt-1.5 w-full p-3 rounded-xl border border-[#0A1633]/20 bg-[#FAF8F3]/40 focus:bg-white text-sm"
+                    />
+                  </label>
+                  <label className="block text-sm">
+                    <span className="font-semibold text-[#0A1633]">Tasks & Priorities (one per line)</span>
+                    <textarea
+                      rows={6}
+                      value={plannerTasks}
+                      onChange={(e) => setPlannerTasks(e.target.value)}
+                      className="mt-1.5 w-full p-3 rounded-xl border border-[#0A1633]/20 bg-[#FAF8F3]/40 focus:bg-white text-sm"
+                    />
+                  </label>
+                </div>
+              )}
+
+              {tool.slug === 'content-calendar-maker' && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <label className="block text-sm">
+                    <span className="font-semibold text-[#0A1633]">Select Month</span>
+                    <select
+                      value={monthName}
+                      onChange={(e) => setMonthName(e.target.value)}
+                      className="mt-1.5 w-full h-10 px-3 rounded-lg border border-[#0A1633]/20 bg-white text-sm"
+                    >
+                      {['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'].map((m) => (
+                        <option key={m} value={m}>{m}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="block text-sm">
+                    <span className="font-semibold text-[#0A1633]">Platform</span>
+                    <select
+                      value={platform}
+                      onChange={(e) => setPlatform(e.target.value as 'YouTube' | 'Instagram' | 'Blog')}
+                      className="mt-1.5 w-full h-10 px-3 rounded-lg border border-[#0A1633]/20 bg-white text-sm"
+                    >
+                      <option value="YouTube">YouTube</option>
+                      <option value="Instagram">Instagram</option>
+                      <option value="Blog">Blog</option>
+                    </select>
+                  </label>
+                  <label className="block text-sm sm:col-span-2">
+                    <span className="font-semibold text-[#0A1633]">Channel / Blog Niche Topic</span>
+                    <input
+                      type="text"
+                      value={contentTopic}
+                      onChange={(e) => setContentTopic(e.target.value)}
+                      className="mt-1.5 w-full h-10 px-3.5 rounded-lg border border-[#0A1633]/20 bg-white text-sm"
+                    />
+                  </label>
+                </div>
+              )}
+
+              {tool.slug === 'resume-template-maker' && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <label className="block text-sm">
+                    <span className="font-semibold text-[#0A1633]">Full Name</span>
+                    <input
+                      type="text"
+                      value={resumeName}
+                      onChange={(e) => setResumeName(e.target.value)}
+                      className="mt-1.5 w-full h-10 px-3 rounded-lg border border-[#0A1633]/20 bg-white text-sm"
+                    />
+                  </label>
+                  <label className="block text-sm">
+                    <span className="font-semibold text-[#0A1633]">Role / Headline</span>
+                    <input
+                      type="text"
+                      value={resumeRole}
+                      onChange={(e) => setResumeRole(e.target.value)}
+                      className="mt-1.5 w-full h-10 px-3 rounded-lg border border-[#0A1633]/20 bg-white text-sm"
+                    />
+                  </label>
+                  <label className="block text-sm sm:col-span-2">
+                    <span className="font-semibold text-[#0A1633]">Skills (comma-separated)</span>
+                    <input
+                      type="text"
+                      value={resumeSkills}
+                      onChange={(e) => setResumeSkills(e.target.value)}
+                      className="mt-1.5 w-full h-10 px-3 rounded-lg border border-[#0A1633]/20 bg-white text-sm"
+                    />
+                  </label>
+                  <label className="block text-sm sm:col-span-2">
+                    <span className="font-semibold text-[#0A1633]">Experience Highlights (one per line)</span>
+                    <textarea
+                      rows={4}
+                      value={resumeExperience}
+                      onChange={(e) => setResumeExperience(e.target.value)}
+                      className="mt-1.5 w-full p-3 rounded-xl border border-[#0A1633]/20 bg-[#FAF8F3]/40 focus:bg-white text-sm"
+                    />
+                  </label>
+                </div>
+              )}
+
+              {tool.slug === 'study-planner-maker' && (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <label className="block text-sm sm:col-span-3">
+                    <span className="font-semibold text-[#0A1633]">Subjects (comma-separated)</span>
+                    <input
+                      type="text"
+                      value={studySubjects}
+                      onChange={(e) => setStudySubjects(e.target.value)}
+                      className="mt-1.5 w-full h-10 px-3.5 rounded-lg border border-[#0A1633]/20 bg-white text-sm"
+                    />
+                  </label>
+                  <label className="block text-sm sm:col-span-2">
+                    <span className="font-semibold text-[#0A1633]">Exam Date</span>
+                    <input
+                      type="date"
+                      value={examDate}
+                      onChange={(e) => setExamDate(e.target.value)}
+                      className="mt-1.5 w-full h-10 px-3 rounded-lg border border-[#0A1633]/20 bg-white text-sm tabular-nums"
+                    />
+                  </label>
+                  <label className="block text-sm">
+                    <span className="font-semibold text-[#0A1633]">Hours per Day</span>
+                    <input
+                      type="number"
+                      min={1}
+                      max={14}
+                      value={studyHours}
+                      onChange={(e) => setStudyHours(Number(e.target.value))}
+                      className="mt-1.5 w-full h-10 px-3 rounded-lg border border-[#0A1633]/20 bg-white text-sm tabular-nums"
+                    />
+                  </label>
+                </div>
+              )}
+
+              {tool.slug === 'budget-planner-maker' && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <label className="block text-sm">
+                    <span className="font-semibold text-[#0A1633]">Monthly Income</span>
+                    <input
+                      type="number"
+                      min={0}
+                      value={monthlyIncome}
+                      onChange={(e) => setMonthlyIncome(Number(e.target.value))}
+                      className="mt-1.5 w-full h-10 px-3 rounded-lg border border-[#0A1633]/20 bg-white text-sm tabular-nums"
+                    />
+                  </label>
+                  <label className="block text-sm">
+                    <span className="font-semibold text-[#0A1633]">Currency</span>
+                    <select
+                      value={currency}
+                      onChange={(e) => setCurrency(e.target.value)}
+                      className="mt-1.5 w-full h-10 px-3 rounded-lg border border-[#0A1633]/20 bg-white text-sm"
+                    >
+                      <option value="$">USD ($)</option>
+                      <option value="₹">INR (₹)</option>
+                      <option value="€">EUR (€)</option>
+                      <option value="£">GBP (£)</option>
+                    </select>
+                  </label>
+                  <label className="block text-sm sm:col-span-2">
+                    <span className="font-semibold text-[#0A1633]">Expenses (Category: Amount per line)</span>
+                    <textarea
+                      rows={5}
+                      value={expensesText}
+                      onChange={(e) => setExpensesText(e.target.value)}
+                      className="mt-1.5 w-full p-3.5 rounded-xl border border-[#0A1633]/20 bg-[#FAF8F3]/40 focus:bg-white text-sm font-mono"
+                    />
+                  </label>
+                </div>
               )}
             </div>
           )}
@@ -1013,7 +2341,18 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
                 </button>
               )}
 
-              {(files.length > 0 || outputText || downloadBlob) && (
+              {tool.studio === 'notion' && (notionPreview || outputText) && (
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="inline-flex items-center gap-2 px-4 py-3 rounded-xl font-semibold text-sm border border-[#111111]/25 hover:bg-[#FAF8F3] text-[#111111] transition-colors cursor-pointer"
+                >
+                  <Printer className="w-4 h-4" />
+                  <span>{t.printButton}</span>
+                </button>
+              )}
+
+              {(files.length > 0 || outputText || downloadBlob || notionPreview) && (
                 <button
                   type="button"
                   onClick={handleReset}
@@ -1035,7 +2374,7 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           )}
 
           {/* Result Summary, Metrics, Preview & Output */}
-          {(summary || metrics.length > 0 || previewUrl || outputText) && (
+          {(summary || metrics.length > 0 || previewUrl || outputText || notionPreview || passportResult || promptResult) && (
             <div className="pt-5 border-t border-[#0A1633]/10 space-y-4">
               {summary && (
                 <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1069,15 +2408,401 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
                 </div>
               )}
 
-              {previewUrl && previewKind === 'image' && (
-                <div className="rounded-xl bg-[#FAF8F3] border border-[#0A1633]/10 p-4 flex justify-center">
-                  <img
-                    src={previewUrl}
-                    alt={`${tool.name} output preview`}
-                    className="max-h-96 rounded-lg object-contain"
-                  />
+              {/* Passport Photo Dual Output + 4-Photo Printable Sheet */}
+              {passportResult && (
+                <div className="space-y-5">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-start">
+                    <div className="rounded-xl bg-[#FAF8F3] border border-[#111111]/15 p-4 text-center space-y-3">
+                      <div className="text-xs font-bold uppercase tracking-wider text-[#111111]/70">
+                        Single Photo ({passportResult.presetLabel.split(' ')[0]})
+                      </div>
+                      <img
+                        src={passportResult.singleUrl}
+                        alt="Single cropped passport photo"
+                        className="mx-auto max-h-56 rounded-md border border-[#111111]/15 bg-white object-contain"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const a = document.createElement('a');
+                          a.href = passportResult.singleUrl;
+                          a.download = passportResult.singleFilename;
+                          document.body.appendChild(a);
+                          a.click();
+                          a.remove();
+                        }}
+                        className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold bg-[#111111] text-white cursor-pointer"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        <span>Download Single Photo PNG</span>
+                      </button>
+                    </div>
+
+                    <div
+                      id="notion-printable-sheet"
+                      className="md:col-span-2 rounded-xl bg-white border border-[#111111]/15 p-4 text-center space-y-3"
+                    >
+                      <div className="text-xs font-bold uppercase tracking-wider text-[#111111]/70">
+                        4-Photo Printable Page Layout
+                      </div>
+                      <img
+                        src={passportResult.sheetUrl}
+                        alt="4-photo printable passport layout sheet"
+                        className="mx-auto max-h-72 rounded-md border border-[#111111]/15 bg-white object-contain"
+                      />
+                      <div className="flex flex-wrap items-center justify-center gap-2.5 print:hidden">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const a = document.createElement('a');
+                            a.href = passportResult.sheetUrl;
+                            a.download = passportResult.sheetFilename;
+                            document.body.appendChild(a);
+                            a.click();
+                            a.remove();
+                          }}
+                          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold bg-[#0A1633] text-white cursor-pointer"
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                          <span>Download 4-Photo Sheet PNG</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => window.print()}
+                          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold border border-[#111111]/25 text-[#111111] cursor-pointer"
+                        >
+                          <Printer className="w-3.5 h-3.5" />
+                          <span>Print 4-Photo Page</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               )}
+
+              {/* Image to Prompts Visual Analysis & 3 Prompt Cards */}
+              {promptResult && (
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
+                    <div className="rounded-xl bg-[#FAF8F3] border border-[#0A1633]/10 p-3">
+                      <img
+                        src={promptResult.originalUrl}
+                        alt="Analyzed source image"
+                        className="w-full max-h-56 rounded-lg object-contain bg-white"
+                      />
+                    </div>
+                    <div className="md:col-span-2 rounded-xl bg-[#FAF8F3] border border-[#0A1633]/10 p-4 space-y-3">
+                      <div>
+                        <div className="text-xs font-semibold text-[#0A1633]/60 mb-1.5">
+                          Detected Color Palette
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {promptResult.colors.map((c) => (
+                            <div
+                              key={c.hex}
+                              className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-white border border-[#0A1633]/10 text-xs"
+                            >
+                              <span
+                                className="w-3.5 h-3.5 rounded-sm border border-black/15 shrink-0"
+                                style={{ backgroundColor: c.hex }}
+                              />
+                              <span className="font-semibold text-[#0A1633]">{c.name}</span>
+                              <span className="text-[#0A1633]/55 font-mono">{c.hex}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                        <div className="bg-white rounded-lg p-2.5 border border-[#0A1633]/10">
+                          <span className="font-semibold text-[#0A1633]/60 block">Detected Scene Cues</span>
+                          <span className="font-semibold text-[#0A1633]">{promptResult.detectedObjects.join(', ')}</span>
+                        </div>
+                        <div className="bg-white rounded-lg p-2.5 border border-[#0A1633]/10">
+                          <span className="font-semibold text-[#0A1633]/60 block">Lighting & Mood</span>
+                          <span className="font-semibold text-[#0A1633]">{promptResult.lighting} · {promptResult.mood}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-3">
+                    {(
+                      [
+                        { key: 'midjourney' as const, label: 'Midjourney Prompt', text: promptResult.midjourneyPrompt },
+                        { key: 'dalle' as const, label: 'DALL-E 3 Prompt', text: promptResult.dallePrompt },
+                        {
+                          key: 'sd' as const,
+                          label: 'Stable Diffusion Prompt',
+                          text: `${promptResult.stableDiffusionPrompt}\nNegative prompt: ${promptResult.negativePrompt}`,
+                        },
+                      ]
+                    ).map((item) => (
+                      <div key={item.key} className="rounded-xl bg-[#FAF8F3] border border-[#0A1633]/12 p-4 space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-display font-bold text-sm text-[#0A1633]">{item.label}</span>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              try {
+                                await navigator.clipboard.writeText(item.text);
+                                setCopiedPromptKey(item.key);
+                                setTimeout(() => setCopiedPromptKey(null), 1600);
+                              } catch {
+                                setError('Clipboard copy blocked.');
+                              }
+                            }}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-[#0A1633]/20 text-[#0A1633] hover:bg-[#0A1633] hover:text-white transition-colors cursor-pointer"
+                          >
+                            {copiedPromptKey === item.key ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                            <span>{copiedPromptKey === item.key ? t.copiedLabel : 'Copy'}</span>
+                          </button>
+                        </div>
+                        <p className="text-xs sm:text-sm font-mono text-[#0A1633]/85 whitespace-pre-wrap leading-relaxed">
+                          {item.text}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {notionPreview && (
+                <div
+                  id="notion-printable-sheet"
+                  className="rounded-2xl bg-white border border-[#111111]/15 p-5 sm:p-8 space-y-5 shadow-xs"
+                >
+                  <div className="border-b border-[#111111]/12 pb-4">
+                    <h3 className="font-display font-extrabold text-xl sm:text-2xl text-[#111111]">
+                      {notionPreview.title}
+                    </h3>
+                    {notionPreview.subtitle && (
+                      <p className="mt-1 text-xs sm:text-sm text-[#111111]/60">
+                        {notionPreview.subtitle}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="space-y-4">
+                    {notionPreview.blocks.map((block, idx) => {
+                      if (block.type === 'callout') {
+                        return (
+                          <div
+                            key={idx}
+                            className="p-4 rounded-xl bg-[#FAF8F3] border border-[#111111]/12 text-sm text-[#111111]/85"
+                          >
+                            {block.text}
+                          </div>
+                        );
+                      }
+                      if (block.type === 'heading') {
+                        return (
+                          <h4
+                            key={idx}
+                            className="pt-2 font-display font-bold text-base sm:text-lg text-[#111111]"
+                          >
+                            {block.text}
+                          </h4>
+                        );
+                      }
+                      if (block.type === 'checklist') {
+                        return (
+                          <div key={idx} className="flex items-start gap-2.5 text-sm text-[#111111]">
+                            <span className="mt-0.5 w-4 h-4 rounded-sm border border-[#111111]/45 flex items-center justify-center text-[11px] shrink-0">
+                              {block.checked ? '✓' : ''}
+                            </span>
+                            <span className={block.checked ? 'line-through text-[#111111]/45' : ''}>
+                              {block.text}
+                            </span>
+                          </div>
+                        );
+                      }
+                      if (block.type === 'table' && block.headers && block.rows) {
+                        return (
+                          <div key={idx} className="overflow-x-auto rounded-xl border border-[#111111]/15">
+                            <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                              <thead>
+                                <tr className="bg-[#111111] text-white">
+                                  {block.headers.map((head) => (
+                                    <th key={head} className="px-3 py-2 font-semibold whitespace-nowrap">
+                                      {head}
+                                    </th>
+                                  ))}
+                                </tr>
+                              </thead>
+                              <tbody className="divide-y divide-[#111111]/10">
+                                {block.rows.map((row, rIdx) => (
+                                  <tr key={rIdx} className="hover:bg-[#FAF8F3]/60">
+                                    {row.map((cell, cIdx) => (
+                                      <td key={cIdx} className="px-3 py-2 text-[#111111]/85 tabular-nums">
+                                        {cell}
+                                      </td>
+                                    ))}
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        );
+                      }
+                      return (
+                        <p key={idx} className="text-sm text-[#111111]/80 leading-relaxed">
+                          {block.text}
+                        </p>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Background Remover Interactive Transparent / White / Color Previewer */}
+              {previewUrl && previewKind === 'image' && tool.slug === 'background-remover' && (
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-[#0A1633]/70">Preview Backdrop:</span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setBgPreviewChoice('transparent')}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
+                          bgPreviewChoice === 'transparent'
+                            ? 'bg-[#0A1633] text-white border-[#0A1633]'
+                            : 'bg-white text-[#0A1633] border-[#0A1633]/20'
+                        }`}
+                      >
+                        Transparent
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setBgPreviewChoice('white')}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
+                          bgPreviewChoice === 'white'
+                            ? 'bg-[#0A1633] text-white border-[#0A1633]'
+                            : 'bg-white text-[#0A1633] border-[#0A1633]/20'
+                        }`}
+                      >
+                        White
+                      </button>
+                      {(['#0A1633', '#C9A227', '#7C3AED', '#10B981'] as const).map((hex) => (
+                        <button
+                          key={hex}
+                          type="button"
+                          aria-label={`Preview on ${hex}`}
+                          onClick={() => {
+                            setBgPreviewChoice('custom');
+                            setBgPreviewColor(hex);
+                          }}
+                          className={`w-7 h-7 rounded-lg border-2 cursor-pointer ${
+                            bgPreviewChoice === 'custom' && bgPreviewColor === hex
+                              ? 'border-[#0A1633] scale-110'
+                              : 'border-white shadow-xs'
+                          }`}
+                          style={{ backgroundColor: hex }}
+                        />
+                      ))}
+                      <input
+                        type="color"
+                        value={bgPreviewColor}
+                        aria-label="Custom background color"
+                        onChange={(e) => {
+                          setBgPreviewColor(e.target.value);
+                          setBgPreviewChoice('custom');
+                        }}
+                        className="w-8 h-7 p-0 rounded-md border border-[#0A1633]/20 cursor-pointer"
+                      />
+                    </div>
+                  </div>
+                  <div
+                    className="rounded-xl border border-[#0A1633]/12 p-4 flex justify-center min-h-48"
+                    style={
+                      bgPreviewChoice === 'transparent'
+                        ? {
+                            backgroundColor: '#FFFFFF',
+                            backgroundImage:
+                              'linear-gradient(45deg, #E5E7EB 25%, transparent 25%), linear-gradient(-45deg, #E5E7EB 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #E5E7EB 75%), linear-gradient(-45deg, transparent 75%, #E5E7EB 75%)',
+                            backgroundSize: '20px 20px',
+                            backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0px',
+                          }
+                        : {
+                            backgroundColor: bgPreviewChoice === 'white' ? '#FFFFFF' : bgPreviewColor,
+                          }
+                    }
+                  >
+                    <img
+                      src={previewUrl}
+                      alt="Background removed cutout preview"
+                      className="max-h-96 rounded-lg object-contain"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {/* Image Upscaler Before / After Comparison Slider */}
+              {previewUrl && previewKind === 'image' && tool.slug === 'image-upscaler' && originalCompareUrl && (
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between text-xs font-semibold text-[#0A1633]/75">
+                    <span>Upscaled (2x Sharpened) — Left</span>
+                    <span>Original (1x) — Right</span>
+                  </div>
+                  <div className="relative rounded-xl overflow-hidden border border-[#0A1633]/15 bg-[#0A1633]/5 select-none">
+                    <img
+                      src={originalCompareUrl}
+                      alt="Original image before upscaling"
+                      className="w-full max-h-[420px] object-contain block mx-auto"
+                    />
+                    <img
+                      src={previewUrl}
+                      alt="Upscaled 2x image after sharpening"
+                      className="absolute inset-0 w-full h-full object-contain pointer-events-none"
+                      style={{ clipPath: `inset(0 ${100 - compareSplit}% 0 0)` }}
+                    />
+                    <div
+                      className="absolute inset-y-0 w-0.5 bg-[#C9A227] shadow-[0_0_8px_rgba(0,0,0,0.6)] pointer-events-none"
+                      style={{ left: `${compareSplit}%` }}
+                    >
+                      <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-7 h-7 rounded-full bg-[#0A1633] text-[#E5C158] border-2 border-[#C9A227] flex items-center justify-center text-[10px] font-bold">
+                        ↔
+                      </div>
+                    </div>
+                  </div>
+                  <label className="flex items-center gap-3 text-xs font-semibold text-[#0A1633]">
+                    <span>Slide Before / After ({compareSplit}%)</span>
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      value={compareSplit}
+                      onChange={(e) => setCompareSplit(Number(e.target.value))}
+                      className="flex-1 accent-[#7C3AED]"
+                    />
+                  </label>
+                </div>
+              )}
+
+              {/* Standard Image Preview (includes AI Profile Picture Circle & Square Avatar view) */}
+              {previewUrl &&
+                previewKind === 'image' &&
+                tool.slug !== 'background-remover' &&
+                !(tool.slug === 'image-upscaler' && originalCompareUrl) && (
+                  <div className="rounded-xl bg-[#FAF8F3] border border-[#0A1633]/10 p-4 flex flex-wrap items-center justify-center gap-6">
+                    <img
+                      src={previewUrl}
+                      alt={`${tool.name} output preview`}
+                      loading="lazy"
+                      decoding="async"
+                      className="max-h-96 rounded-xl object-contain border border-[#0A1633]/10"
+                    />
+                    {tool.slug === 'ai-profile-picture-maker' && (
+                      <div className="text-center space-y-2">
+                        <img
+                          src={previewUrl}
+                          alt="Circular avatar preview"
+                          className="w-32 h-32 rounded-full object-cover border-4 border-[#C9A227] shadow-md mx-auto"
+                        />
+                        <div className="text-xs font-semibold text-[#0A1633]/65">Circle Avatar Preview</div>
+                      </div>
+                    )}
+                  </div>
+                )}
 
               {previewUrl && previewKind === 'video' && (
                 <div className="rounded-xl bg-[#0A1633] p-3">
@@ -1091,7 +2816,7 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
                 </div>
               )}
 
-              {outputText && (
+              {outputText && !promptResult && (
                 <pre className="p-4 rounded-xl bg-[#FAF8F3] border border-[#0A1633]/12 text-xs sm:text-sm font-mono text-[#0A1633] whitespace-pre-wrap break-words max-h-96 overflow-y-auto">
                   {outputText}
                 </pre>
@@ -1106,35 +2831,90 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           </div>
         </div>
 
+        {/* Non-blocking Middle Ad Box (300x250) */}
+        <AdSlot variant="middle-box" label={t.advertisement} />
+
         {/* Related Tools in Same Studio */}
-        <div className="mt-10">
+        <div className="mt-6">
           <h2 className="font-display font-bold text-lg text-[#0A1633] mb-4">
             {t.studios[tool.studio].title}
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-            {relatedTools.map((rt) => (
-              <a
-                key={rt.slug}
-                href={`/tool/${rt.slug}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigate(`/tool/${rt.slug}`);
-                }}
-                className="bg-white rounded-xl border border-[#0A1633]/10 hover:border-[#0A1633]/35 p-4 flex items-center gap-3 transition-colors"
-              >
-                <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${iconBg}`}>
-                  <ToolIcon name={rt.icon} className="w-4 h-4" />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-sm font-semibold text-[#0A1633] truncate">
-                    {getLocalizedToolName(rt, lang)}
+            {relatedTools.map((rt) => {
+              const relatedPath = buildLocalizedPath(`/tool/${rt.slug}`, lang);
+              return (
+                <a
+                  key={rt.slug}
+                  href={relatedPath}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate(relatedPath);
+                  }}
+                  className="bg-white rounded-xl border border-[#0A1633]/10 hover:border-[#0A1633]/35 p-4 flex items-center gap-3 transition-colors"
+                >
+                  <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${iconBg}`}>
+                    <ToolIcon name={rt.icon} className="w-4 h-4" />
                   </div>
-                  <div className="text-xs text-[#0A1633]/60 truncate">
-                    {getLocalizedToolDesc(rt, lang)}
+                  <div className="min-w-0">
+                    <div className="text-sm font-semibold text-[#0A1633] truncate">
+                      {getLocalizedToolName(rt, lang)}
+                    </div>
+                    <div className="text-xs text-[#0A1633]/60 truncate">
+                      {getLocalizedToolDesc(rt, lang)}
+                    </div>
                   </div>
-                </div>
-              </a>
-            ))}
+                </a>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Related Articles (Internal SEO Linking to Blog Guides) */}
+        <div className="mt-8 pt-6 border-t border-[#0A1633]/10">
+          <div className="flex items-center justify-between gap-3 mb-4">
+            <h2 className="font-display font-bold text-lg text-[#0A1633] flex items-center gap-2">
+              <BookOpen className="w-5 h-5 text-[#1D4ED8]" />
+              <span>{t.relatedArticlesHeading}</span>
+            </h2>
+            <a
+              href={buildLocalizedPath('/blog', lang)}
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate(buildLocalizedPath('/blog', lang));
+              }}
+              className="text-xs sm:text-sm font-semibold text-[#1D4ED8] hover:underline whitespace-nowrap shrink-0"
+            >
+              {t.navBlog} →
+            </a>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            {getRelatedArticlesForTool(tool.slug, tool.studio, 3).map((article) => {
+              const articlePath = buildLocalizedPath(`/blog/${article.slug}`, lang);
+              return (
+                <a
+                  key={article.slug}
+                  href={articlePath}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate(articlePath);
+                  }}
+                  className="group bg-white rounded-xl border border-[#0A1633]/10 hover:border-[#1D4ED8]/45 p-4 flex flex-col justify-between transition-colors"
+                >
+                  <div>
+                    <div className="text-sm font-bold text-[#0A1633] group-hover:text-[#1D4ED8] leading-snug">
+                      {article.title}
+                    </div>
+                    <p className="mt-1.5 text-xs text-[#0A1633]/65 line-clamp-2 leading-relaxed">
+                      {article.summary}
+                    </p>
+                  </div>
+                  <div className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#1D4ED8]">
+                    <span>{t.readMoreLabel}</span>
+                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                  </div>
+                </a>
+              );
+            })}
           </div>
         </div>
       </section>

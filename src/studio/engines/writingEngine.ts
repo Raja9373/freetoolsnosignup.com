@@ -16,6 +16,14 @@ export interface WritingToolInput {
   allowAllBots?: boolean;
   disallowPaths?: string;
   sitemapUrl?: string;
+  sortOrder?: 'az' | 'za' | 'short' | 'long' | 'num' | 'shuffle';
+  schemaType?: string;
+  urlInput?: string;
+  imageUrl?: string;
+  reverseMode?: 'chars' | 'words' | 'lines';
+  ttsVoice?: 'neutral' | 'warm-female' | 'deep-male' | 'crisp-presenter' | 'calm-storyteller' | 'bright-assistant';
+  ttsLang?: string;
+  ttsSpeed?: number;
 }
 
 export interface WritingToolResult {
@@ -23,6 +31,9 @@ export interface WritingToolResult {
   metrics?: { label: string; value: string }[];
   downloadFilename?: string;
   downloadMime?: string;
+  downloadBlob?: Blob;
+  previewUrl?: string;
+  previewKind?: 'image';
   summary: string;
 }
 
@@ -47,14 +58,14 @@ const SYNONYM_MAP: Record<string, string[]> = {
   result: ['outcome', 'effect', 'finding', 'impact'],
 };
 
-const STOP_WORDS = new Set([
+export const STOP_WORDS = new Set([
   'the', 'and', 'for', 'that', 'with', 'this', 'from', 'your', 'have', 'are', 'was',
   'were', 'been', 'will', 'would', 'could', 'should', 'into', 'about', 'there', 'their',
   'they', 'them', 'what', 'when', 'where', 'which', 'while', 'than', 'then', 'also',
   'just', 'more', 'most', 'some', 'such', 'only', 'over', 'very', 'into', 'onto',
 ]);
 
-function rewriteText(text: string, mode: 'standard' | 'formal' | 'simple' | 'article'): string {
+export function rewriteText(text: string, mode: 'standard' | 'formal' | 'simple' | 'article'): string {
   const sentences = text.trim().split(/(?<=[.!?])\s+/).filter(Boolean);
   return sentences
     .map((sentence, sIdx) => {
@@ -81,11 +92,11 @@ function rewriteText(text: string, mode: 'standard' | 'formal' | 'simple' | 'art
     .join(' ');
 }
 
-function getWords(text: string): string[] {
+export function getWords(text: string): string[] {
   return text.trim().split(/\s+/).filter(Boolean);
 }
 
-export function runWritingTool(slug: string, input: WritingToolInput): WritingToolResult {
+export async function runWritingTool(slug: string, input: WritingToolInput): Promise<WritingToolResult> {
   const text = (input.text || '').trim();
 
   switch (slug) {
@@ -270,19 +281,70 @@ export function runWritingTool(slug: string, input: WritingToolInput): WritingTo
 
     case 'text-to-speech': {
       if (!text) throw new Error('Enter text to speak aloud.');
+      const speed = Math.max(0.5, Math.min(2, Number(input.ttsSpeed ?? input.count ?? 1)));
+      const langCode = input.ttsLang || 'en';
+      const VOICE_LOCALE_MAP: Record<string, string> = {
+        en: 'en-US',
+        hi: 'hi-IN',
+        es: 'es-ES',
+        pt: 'pt-BR',
+        fr: 'fr-FR',
+        de: 'de-DE',
+        ar: 'ar-SA',
+        id: 'id-ID',
+        ja: 'ja-JP',
+        ru: 'ru-RU',
+      };
+      const VOICE_PRESETS: Record<string, { label: string; pitch: number; rateFactor: number; femaleBias?: boolean }> = {
+        neutral: { label: 'Natural Neutral', pitch: 1.0, rateFactor: 1.0 },
+        'warm-female': { label: 'Warm Female', pitch: 1.15, rateFactor: 0.96, femaleBias: true },
+        'deep-male': { label: 'Deep Male', pitch: 0.78, rateFactor: 0.94, femaleBias: false },
+        'crisp-presenter': { label: 'Crisp Presenter', pitch: 1.04, rateFactor: 1.06 },
+        'calm-storyteller': { label: 'Calm Storyteller', pitch: 0.92, rateFactor: 0.88 },
+        'bright-assistant': { label: 'Bright Assistant', pitch: 1.22, rateFactor: 1.04, femaleBias: true },
+      };
+
+      const bcp47 = VOICE_LOCALE_MAP[langCode] || 'en-US';
+      const preset = VOICE_PRESETS[input.ttsVoice || 'neutral'] || VOICE_PRESETS.neutral;
+      let matchedVoiceName = 'Browser Default Voice';
+
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text);
-        utter.rate = Number(input.count || 1);
+        utter.lang = bcp47;
+        utter.pitch = preset.pitch;
+        utter.rate = Math.max(0.5, Math.min(2, Number((speed * preset.rateFactor).toFixed(2))));
+
+        const voices = window.speechSynthesis.getVoices();
+        const langPrefix = bcp47.split('-')[0].toLowerCase();
+        const matchingVoices = voices.filter((v) => v.lang.toLowerCase().startsWith(langPrefix));
+        if (matchingVoices.length) {
+          let chosen = matchingVoices[0];
+          if (preset.femaleBias === true) {
+            chosen =
+              matchingVoices.find((v) => /female|woman|zira|samantha|victoria|karen|lekha|helena|sabina|kyoko/i.test(v.name)) ||
+              matchingVoices[0];
+          } else if (preset.femaleBias === false) {
+            chosen =
+              matchingVoices.find((v) => /male|man|david|mark|alex|daniel|rishi|pavel|jorge|thomas/i.test(v.name)) ||
+              matchingVoices[matchingVoices.length - 1] ||
+              matchingVoices[0];
+          }
+          utter.voice = chosen;
+          matchedVoiceName = chosen.name;
+        }
         window.speechSynthesis.speak(utter);
       }
+
       return {
         outputText: text,
         metrics: [
-          { label: 'Words Queued', value: String(getWords(text).length) },
-          { label: 'Playback Rate', value: `${input.count || 1}x` },
+          { label: 'Voice Style', value: preset.label },
+          { label: 'Language', value: bcp47 },
+          { label: 'Speed', value: `${speed}x` },
+          { label: 'Browser Engine', value: matchedVoiceName.slice(0, 22) },
         ],
-        summary: 'Speaking your text aloud using your browser voice engine.',
+        summary: `Browser version (Web SpeechSynthesis): Speaking with "${preset.label}" in ${bcp47} at ${speed}x speed.`,
       };
     }
 
@@ -677,7 +739,9 @@ export function runWritingTool(slug: string, input: WritingToolInput): WritingTo
       };
     }
 
-    default:
-      throw new Error(`Unsupported writing tool: ${slug}`);
+    default: {
+      const { runExpandedWritingTool } = await import('./writingExpanded');
+      return runExpandedWritingTool(slug, input);
+    }
   }
 }

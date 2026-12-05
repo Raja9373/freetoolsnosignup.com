@@ -128,7 +128,7 @@ async function startServer() {
       }
       return res.status(500).json({
         success: false,
-        error: 'Unable to send message right now. Please email hello@freetoolsnosignup.com directly.',
+        error: 'Unable to send message right now. Please email info@freetoolsnosignup.com directly.',
       });
     } catch (err) {
       console.error('Contact route error:', err);
@@ -174,12 +174,14 @@ async function startServer() {
     res.setHeader('Cache-Control', 'public, max-age=86400');
     res.send(`# freetoolsnosignup.com
 
-> Free Tools. No Signup. No Limits. 60 real browser-based tools across PDF Studio, Writing & SEO Studio, and GIF & Video Studio.
+> Free Tools. No Signup. No Limits. 130 real browser-based tools across PDF Studio, Writing & SEO Studio, GIF & Video Studio, and Notion Studio.
 
-## Studios
-- [PDF Studio](https://freetoolsnosignup.com/pdf-studio): 20 browser-based PDF utilities.
-- [Writing & SEO Studio](https://freetoolsnosignup.com/writing-studio): 20 writing, text, and SEO utilities.
-- [GIF & Video Studio](https://freetoolsnosignup.com/gif-studio): 20 GIF, meme, audio, and video utilities.
+## Studios & Guides
+- [PDF Studio](https://freetoolsnosignup.com/pdf-studio): 35 browser-based PDF utilities.
+- [Writing & SEO Studio](https://freetoolsnosignup.com/writing-studio): 61 writing, text, SEO, image-to-prompt, AI TTS, and social utilities.
+- [GIF & Video Studio](https://freetoolsnosignup.com/gif-studio): 23 GIF, video, background remover, image upscaler, and avatar tools.
+- [Notion Studio](https://freetoolsnosignup.com/notion-studio): 11 Notion templates, planners, covers, trackers, resumes, and passport photo tools.
+- [Blog & How-To Guides](https://freetoolsnosignup.com/blog): 30 step-by-step tutorials and FAQs.
 
 ## Privacy
 All files are processed locally in your browser and deleted after processing.

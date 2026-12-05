@@ -20,6 +20,17 @@ export const LANGUAGES: LanguageOption[] = [
   { code: 'ru', label: 'Russian', nativeName: 'Русский', dir: 'ltr' },
 ];
 
+export const NON_DEFAULT_LANGS: LangCode[] = ['hi', 'es', 'pt', 'fr', 'de', 'ar', 'id', 'ja', 'ru'];
+
+export function buildLocalizedPath(basePath: string, lang: LangCode): string {
+  const normalizedBase = basePath.startsWith('/') ? basePath : `/${basePath}`;
+  const cleanBase = normalizedBase === '/' ? '/' : normalizedBase.replace(/\/+$/, '');
+  if (lang === 'en') {
+    return cleanBase;
+  }
+  return cleanBase === '/' ? `/${lang}/` : `/${lang}${cleanBase}`;
+}
+
 export interface UIStrings {
   tagline: string;
   heroTitle: string;
@@ -32,6 +43,7 @@ export interface UIStrings {
   backToStudio: string;
   freeBadge: string;
   privacyNote: string;
+  advertisement: string;
   uploadTitle: string;
   uploadSubtitle: string;
   browseFiles: string;
@@ -48,10 +60,15 @@ export interface UIStrings {
   footerPrivacy: string;
   footerTerms: string;
   footerCopyright: string;
+  navBlog: string;
+  readMoreLabel: string;
+  relatedArticlesHeading: string;
+  printButton: string;
   studios: {
     pdf: { title: string; subtitle: string; description: string };
     writing: { title: string; subtitle: string; description: string };
     gif: { title: string; subtitle: string; description: string };
+    notion: { title: string; subtitle: string; description: string };
   };
   seoHomeTitle: string;
   seoHomeDesc: string;
@@ -64,15 +81,16 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
   en: {
     tagline: 'Free Tools. No Signup. No Limits.',
     heroTitle: 'Free Tools. No Signup. No Limits.',
-    heroSubtitle: 'Three focused browser studios with 60 real tools for PDFs, Writing & SEO, and GIFs & Video.',
+    heroSubtitle: 'Four focused browser studios for PDFs, Writing & SEO, GIF & Video, and Notion planning — zero signup.',
     searchPlaceholder: 'Search any tool...',
     searchNoResults: 'No matching tools found.',
-    openStudio: 'Open all 20 tools',
-    toolsCountLabel: '20 tools',
+    openStudio: 'Open {count} tools',
+    toolsCountLabel: '{count} Tools',
     backHome: 'Home',
     backToStudio: 'All tools in studio',
     freeBadge: '100% Free - No Signup Needed',
     privacyNote: 'Your files are deleted after processing',
+    advertisement: 'Advertisement',
     uploadTitle: 'Drop your file here or browse',
     uploadSubtitle: 'Processed directly in your browser — fast and private.',
     browseFiles: 'Choose File',
@@ -89,21 +107,30 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
     footerPrivacy: 'Privacy',
     footerTerms: 'Terms',
     footerCopyright: 'freetoolsnosignup.com',
+    navBlog: 'Blog',
+    readMoreLabel: 'Read More',
+    relatedArticlesHeading: 'Related Articles',
+    printButton: 'Print / Save PDF',
     studios: {
       pdf: {
         title: 'PDF Studio',
-        subtitle: 'Every PDF task, all in one place',
+        subtitle: 'Every PDF task, one place',
         description: 'Merge, split, compress, edit, convert, sign, protect, and repair PDF files right in your browser.',
       },
       writing: {
-        title: 'Writing & SEO Studio',
+        title: 'Writing & SEO',
         subtitle: 'Write, check, and rank faster',
         description: 'Check grammar, paraphrase, count words, generate meta tags, sitemaps, keywords, and secure passwords.',
       },
       gif: {
-        title: 'GIF & Video Studio',
-        subtitle: 'Videos to GIFs, memes in seconds',
+        title: 'GIF & Video',
+        subtitle: 'GIF, meme, video tools',
         description: 'Convert videos to GIFs, crop, resize, compress, trim, create memes, extract audio, and record your screen.',
+      },
+      notion: {
+        title: 'Notion Studio',
+        subtitle: 'Plan and organize faster',
+        description: 'Generate Notion templates, covers, daily planners, habit trackers, budgets, resumes, and content calendars.',
       },
     },
     seoHomeTitle: 'freetoolsnosignup.com — Free Tools. No Signup. No Limits.',
@@ -115,15 +142,16 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
   hi: {
     tagline: 'मुफ़्त टूल्स। बिना साइनअप। बिना सीमा।',
     heroTitle: 'मुफ़्त टूल्स। बिना साइनअप। बिना सीमा।',
-    heroSubtitle: 'पीडीएफ, लेखन और एसईओ, तथा जीआईएफ और वीडियो के लिए 60 असली ऑनलाइन टूल्स — सीधे आपके ब्राउज़र में।',
+    heroSubtitle: 'पीडीएफ, लेखन और एसईओ, जीआईएफ व वीडियो और नोशन प्लानिंग के लिए चार ऑनलाइन स्टूडियो — बिना साइनअप।',
     searchPlaceholder: 'कोई भी टूल खोजें...',
     searchNoResults: 'कोई मिलता-जुलता टूल नहीं मिला।',
-    openStudio: 'सभी 20 टूल्स खोलें',
-    toolsCountLabel: '20 टूल्स',
+    openStudio: '{count} टूल्स खोलें',
+    toolsCountLabel: '{count} टूल्स',
     backHome: 'मुख्य पृष्ठ',
     backToStudio: 'स्टूडियो के सभी टूल्स',
     freeBadge: '100% मुफ़्त - किसी साइनअप की ज़रूरत नहीं',
     privacyNote: 'काम पूरा होने के बाद आपकी फ़ाइलें हटा दी जाती हैं',
+    advertisement: 'विज्ञापन',
     uploadTitle: 'अपनी फ़ाइल यहाँ डालें या चुनें',
     uploadSubtitle: 'सीधे आपके ब्राउज़र में तेज़ और सुरक्षित प्रोसेसिंग।',
     browseFiles: 'फ़ाइल चुनें',
@@ -140,21 +168,30 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
     footerPrivacy: 'गोपनीयता',
     footerTerms: 'नियम व शर्तें',
     footerCopyright: 'freetoolsnosignup.com',
+    navBlog: 'ब्लॉग',
+    readMoreLabel: 'और पढ़ें',
+    relatedArticlesHeading: 'संबंधित लेख',
+    printButton: 'प्रिंट / पीडीएफ सहेजें',
     studios: {
       pdf: {
         title: 'पीडीएफ स्टूडियो',
-        subtitle: 'पीडीएफ का सारा काम, एक जगह',
+        subtitle: 'पीडीएफ का सारा काम',
         description: 'पीडीएफ जोड़ें, बाँटें, आकार छोटा करें, संपादित करें, बदलें, हस्ताक्षर करें और सुरक्षित रखें।',
       },
       writing: {
-        title: 'लेखन और एसईओ स्टूडियो',
-        subtitle: 'लिखें, जांचें और रैंक करें',
+        title: 'लेखन और एसईओ',
+        subtitle: 'लिखें और रैंक करें',
         description: 'व्याकरण जांचें, शब्द गिनें, लेख सुधारें, मेटा टैग, साइटमैप और मज़बूत पासवर्ड बनाएं।',
       },
       gif: {
-        title: 'जीआईएफ और वीडियो स्टूडियो',
-        subtitle: 'वीडियो से जीआईएफ, मीम्स सेकंडों में',
+        title: 'जीआईएफ व वीडियो',
+        subtitle: 'जीआईएफ, मीम, वीडियो',
         description: 'वीडियो से जीआईएफ बनाएं, काटें, आकार बदलें, मीम बनाएं, ऑडियो निकालें और स्क्रीन रिकॉर्ड करें।',
+      },
+      notion: {
+        title: 'नोशन स्टूडियो',
+        subtitle: 'प्लान और व्यवस्थित करें',
+        description: 'नोशन टेम्पलेट, कवर, दैनिक प्लानर, हैबिट ट्रैकर, बजट, रिज़्यूमे और कंटेंट कैलेंडर बनाएं।',
       },
     },
     seoHomeTitle: 'freetoolsnosignup.com — मुफ़्त ऑनलाइन टूल्स, बिना साइनअप',
@@ -166,15 +203,16 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
   es: {
     tagline: 'Herramientas Gratis. Sin Registro. Sin Límites.',
     heroTitle: 'Herramientas Gratis. Sin Registro. Sin Límites.',
-    heroSubtitle: 'Tres estudios en el navegador con 60 herramientas reales para PDF, Redacción y SEO, y GIF y Video.',
+    heroSubtitle: 'Tres estudios en el navegador con 115 herramientas reales para PDF, Redacción y SEO, y GIF y Video.',
     searchPlaceholder: 'Buscar cualquier herramienta...',
     searchNoResults: 'No se encontraron herramientas.',
-    openStudio: 'Abrir las 20 herramientas',
-    toolsCountLabel: '20 herramientas',
+    openStudio: 'Abrir las {count} herramientas',
+    toolsCountLabel: '{count} herramientas',
     backHome: 'Inicio',
     backToStudio: 'Todas las herramientas',
     freeBadge: '100% Gratis - Sin Registro',
     privacyNote: 'Tus archivos se eliminan después del procesamiento',
+    advertisement: 'Publicidad',
     uploadTitle: 'Suelta tu archivo aquí o selecciónalo',
     uploadSubtitle: 'Procesado directamente en tu navegador, rápido y privado.',
     browseFiles: 'Elegir archivo',
@@ -191,21 +229,30 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
     footerPrivacy: 'Privacidad',
     footerTerms: 'Términos',
     footerCopyright: 'freetoolsnosignup.com',
+    navBlog: 'Blog',
+    readMoreLabel: 'Leer más',
+    relatedArticlesHeading: 'Artículos relacionados',
+    printButton: 'Imprimir / Guardar PDF',
     studios: {
       pdf: {
         title: 'Estudio PDF',
-        subtitle: 'Todo tu trabajo con PDF en un solo lugar',
+        subtitle: 'Todo tu trabajo PDF',
         description: 'Une, divide, comprime, edita, convierte, firma, protege y repara archivos PDF al instante.',
       },
       writing: {
-        title: 'Estudio de Escritura y SEO',
-        subtitle: 'Escribe, revisa y posiciona más rápido',
+        title: 'Escritura y SEO',
+        subtitle: 'Escribe y posiciona',
         description: 'Revisa gramática, parafrasea, cuenta palabras, crea etiquetas meta, sitemaps y contraseñas seguras.',
       },
       gif: {
-        title: 'Estudio de GIF y Video',
-        subtitle: 'De video a GIF y memes en segundos',
+        title: 'GIF y Video',
+        subtitle: 'GIF, meme y video',
         description: 'Convierte videos a GIF, recorta, redimensiona, comprime, crea memes, extrae audio y graba pantalla.',
+      },
+      notion: {
+        title: 'Estudio Notion',
+        subtitle: 'Planifica y organiza',
+        description: 'Genera plantillas Notion, portadas, agendas diarias, hábitos, presupuestos y calendarios.',
       },
     },
     seoHomeTitle: 'freetoolsnosignup.com — Herramientas Gratis Sin Registro',
@@ -217,15 +264,16 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
   pt: {
     tagline: 'Ferramentas Grátis. Sem Cadastro. Sem Limites.',
     heroTitle: 'Ferramentas Grátis. Sem Cadastro. Sem Limites.',
-    heroSubtitle: 'Três estúdios no navegador com 60 ferramentas reais para PDF, Escrita e SEO, e GIF e Vídeo.',
+    heroSubtitle: 'Três estúdios no navegador com 115 ferramentas reais para PDF, Escrita e SEO, e GIF e Vídeo.',
     searchPlaceholder: 'Pesquisar qualquer ferramenta...',
     searchNoResults: 'Nenhuma ferramenta encontrada.',
-    openStudio: 'Abrir todas as 20 ferramentas',
-    toolsCountLabel: '20 ferramentas',
+    openStudio: 'Abrir todas as {count} ferramentas',
+    toolsCountLabel: '{count} ferramentas',
     backHome: 'Início',
     backToStudio: 'Todas as ferramentas',
     freeBadge: '100% Grátis - Sem Cadastro',
     privacyNote: 'Seus arquivos são excluídos após o processamento',
+    advertisement: 'Publicidade',
     uploadTitle: 'Solte seu arquivo aqui ou procure',
     uploadSubtitle: 'Processado diretamente no seu navegador com rapidez e privacidade.',
     browseFiles: 'Escolher arquivo',
@@ -242,21 +290,30 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
     footerPrivacy: 'Privacidade',
     footerTerms: 'Termos',
     footerCopyright: 'freetoolsnosignup.com',
+    navBlog: 'Blog',
+    readMoreLabel: 'Ler mais',
+    relatedArticlesHeading: 'Artigos relacionados',
+    printButton: 'Imprimir / Salvar PDF',
     studios: {
       pdf: {
         title: 'Estúdio PDF',
-        subtitle: 'Tudo sobre PDF em um só lugar',
+        subtitle: 'Tudo sobre PDF',
         description: 'Junte, divida, comprima, edite, converta, assine, proteja e repare PDFs no navegador.',
       },
       writing: {
-        title: 'Estúdio de Escrita e SEO',
-        subtitle: 'Escreva, verifique e ranqueie melhor',
+        title: 'Escrita e SEO',
+        subtitle: 'Escreva e ranqueie',
         description: 'Corrija gramática, parafraseie, conte palavras, gere meta tags, sitemaps e senhas seguras.',
       },
       gif: {
-        title: 'Estúdio de GIF e Vídeo',
-        subtitle: 'Vídeos em GIFs e memes em segundos',
+        title: 'GIF e Vídeo',
+        subtitle: 'GIF, meme e vídeo',
         description: 'Converta vídeos para GIF, corte, redimensione, comprima, crie memes e grave a tela.',
+      },
+      notion: {
+        title: 'Estúdio Notion',
+        subtitle: 'Planeje e organize',
+        description: 'Crie templates do Notion, capas, planners diários, hábitos, orçamentos e calendários.',
       },
     },
     seoHomeTitle: 'freetoolsnosignup.com — Ferramentas Grátis Sem Cadastro',
@@ -268,15 +325,16 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
   fr: {
     tagline: 'Outils Gratuits. Sans Inscription. Sans Limites.',
     heroTitle: 'Outils Gratuits. Sans Inscription. Sans Limites.',
-    heroSubtitle: 'Trois studios dans votre navigateur avec 60 vrais outils pour PDF, Rédaction & SEO, et GIF & Vidéo.',
+    heroSubtitle: 'Trois studios dans votre navigateur avec 115 vrais outils pour PDF, Rédaction & SEO, et GIF & Vidéo.',
     searchPlaceholder: 'Rechercher un outil...',
     searchNoResults: 'Aucun outil trouvé.',
-    openStudio: 'Ouvrir les 20 outils',
-    toolsCountLabel: '20 outils',
+    openStudio: 'Ouvrir les {count} outils',
+    toolsCountLabel: '{count} outils',
     backHome: 'Accueil',
     backToStudio: 'Tous les outils du studio',
     freeBadge: '100% Gratuit - Sans Inscription',
     privacyNote: 'Vos fichiers sont supprimés après traitement',
+    advertisement: 'Publicité',
     uploadTitle: 'Déposez votre fichier ici ou parcourez',
     uploadSubtitle: 'Traité localement dans votre navigateur — rapide et confidentiel.',
     browseFiles: 'Choisir un fichier',
@@ -293,21 +351,30 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
     footerPrivacy: 'Confidentialité',
     footerTerms: 'Conditions',
     footerCopyright: 'freetoolsnosignup.com',
+    navBlog: 'Blog',
+    readMoreLabel: 'Lire la suite',
+    relatedArticlesHeading: 'Articles associés',
+    printButton: 'Imprimer / PDF',
     studios: {
       pdf: {
         title: 'Studio PDF',
-        subtitle: 'Tous vos besoins PDF au même endroit',
+        subtitle: 'Tous vos outils PDF',
         description: 'Fusionnez, divisez, compressez, modifiez, convertissez, signez et protégez vos PDF.',
       },
       writing: {
-        title: 'Studio Rédaction & SEO',
-        subtitle: 'Écrivez, vérifiez et optimisez vite',
+        title: 'Rédaction & SEO',
+        subtitle: 'Écrivez et optimisez',
         description: 'Corrigez la grammaire, reformulez, comptez les mots, créez balises meta, sitemaps et mots de passe.',
       },
       gif: {
-        title: 'Studio GIF & Vidéo',
-        subtitle: 'Vidéos en GIF et mèmes en un clic',
+        title: 'GIF & Vidéo',
+        subtitle: 'GIF, mème et vidéo',
         description: 'Transformez vos vidéos en GIF, recadrez, compressez, créez des mèmes et enregistrez votre écran.',
+      },
+      notion: {
+        title: 'Studio Notion',
+        subtitle: 'Planifiez et organisez',
+        description: 'Créez des modèles Notion, bannières, plannings, suivis d’habitudes, budgets et calendriers.',
       },
     },
     seoHomeTitle: 'freetoolsnosignup.com — Outils Gratuits Sans Inscription',
@@ -319,15 +386,16 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
   de: {
     tagline: 'Kostenlose Tools. Ohne Anmeldung. Ohne Limits.',
     heroTitle: 'Kostenlose Tools. Ohne Anmeldung. Ohne Limits.',
-    heroSubtitle: 'Drei fokussierte Browser-Studios mit 60 echten Tools für PDF, Schreiben & SEO sowie GIF & Video.',
+    heroSubtitle: 'Drei fokussierte Browser-Studios mit 115 echten Tools für PDF, Schreiben & SEO sowie GIF & Video.',
     searchPlaceholder: 'Beliebiges Tool suchen...',
     searchNoResults: 'Keine passenden Tools gefunden.',
-    openStudio: 'Alle 20 Tools öffnen',
-    toolsCountLabel: '20 Tools',
+    openStudio: 'Alle {count} Tools öffnen',
+    toolsCountLabel: '{count} Tools',
     backHome: 'Startseite',
     backToStudio: 'Alle Studio-Tools',
     freeBadge: '100% Kostenlos - Keine Anmeldung',
     privacyNote: 'Ihre Dateien werden nach der Verarbeitung gelöscht',
+    advertisement: 'Anzeige',
     uploadTitle: 'Datei hier ablegen oder auswählen',
     uploadSubtitle: 'Direkt im Browser verarbeitet — schnell und privat.',
     browseFiles: 'Datei wählen',
@@ -344,21 +412,30 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
     footerPrivacy: 'Datenschutz',
     footerTerms: 'AGB',
     footerCopyright: 'freetoolsnosignup.com',
+    navBlog: 'Blog',
+    readMoreLabel: 'Mehr lesen',
+    relatedArticlesHeading: 'Verwandte Artikel',
+    printButton: 'Drucken / Als PDF',
     studios: {
       pdf: {
         title: 'PDF Studio',
-        subtitle: 'Alle PDF-Aufgaben an einem Ort',
+        subtitle: 'Alle PDF-Aufgaben',
         description: 'PDFs zusammenfügen, teilen, komprimieren, bearbeiten, umwandeln, signieren und schützen.',
       },
       writing: {
-        title: 'Text & SEO Studio',
-        subtitle: 'Schreiben, prüfen und besser ranken',
+        title: 'Text & SEO',
+        subtitle: 'Schreiben & ranken',
         description: 'Grammatik prüfen, umschreiben, Wörter zählen, Meta-Tags, Sitemaps und Passwörter erstellen.',
       },
       gif: {
-        title: 'GIF & Video Studio',
-        subtitle: 'Videos zu GIFs und Memes in Sekunden',
+        title: 'GIF & Video',
+        subtitle: 'GIF, Meme & Video',
         description: 'Videos in GIFs umwandeln, schneiden, komprimieren, Memes erstellen und Bildschirm aufnehmen.',
+      },
+      notion: {
+        title: 'Notion Studio',
+        subtitle: 'Planen & organisieren',
+        description: 'Notion-Vorlagen, Cover, Tagesplaner, Gewohnheits-Tracker, Budgets und Content-Kalender.',
       },
     },
     seoHomeTitle: 'freetoolsnosignup.com — Kostenlose Online-Tools ohne Anmeldung',
@@ -370,15 +447,16 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
   ar: {
     tagline: 'أدوات مجانية. بدون تسجيل. بلا حدود.',
     heroTitle: 'أدوات مجانية. بدون تسجيل. بلا حدود.',
-    heroSubtitle: 'ثلاثة استوديوهات في المتصفح تضم 60 أداة حقيقية لملفات PDF والكتابة وSEO والصور المتحركة والفيديو.',
+    heroSubtitle: 'ثلاثة استوديوهات في المتصفح تضم 115 أداة حقيقية لملفات PDF والكتابة وSEO والصور المتحركة والفيديو.',
     searchPlaceholder: 'ابحث عن أي أداة...',
     searchNoResults: 'لم يتم العثور على أدوات مطابقة.',
-    openStudio: 'افتح جميع الأدوات الـ 20',
-    toolsCountLabel: '20 أداة',
+    openStudio: 'افتح جميع الأدوات ({count})',
+    toolsCountLabel: '{count} أداة',
     backHome: 'الرئيسية',
     backToStudio: 'جميع أدوات الاستوديو',
     freeBadge: 'مجاني 100% - بدون تسجيل',
     privacyNote: 'يتم حذف ملفاتك فور الانتهاء من المعالجة',
+    advertisement: 'إعلان',
     uploadTitle: 'أسقط ملفك هنا أو تصفح جهازك',
     uploadSubtitle: 'معالجة مباشرة وسريعة داخل المتصفح بخصوصية تامة.',
     browseFiles: 'اختر ملفاً',
@@ -395,21 +473,30 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
     footerPrivacy: 'الخصوصية',
     footerTerms: 'الشروط',
     footerCopyright: 'freetoolsnosignup.com',
+    navBlog: 'المدونة',
+    readMoreLabel: 'اقرأ المزيد',
+    relatedArticlesHeading: 'مقالات ذات صلة',
+    printButton: 'طباعة / حفظ PDF',
     studios: {
       pdf: {
         title: 'استوديو PDF',
-        subtitle: 'كل أعمال PDF في مكان واحد',
+        subtitle: 'كل أعمال PDF',
         description: 'دمج وتقسيم وضغط وتعديل وتحويل وتوقيع وحماية وإصلاح ملفات PDF مباشرة في المتصفح.',
       },
       writing: {
-        title: 'استوديو الكتابة وSEO',
-        subtitle: 'اكتب ودقق وتصدر النتائج بسرعة',
+        title: 'الكتابة وSEO',
+        subtitle: 'اكتب وتصدر النتائج',
         description: 'تدقيق القواعد وإعادة الصياغة وعد الكلمات وإنشاء وسوم الميتا وخرائط المواقع وكلمات المرور.',
       },
       gif: {
-        title: 'استوديو GIF والفيديو',
-        subtitle: 'حول الفيديو إلى GIF وميمز في ثوانٍ',
+        title: 'GIF والفيديو',
+        subtitle: 'GIF وميمز وفيديو',
         description: 'تحويل الفيديو إلى GIF والقص وتغيير الحجم والضغط وصنع الميمز واستخراج الصوت وتسجيل الشاشة.',
+      },
+      notion: {
+        title: 'استوديو Notion',
+        subtitle: 'خطط ونظم أعمالك',
+        description: 'إنشاء قوالب نوشن وأغلفة ومخطط يومي ومتتبع عادات وميزانية وجدول محتوى بسهولة.',
       },
     },
     seoHomeTitle: 'freetoolsnosignup.com — أدوات مجانية بدون تسجيل',
@@ -421,15 +508,16 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
   id: {
     tagline: 'Alat Gratis. Tanpa Daftar. Tanpa Batas.',
     heroTitle: 'Alat Gratis. Tanpa Daftar. Tanpa Batas.',
-    heroSubtitle: 'Tiga studio browser dengan 60 alat nyata untuk PDF, Menulis & SEO, serta GIF & Video.',
+    heroSubtitle: 'Tiga studio browser dengan 115 alat nyata untuk PDF, Menulis & SEO, serta GIF & Video.',
     searchPlaceholder: 'Cari alat apa saja...',
     searchNoResults: 'Alat tidak ditemukan.',
-    openStudio: 'Buka semua 20 alat',
-    toolsCountLabel: '20 alat',
+    openStudio: 'Buka semua {count} alat',
+    toolsCountLabel: '{count} alat',
     backHome: 'Beranda',
     backToStudio: 'Semua alat studio',
     freeBadge: '100% Gratis - Tanpa Daftar',
     privacyNote: 'File Anda dihapus setelah diproses',
+    advertisement: 'Iklan',
     uploadTitle: 'Letakkan file di sini atau pilih',
     uploadSubtitle: 'Diproses langsung di browser Anda — cepat dan aman.',
     browseFiles: 'Pilih File',
@@ -446,21 +534,30 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
     footerPrivacy: 'Privasi',
     footerTerms: 'Ketentuan',
     footerCopyright: 'freetoolsnosignup.com',
+    navBlog: 'Blog',
+    readMoreLabel: 'Baca Selengkapnya',
+    relatedArticlesHeading: 'Artikel Terkait',
+    printButton: 'Cetak / Simpan PDF',
     studios: {
       pdf: {
         title: 'Studio PDF',
-        subtitle: 'Semua urusan PDF di satu tempat',
+        subtitle: 'Semua urusan PDF',
         description: 'Gabung, pisah, kompres, edit, konversi, tanda tangan, lindungi, dan perbaiki PDF di browser.',
       },
       writing: {
-        title: 'Studio Menulis & SEO',
-        subtitle: 'Tulis, periksa, dan tingkatkan peringkat',
+        title: 'Menulis & SEO',
+        subtitle: 'Tulis & naik peringkat',
         description: 'Periksa tata bahasa, parafrase, hitung kata, buat meta tag, sitemap, dan kata sandi aman.',
       },
       gif: {
-        title: 'Studio GIF & Video',
-        subtitle: 'Video ke GIF dan meme dalam hitungan detik',
+        title: 'GIF & Video',
+        subtitle: 'GIF, meme, video',
         description: 'Ubah video ke GIF, potong, ubah ukuran, kompres, buat meme, ekstrak audio, dan rekam layar.',
+      },
+      notion: {
+        title: 'Studio Notion',
+        subtitle: 'Rencanakan & atur rapi',
+        description: 'Buat template Notion, sampul, perencana harian, pelacak kebiasaan, anggaran, dan kalender konten.',
       },
     },
     seoHomeTitle: 'freetoolsnosignup.com — Alat Online Gratis Tanpa Daftar',
@@ -472,15 +569,16 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
   ja: {
     tagline: '無料ツール。登録不要。制限なし。',
     heroTitle: '無料ツール。登録不要。制限なし。',
-    heroSubtitle: 'PDF、文章・SEO、GIF・動画のための60の実用ツールを3つのスタジオに集約。',
+    heroSubtitle: 'PDF、文章・SEO、GIF・動画のための115の実用ツールを3つのスタジオに集約。',
     searchPlaceholder: 'ツールを検索...',
     searchNoResults: '一致するツールが見つかりません。',
-    openStudio: '全20ツールを開く',
-    toolsCountLabel: '20ツール',
+    openStudio: '全{count}ツールを開く',
+    toolsCountLabel: '{count}ツール',
     backHome: 'ホーム',
     backToStudio: 'スタジオのツール一覧',
     freeBadge: '100%無料 - 登録不要',
     privacyNote: '処理後、ファイルはすぐに削除されます',
+    advertisement: '広告',
     uploadTitle: 'ファイルをドロップまたは選択',
     uploadSubtitle: 'ブラウザ内で直接処理されるため高速かつ安全です。',
     browseFiles: 'ファイルを選択',
@@ -497,21 +595,30 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
     footerPrivacy: 'プライバシー',
     footerTerms: '利用規約',
     footerCopyright: 'freetoolsnosignup.com',
+    navBlog: 'ブログ',
+    readMoreLabel: '続きを読む',
+    relatedArticlesHeading: '関連記事',
+    printButton: '印刷 / PDF保存',
     studios: {
       pdf: {
         title: 'PDFスタジオ',
-        subtitle: 'あらゆるPDF作業をこれ一つで',
+        subtitle: 'PDF作業をひとつに',
         description: 'PDFの結合・分割・圧縮・編集・変換・署名・保護・修復をブラウザで完結。',
       },
       writing: {
-        title: '文章・SEOスタジオ',
-        subtitle: '書く・確認する・検索順位を上げる',
+        title: '文章・SEO',
+        subtitle: '書いて検索順位アップ',
         description: '文法チェック、言い換え、文字数カウント、メタタグ、サイトマップ、パスワード生成。',
       },
       gif: {
-        title: 'GIF・動画スタジオ',
-        subtitle: '動画からGIFやミームを数秒で作成',
+        title: 'GIF・動画',
+        subtitle: 'GIF・ミーム・動画',
         description: '動画のGIF変換、切り抜き、リサイズ、圧縮、音声抽出、画面録画まで対応。',
+      },
+      notion: {
+        title: 'Notionスタジオ',
+        subtitle: '計画と整理をスマートに',
+        description: 'Notionテンプレート、カバー画像、デイリープランナー、習慣トラッカー、家計簿を作成。',
       },
     },
     seoHomeTitle: 'freetoolsnosignup.com — 登録不要の無料オンラインツール',
@@ -523,15 +630,16 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
   ru: {
     tagline: 'Бесплатные инструменты. Без регистрации. Без лимитов.',
     heroTitle: 'Бесплатные инструменты. Без регистрации. Без лимитов.',
-    heroSubtitle: 'Три студии в браузере и 60 реальных инструментов для PDF, текстов и SEO, а также GIF и видео.',
+    heroSubtitle: 'Три студии в браузере и 115 реальных инструментов для PDF, текстов и SEO, а также GIF и видео.',
     searchPlaceholder: 'Найти любой инструмент...',
     searchNoResults: 'Инструменты не найдены.',
-    openStudio: 'Открыть все 20 инструментов',
-    toolsCountLabel: '20 инструментов',
+    openStudio: 'Открыть все {count} инструментов',
+    toolsCountLabel: '{count} инструментов',
     backHome: 'Главная',
     backToStudio: 'Все инструменты студии',
     freeBadge: '100% Бесплатно - Без регистрации',
     privacyNote: 'Ваши файлы удаляются сразу после обработки',
+    advertisement: 'Реклама',
     uploadTitle: 'Перетащите файл сюда или выберите',
     uploadSubtitle: 'Обработка прямо в браузере — быстро и конфиденциально.',
     browseFiles: 'Выбрать файл',
@@ -548,21 +656,30 @@ export const TRANSLATIONS: Record<LangCode, UIStrings> = {
     footerPrivacy: 'Конфиденциальность',
     footerTerms: 'Условия',
     footerCopyright: 'freetoolsnosignup.com',
+    navBlog: 'Блог',
+    readMoreLabel: 'Читать далее',
+    relatedArticlesHeading: 'Похожие статьи',
+    printButton: 'Печать / PDF',
     studios: {
       pdf: {
         title: 'PDF Студия',
-        subtitle: 'Все задачи с PDF в одном месте',
+        subtitle: 'Все задачи с PDF',
         description: 'Объединяйте, разделяйте, сжимайте, редактируйте, конвертируйте и подписывайте PDF.',
       },
       writing: {
-        title: 'Студия Текста и SEO',
-        subtitle: 'Пишите, проверяйте и продвигайте',
+        title: 'Текст и SEO',
+        subtitle: 'Пишите и продвигайте',
         description: 'Проверка грамматики, рерайт, подсчёт слов, мета-теги, sitemap и генератор паролей.',
       },
       gif: {
-        title: 'GIF и Видео Студия',
-        subtitle: 'Видео в GIF и мемы за секунды',
+        title: 'GIF и Видео',
+        subtitle: 'GIF, мемы и видео',
         description: 'Конвертация видео в GIF, обрезка, сжатие, мемы, извлечение MP3 и запись экрана.',
+      },
+      notion: {
+        title: 'Notion Студия',
+        subtitle: 'Планируйте и организуйте',
+        description: 'Шаблоны Notion, обложки 1500x600, ежедневники, трекер привычек, бюджет и контент-план.',
       },
     },
     seoHomeTitle: 'freetoolsnosignup.com — Бесплатные онлайн-инструменты без регистрации',

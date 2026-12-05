@@ -1,23 +1,135 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+    <script>
+      (function () {
+        try {
+          var activeFetch = window.fetch;
+          var ownDesc = Object.getOwnPropertyDescriptor(window, 'fetch');
+          var protoDesc = typeof Window !== 'undefined' ? Object.getOwnPropertyDescriptor(Window.prototype, 'fetch') : null;
+          if ((!ownDesc || !ownDesc.set) && (!ownDesc || ownDesc.configurable)) {
+            Object.defineProperty(window, 'fetch', {
+              get: function () { return activeFetch; },
+              set: function (fn) { activeFetch = fn; },
+              configurable: true,
+              enumerable: true,
+            });
+          }
+          if (protoDesc && protoDesc.get && !protoDesc.set && protoDesc.configurable) {
+            Object.defineProperty(Window.prototype, 'fetch', {
+              get: function () { return activeFetch; },
+              set: function (fn) { activeFetch = fn; },
+              configurable: true,
+              enumerable: true,
+            });
+          }
+        } catch (e) {}
+      })();
+    </script>
     <title>freetoolsnosignup.com — Free Tools. No Signup. No Limits.</title>
-    <meta name="description" content="Free online PDF Studio, Writing & SEO Studio, and GIF & Video Studio. 60 real browser-based tools. 100% free, no signup needed, files deleted after processing." />
+    <meta
+      name="description"
+      content="Free online PDF Studio (35 tools), Writing & SEO Studio (60 tools), and GIF & Video Studio (20 tools). 115 real browser-based tools. 100% free, no signup needed."
+    />
+
+    <!-- Google Search Console Verification Placeholder (replace content value with your verification code) -->
+    <meta name="google-site-verification" content="REPLACE_WITH_YOUR_GSC_VERIFICATION_CODE" />
+
+    <!-- OpenGraph & Twitter Cards -->
+    <meta property="og:site_name" content="freetoolsnosignup.com" />
     <meta property="og:title" content="freetoolsnosignup.com — Free Tools. No Signup. No Limits." />
-    <meta property="og:description" content="60 real browser-based tools across PDF Studio, Writing & SEO Studio, and GIF & Video Studio. 100% Free — No Signup Needed." />
+    <meta
+      property="og:description"
+      content="115 real browser-based tools across PDF Studio, Writing & SEO Studio, and GIF & Video Studio. 100% Free — No Signup Needed."
+    />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://freetoolsnosignup.com/" />
+    <meta property="og:image" content="https://freetoolsnosignup.com/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="freetoolsnosignup.com — Free Tools. No Signup. No Limits." />
+    <meta
+      name="twitter:description"
+      content="115 real browser-based tools across PDF Studio, Writing & SEO Studio, and GIF & Video Studio. 100% Free — No Signup Needed."
+    />
+
+    <!-- Canonical & Global 10-Language Hreflang Alternates -->
     <link rel="canonical" href="https://freetoolsnosignup.com/" />
+    <link rel="alternate" hreflang="x-default" href="https://freetoolsnosignup.com/" />
+    <link rel="alternate" hreflang="en" href="https://freetoolsnosignup.com/" />
+    <link rel="alternate" hreflang="hi" href="https://freetoolsnosignup.com/hi/" />
+    <link rel="alternate" hreflang="es" href="https://freetoolsnosignup.com/es/" />
+    <link rel="alternate" hreflang="pt" href="https://freetoolsnosignup.com/pt/" />
+    <link rel="alternate" hreflang="fr" href="https://freetoolsnosignup.com/fr/" />
+    <link rel="alternate" hreflang="de" href="https://freetoolsnosignup.com/de/" />
+    <link rel="alternate" hreflang="ar" href="https://freetoolsnosignup.com/ar/" />
+    <link rel="alternate" hreflang="id" href="https://freetoolsnosignup.com/id/" />
+    <link rel="alternate" hreflang="ja" href="https://freetoolsnosignup.com/ja/" />
+    <link rel="alternate" hreflang="ru" href="https://freetoolsnosignup.com/ru/" />
+
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/favicon.svg" />
+
+    <!-- Non-blocking Google Fonts for sub-2s mobile FCP/LCP -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
+      rel="preload"
+      as="style"
       href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
-      rel="stylesheet"
+      onload="this.onload=null;this.rel='stylesheet'"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
+
+    <!-- Structured Data (WebSite + SoftwareApplication) -->
+    <script id="ftns-jsonld" type="application/ld+json">
+      [
+        {
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          "name": "freetoolsnosignup.com",
+          "url": "https://freetoolsnosignup.com/",
+          "inLanguage": ["en", "hi", "es", "pt", "fr", "de", "ar", "id", "ja", "ru"],
+          "potentialAction": {
+            "@type": "SearchAction",
+            "target": "https://freetoolsnosignup.com/?q={search_term_string}",
+            "query-input": "required name=search_term_string"
+          }
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "SoftwareApplication",
+          "name": "freetoolsnosignup.com — 3-in-1 Online Tools Studio",
+          "applicationCategory": "UtilitiesApplication",
+          "operatingSystem": "All",
+          "url": "https://freetoolsnosignup.com/",
+          "description": "Free online PDF Studio, Writing & SEO Studio, and GIF & Video Studio with 115 browser-based tools. No signup required.",
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          }
+        }
+      ]
+    </script>
+
+    <!-- Google Analytics 4 (GA4) Placeholder — Replace G-XXXXXXXXXX with your Measurement ID -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        window.dataLayer.push(arguments);
+      }
+      window.gtag = gtag;
+      gtag('js', new Date());
+      gtag('config', 'G-XXXXXXXXXX', { anonymize_ip: true });
+    </script>
   </head>
   <body class="bg-[#FAF8F3] text-[#0A1633] antialiased selection:bg-[#C9A227]/25 selection:text-[#0A1633]">
     <div id="root"></div>
