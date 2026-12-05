@@ -1,7 +1,7 @@
 import type { LangCode } from './i18n';
 import type { StudioTool } from './toolsCatalog';
 
-type LangNameMap = Record<LangCode, string>;
+type LangNameMap = Partial<Record<LangCode, string>>;
 
 // Localized names for all 60 tools in all 10 Day-1 languages
 const TOOL_NAMES_MAP: Record<string, LangNameMap> = {
@@ -533,10 +533,219 @@ const TOOL_NAMES_MAP: Record<string, LangNameMap> = {
     en: 'AI Profile Picture Maker', hi: 'प्रोफाइल पिक्चर मेकर', es: 'Creador Foto de Perfil IA', pt: 'Criador Foto de Perfil', fr: 'Photo de Profil Artistique',
     de: 'Profilbild-Generator', ar: 'صانع صور البروفايل', id: 'Pembuat Foto Profil', ja: 'プロフィール画像加工', ru: 'Аватарка и стили фото',
   },
+  'gif-splitter': {
+    en: 'GIF Frame Splitter', hi: 'जीआईएफ फ्रेम अलग करें', es: 'Dividir GIF en Cuadros', pt: 'Dividir GIF em Quadros', fr: 'Extraire Images d’un GIF',
+    de: 'GIF in Einzelbilder Teilen', ar: 'تقسيم إطارات GIF', id: 'Pemisah Frame GIF', ja: 'GIFフレーム分解', ru: 'Разделить GIF на кадры',
+  },
+  'gif-loop-counter': {
+    en: 'GIF Loop Counter', hi: 'जीआईएफ लूप सेट करें', es: 'Controlar Bucles GIF', pt: 'Contador de Loops GIF', fr: 'Compteur de Boucles GIF',
+    de: 'GIF-Schleifen Festlegen', ar: 'تحديد تكرار GIF', id: 'Pengatur Loop GIF', ja: 'GIFループ回数変更', ru: 'Настроить повторы GIF',
+  },
+  'gif-rotate': {
+    en: 'GIF Rotate', hi: 'जीआईएफ घुमाएँ', es: 'Rotar GIF Animado', pt: 'Girar GIF Animado', fr: 'Pivoter un GIF',
+    de: 'GIF Drehen', ar: 'تدوير صورة GIF', id: 'Putar GIF', ja: 'GIF回転', ru: 'Повернуть GIF',
+  },
+  'gif-flip': {
+    en: 'GIF Flip & Mirror', hi: 'जीआईएफ पलटें', es: 'Voltear y Reflejar GIF', pt: 'Espelhar e Inverter GIF', fr: 'Retourner un GIF',
+    de: 'GIF Spiegeln', ar: 'قلب وعكس GIF', id: 'Balik & Cermin GIF', ja: 'GIF反転・ミラー', ru: 'Отразить GIF',
+  },
+  'gif-to-png': {
+    en: 'GIF to PNG', hi: 'जीआईएफ से पीएनजी', es: 'GIF a PNG', pt: 'GIF para PNG', fr: 'GIF en PNG',
+    de: 'GIF in PNG', ar: 'تحويل GIF إلى PNG', id: 'GIF ke PNG', ja: 'GIFをPNGに変換', ru: 'GIF в PNG',
+  },
+  'gif-to-jpg': {
+    en: 'GIF to JPG', hi: 'जीआईएफ से जेपीजी', es: 'GIF a JPG', pt: 'GIF para JPG', fr: 'GIF en JPG',
+    de: 'GIF in JPG', ar: 'تحويل GIF إلى JPG', id: 'GIF ke JPG', ja: 'GIFをJPGに変換', ru: 'GIF в JPG',
+  },
+  'gif-boomerang': {
+    en: 'GIF Boomerang Maker', hi: 'जीआईएफ बूमरैंग मेकर', es: 'Creador Boomerang GIF', pt: 'Criador Boomerang GIF', fr: 'Créateur Boomerang GIF',
+    de: 'GIF-Boomerang-Ersteller', ar: 'صانع بوميرانج GIF', id: 'Pembuat Boomerang GIF', ja: 'GIFブーメラン作成', ru: 'Создатель бумеранга GIF',
+  },
+  'video-speed-changer': {
+    en: 'Video Speed Changer', hi: 'वीडियो गति बदलें', es: 'Cambiar Velocidad Video', pt: 'Alterar Velocidade Vídeo', fr: 'Vitesse de Vidéo',
+    de: 'Videogeschwindigkeit Ändern', ar: 'تغيير سرعة الفيديو', id: 'Pengubah Kecepatan Video', ja: '動画再生速度変更', ru: 'Скорость видео',
+  },
+  'video-to-jpg': {
+    en: 'Video to JPG', hi: 'वीडियो से जेपीजी', es: 'Video a JPG', pt: 'Vídeo para JPG', fr: 'Vidéo en JPG',
+    de: 'Video in JPG', ar: 'تحويل الفيديو إلى JPG', id: 'Video ke JPG', ja: '動画をJPGに変換', ru: 'Видео в JPG',
+  },
+  'video-mute': {
+    en: 'Mute Video', hi: 'वीडियो आवाज़ हटाएँ', es: 'Silenciar Video', pt: 'Silenciar Vídeo', fr: 'Couper le Son Vidéo',
+    de: 'Video Stummschalten', ar: 'كتم صوت الفيديو', id: 'Bisukan Audio Video', ja: '動画の音声削除', ru: 'Удалить звук из видео',
+  },
+  'video-cropper': {
+    en: 'Video Cropper', hi: 'वीडियो क्रॉप करें', es: 'Recortar Video', pt: 'Cortar Quadro do Vídeo', fr: 'Recadrer Vidéo',
+    de: 'Video Zuschneiden', ar: 'قص أبعاد الفيديو', id: 'Pemotong Rasio Video', ja: '動画トリミング・切り抜き', ru: 'Обрезать кадр видео',
+  },
+  'audio-cutter': {
+    en: 'Audio Cutter', hi: 'ऑडियो कटर', es: 'Cortador de Audio', pt: 'Cortador de Áudio', fr: 'Découpeur Audio',
+    de: 'Audio-Schneider', ar: 'قص الملفات الصوتية', id: 'Pemotong Audio', ja: '音声カット・トリミング', ru: 'Обрезка аудио',
+  },
+};
+
+// Extra localized tool titles across the 30 additional languages for top traffic magnets
+const EXTRA_LOCALE_TOOL_NAMES: Record<string, Partial<Record<LangCode, string>>> = {
+  'compress-pdf': {
+    bn: 'PDF কম্প্রেস করুন', ta: 'PDF சுருக்கவும்', te: 'PDF కుదించండి', mr: 'PDF लहान करा', ur: 'PDF کمپریس کریں',
+    pa: 'PDF ਛੋਟਾ ਕਰੋ', vi: 'Nén PDF', th: 'บีบอัด PDF', ko: 'PDF 압축', tr: 'PDF Sıkıştır',
+    it: 'Comprimi PDF', nl: 'PDF Comprimeren', pl: 'Kompresuj PDF', uk: 'Стиснути PDF', ro: 'Comprimare PDF',
+    cs: 'Komprimovat PDF', hu: 'PDF Tömörítés', el: 'Συμπίεση PDF', he: 'דחיסת PDF', fa: 'فشرده‌سازی PDF',
+    sw: 'Punguza Ukubwa wa PDF', ha: 'Rage Girman PDF', am: 'PDF መጭመቂያ', ne: 'PDF सानो बनाउनुहोस्', si: 'PDF සම්පීඩනය',
+    km: 'បង្រួម PDF', lo: 'ບີບອັດ PDF', my: 'PDF ချုံ့ရန်', ms: 'Mampatkan PDF', tl: 'I-compress ang PDF',
+  },
+  'merge-pdf': {
+    bn: 'PDF একত্রিত করুন', ta: 'PDF இணைக்கவும்', te: 'PDF కలపండి', mr: 'PDF एकत्र करा', ur: 'PDF ضم کریں',
+    pa: 'PDF ਜੋੜੋ', vi: 'Ghép PDF', th: 'รวม PDF', ko: 'PDF 병합', tr: 'PDF Birleştir',
+    it: 'Unisci PDF', nl: 'PDF Samenvoegen', pl: 'Połącz PDF', uk: 'Об’єднати PDF', ro: 'Îmbinare PDF',
+    cs: 'Sloučit PDF', hu: 'PDF Összevonás', el: 'Συγχώνευση PDF', he: 'מיזוג PDF', fa: 'ادغام PDF',
+    sw: 'Unganisha PDF', ha: 'Haɗa PDF', am: 'PDF አዋህድ', ne: 'PDF जोड्नुहोस्', si: 'PDF ඒකාබද්ධ කරන්න',
+    km: 'បញ្ចូល PDF', lo: 'ລວມ PDF', my: 'PDF ပေါင်းစည်းရန်', ms: 'Gabung PDF', tl: 'Pagsamahin ang PDF',
+  },
+  'pdf-to-word': {
+    bn: 'PDF থেকে Word', ta: 'PDF முதல் Word', te: 'PDF నుండి Word', mr: 'PDF ते Word', ur: 'PDF سے Word',
+    pa: 'PDF ਤੋਂ Word', vi: 'PDF sang Word', th: 'PDF เป็น Word', ko: 'PDF Word 변환', tr: 'PDF Word Çevir',
+    it: 'PDF in Word', nl: 'PDF naar Word', pl: 'PDF na Word', uk: 'PDF у Word', ro: 'PDF în Word',
+    cs: 'PDF do Word', hu: 'PDF Word-be', el: 'PDF σε Word', he: 'PDF ל-Word', fa: 'تبدیل PDF به Word',
+    sw: 'PDF kwenda Word', ha: 'PDF zuwa Word', am: 'PDF ወደ Word', ne: 'PDF बाट Word', si: 'PDF සිට Word',
+    km: 'PDF ទៅ Word', lo: 'PDF ເປັນ Word', my: 'PDF မှ Word', ms: 'PDF ke Word', tl: 'PDF sa Word',
+  },
+  'plagiarism-checker': {
+    bn: 'প্লেজারিজম চেকার', ta: 'நகல் சரிபார்ப்பு', te: 'ప్లాజియరిజం చెకర్', mr: 'कॉपी तपासणी', ur: 'سرقہ چیکر',
+    vi: 'Kiểm Tra Đạo Văn', th: 'ตรวจจับการคัดลอก', ko: '표절 검사기', tr: 'İntihal Kontrolü', it: 'Controllo Plagio',
+    nl: 'Plagiaatcontrole', pl: 'Antyplagiat', uk: 'Перевірка плагіату', ro: 'Verificator Plagiat', cs: 'Kontrola plagiátorství',
+    hu: 'Plágiumellenőrző', el: 'Έλεγχος Λογοκλοπής', he: 'בדיקת פלגיאט', fa: 'تشخیص سرقت ادبی', sw: 'Kikagua Wizi wa Maandishi',
+    ms: 'Pemeriksa Plagiarisme', tl: 'Tagasuri ng Plagiarism',
+  },
+  'paraphrase-tool': {
+    bn: 'প্যারাফ্রেজ টুল', ta: 'வாக்கிய மாற்றி', te: 'పారాఫ్రేజ్ టూల్', ur: 'عبارت تبدیلی ٹول',
+    vi: 'Công Cụ Diễn Giải', th: 'เครื่องมือเขียนใหม่', ko: '패러프레이즈 툴', tr: 'Cümle Yeniden Yazma', it: 'Parafrasi Online',
+    nl: 'Parafraseren', pl: 'Parafraza Tekstu', uk: 'Перефразувати текст', ro: 'Parafrazare Text', cs: 'Parafrázovač',
+    hu: 'Átfogalmazó', el: 'Παράφραση Κειμένου', he: 'פרפרזה לטקסט', fa: 'بازنویسی متن', sw: 'Kibadilisha Maneno',
+    ms: 'Alat Parafrasa', tl: 'Tool sa Pag-paraphrase',
+  },
+  'video-to-gif': {
+    bn: 'ভিডিও থেকে GIF', ta: 'வீடியோ முதல் GIF', te: 'వీడియో నుండి GIF', ur: 'ویڈیو سے GIF',
+    vi: 'Video sang GIF', th: 'วิดีโอเป็น GIF', ko: '동영상 GIF 변환', tr: 'Videodan GIF Yap', it: 'Video in GIF',
+    nl: 'Video naar GIF', pl: 'Wideo na GIF', uk: 'Відео у GIF', ro: 'Video în GIF', cs: 'Video do GIF',
+    hu: 'Videóból GIF', el: 'Βίντεο σε GIF', he: 'וידאו ל-GIF', fa: 'تبدیل ویدیو به GIF', sw: 'Video kwenda GIF',
+    ms: 'Video ke GIF', tl: 'Video sa GIF',
+  },
+  'background-remover': {
+    bn: 'ব্যাকগ্রাউন্ড রিমুভার', ta: 'பின்னணி நீக்கி', te: 'బ్యాక్‌గ్రౌండ్ రిమూవర్', ur: 'پس منظر ہٹائیں',
+    vi: 'Xóa Nền Ảnh', th: 'ลบพื้นหลังรูป', ko: '배경 제거', tr: 'Arka Plan Silici', it: 'Rimuovi Sfondo',
+    nl: 'Achtergrond Verwijderen', pl: 'Usuwanie Tła', uk: 'Видалити фон', ro: 'Eliminare Fundal', cs: 'Odstranit pozadí',
+    hu: 'Háttér eltávolító', el: 'Αφαίρεση Φόντου', he: 'הסרת רקע', fa: 'حذف پس‌زمینه تصویر', sw: 'Kiondoa Mandhari',
+    ms: 'Buang Latar Belakang', tl: 'Pantanggal ng Background',
+  },
 };
 
 export function getTranslatedToolName(tool: StudioTool, lang: LangCode): string {
-  return TOOL_NAMES_MAP[tool.slug]?.[lang] || tool.name;
+  return TOOL_NAMES_MAP[tool.slug]?.[lang] || EXTRA_LOCALE_TOOL_NAMES[tool.slug]?.[lang] || tool.name;
+}
+
+/**
+ * Curated 5 high-value SEO keywords per tool for top traffic slugs + clean 5-keyword generator for all 142 tools.
+ */
+export const TOOL_KEYWORDS_MAP: Record<string, [string, string, string, string, string]> = {
+  'compress-pdf': ['compress pdf', 'reduce pdf size', 'pdf compressor online', 'shrink pdf free', 'compress pdf without signup'],
+  'merge-pdf': ['merge pdf', 'combine pdf files', 'join pdf online free', 'pdf merger tool', 'merge pdf without signup'],
+  'split-pdf': ['split pdf', 'separate pdf pages', 'extract pages from pdf', 'pdf splitter free', 'divide pdf online'],
+  'pdf-to-word': ['pdf to word', 'convert pdf to docx', 'pdf to editable word', 'pdf converter free', 'pdf to word no signup'],
+  'word-to-pdf': ['word to pdf', 'convert docx to pdf', 'doc to pdf free', 'word pdf converter', 'make pdf from word'],
+  'jpg-to-pdf': ['jpg to pdf', 'convert image to pdf', 'photo to pdf free', 'combine jpg into pdf', 'picture to pdf online'],
+  'pdf-to-jpg': ['pdf to jpg', 'convert pdf to image', 'pdf pages to jpeg', 'extract images pdf', 'save pdf as jpg free'],
+  'sign-pdf': ['sign pdf', 'esign pdf free', 'add signature to pdf', 'electronic signature pdf', 'sign pdf without signup'],
+  'protect-pdf': ['protect pdf', 'password protect pdf', 'lock pdf file', 'encrypt pdf online', 'secure pdf free'],
+  'unlock-pdf': ['unlock pdf', 'remove pdf password', 'decrypt pdf free', 'pdf unlocker online', 'open locked pdf'],
+  'edit-pdf': ['edit pdf', 'annotate pdf free', 'add text to pdf', 'pdf editor online', 'modify pdf no signup'],
+  'ocr-pdf': ['ocr pdf', 'extract text from scanned pdf', 'searchable pdf ocr', 'free pdf ocr', 'pdf text recognition'],
+  'plagiarism-checker': ['plagiarism checker', 'check plagiarism free', 'duplicate content checker', 'essay plagiarism test', 'originality checker online'],
+  'paraphrase-tool': ['paraphrase tool', 'reword text free', 'sentence rewriter online', 'article paraphraser', 'rewrite text without signup'],
+  'ai-writer': ['ai writer', 'free essay generator', 'ai content writer', 'blog post writer', 'ai text generator no signup'],
+  'grammar-checker': ['grammar checker', 'fix grammar mistakes', 'spelling check online', 'punctuation corrector', 'proofread text free'],
+  'word-counter': ['word counter', 'character count online', 'count words free', 'reading time calculator', 'essay word count'],
+  'ai-detector': ['ai detector', 'check ai generated text', 'ai content detector', 'human vs ai checker', 'detect chatgpt text'],
+  'text-to-speech': ['text to speech', 'ai voice generator', 'read text aloud free', 'tts mp3 download', 'speech synthesizer online'],
+  'seo-score-checker': ['seo score checker', 'on page seo audit', 'website seo analyzer', 'free seo test', 'check seo score'],
+  'keyword-research-tool': ['keyword research tool', 'free keyword ideas', 'long tail keywords', 'seo keyword generator', 'search volume terms'],
+  'meta-tag-generator': ['meta tag generator', 'seo meta description', 'html title tags', 'og meta creator', 'meta tags online free'],
+  'qr-code-generator': ['qr code generator', 'create qr code free', 'url qr maker', 'download png qr', 'qr generator no signup'],
+  'video-to-gif': ['video to gif', 'convert mp4 to gif', 'make gif from video', 'gif converter free', 'video to gif no watermark'],
+  'gif-maker': ['gif maker', 'create animated gif', 'images to gif free', 'online gif creator', 'make gif without signup'],
+  'gif-compress': ['compress gif', 'reduce gif size', 'optimize animated gif', 'shrink gif file', 'gif optimizer free'],
+  'meme-generator': ['meme generator', 'make memes online', 'custom meme maker', 'add text to meme', 'meme creator no watermark'],
+  'background-remover': ['background remover', 'remove bg free', 'transparent png maker', 'cutout image background', 'remove background no signup'],
+  'image-upscaler': ['image upscaler', 'upscale photo 2x', 'enhance image quality', 'enlarge picture free', 'ai image sharper'],
+  'video-compressor': ['video compressor', 'reduce video size', 'compress mp4 free', 'shrink video file', 'video optimizer online'],
+  'video-trimmer': ['video trimmer', 'cut video online', 'trim mp4 clip', 'crop video length', 'free video cutter'],
+  'passport-photo-maker': ['passport photo maker', '35x45mm photo crop', '2x2 passport picture', 'visa photo printable sheet', 'free id photo maker'],
+  'notion-template-generator': ['notion template generator', 'free notion templates', 'export notion markdown', 'weekly hub template', 'notion creator free'],
+  'resume-template-maker': ['resume template maker', 'free cv builder', 'markdown resume maker', 'modern resume generator', 'printable resume free'],
+};
+
+const LOCALE_FREE_WORDS: Record<LangCode, { free: string; online: string; noSignup: string; noWatermark: string }> = {
+  en: { free: 'free', online: 'online', noSignup: 'without signup', noWatermark: 'no watermark' },
+  hi: { free: 'मुफ़्त', online: 'ऑनलाइन', noSignup: 'बिना साइनअप', noWatermark: 'बिना वॉटरमार्क' },
+  es: { free: 'gratis', online: 'online', noSignup: 'sin registro', noWatermark: 'sin marca de agua' },
+  pt: { free: 'grátis', online: 'online', noSignup: 'sem cadastro', noWatermark: 'sem marca d’água' },
+  fr: { free: 'gratuit', online: 'en ligne', noSignup: 'sans inscription', noWatermark: 'sans filigrane' },
+  de: { free: 'kostenlos', online: 'online', noSignup: 'ohne Anmeldung', noWatermark: 'ohne Wasserzeichen' },
+  ar: { free: 'مجاناً', online: 'أونلاين', noSignup: 'بدون تسجيل', noWatermark: 'بدون علامة مائية' },
+  id: { free: 'gratis', online: 'online', noSignup: 'tanpa daftar', noWatermark: 'tanpa watermark' },
+  ja: { free: '無料', online: 'オンライン', noSignup: '登録不要', noWatermark: '透かしなし' },
+  ru: { free: 'бесплатно', online: 'онлайн', noSignup: 'без регистрации', noWatermark: 'без водяных знаков' },
+  bn: { free: 'ফ্রি', online: 'অনলাইন', noSignup: 'সাইনআপ ছাড়া', noWatermark: 'ওয়াটারমার্ক ছাড়া' },
+  ta: { free: 'இலவசம்', online: 'ஆன்லைன்', noSignup: 'பதிவு இல்லை', noWatermark: 'வாட்டர்மார்க் இல்லை' },
+  te: { free: 'ఉచితం', online: 'ఆన్‌లైన్', noSignup: 'సైన్అప్ లేదు', noWatermark: 'వాటర్‌మార్క్ లేదు' },
+  mr: { free: 'मोफत', online: 'ऑनलाइन', noSignup: 'साइनअपशिवाय', noWatermark: 'वॉटरमार्कशिवाय' },
+  ur: { free: 'مفت', online: 'آن لائن', noSignup: 'بغیر سائن اپ', noWatermark: 'بغیر واٹر مارک' },
+  pa: { free: 'ਮੁਫ਼ਤ', online: 'ਔਨਲਾਈਨ', noSignup: 'ਬਿਨਾਂ ਸਾਈਨਅਪ', noWatermark: 'ਬਿਨਾਂ ਵਾਟਰਮਾਰਕ' },
+  vi: { free: 'miễn phí', online: 'trực tuyến', noSignup: 'không đăng ký', noWatermark: 'không logo mờ' },
+  th: { free: 'ฟรี', online: 'ออนไลน์', noSignup: 'ไม่ต้องสมัคร', noWatermark: 'ไม่มีลายน้ำ' },
+  ko: { free: '무료', online: '온라인', noSignup: '회원가입 없음', noWatermark: '워터마크 없음' },
+  tr: { free: 'ücretsiz', online: 'online', noSignup: 'üyeliksiz', noWatermark: 'filigransız' },
+  it: { free: 'gratis', online: 'online', noSignup: 'senza registrazione', noWatermark: 'senza filigrana' },
+  nl: { free: 'gratis', online: 'online', noSignup: 'zonder registratie', noWatermark: 'zonder watermerk' },
+  pl: { free: 'za darmo', online: 'online', noSignup: 'bez rejestracji', noWatermark: 'bez znaków wodnych' },
+  uk: { free: 'безкоштовно', online: 'онлайн', noSignup: 'без реєстрації', noWatermark: 'без водяних знаків' },
+  ro: { free: 'gratuit', online: 'online', noSignup: 'fără cont', noWatermark: 'fără filigran' },
+  cs: { free: 'zdarma', online: 'online', noSignup: 'bez registrace', noWatermark: 'bez vodoznaku' },
+  hu: { free: 'ingyen', online: 'online', noSignup: 'regisztráció nélkül', noWatermark: 'vízjel nélkül' },
+  el: { free: 'δωρεάν', online: 'online', noSignup: 'χωρίς εγγραφή', noWatermark: 'χωρίς υδατογράφημα' },
+  he: { free: 'חינם', online: 'אונליין', noSignup: 'ללא הרשמה', noWatermark: 'ללא סימן מים' },
+  fa: { free: 'رایگان', online: 'آنلاین', noSignup: 'بدون ثبت‌نام', noWatermark: 'بدون واترمارک' },
+  sw: { free: 'bure', online: 'mtandaoni', noSignup: 'bila usajili', noWatermark: 'bila alama' },
+  ha: { free: 'kyauta', online: 'online', noSignup: 'ba rijista', noWatermark: 'ba alamar ruwa' },
+  am: { free: 'ነጻ', online: 'በመስመር ላይ', noSignup: 'ያለ ምዝገባ', noWatermark: 'ያለ ውሃ ምልክት' },
+  ne: { free: 'निःशुल्क', online: 'अनलाइन', noSignup: 'साइनअप बिना', noWatermark: 'वाटरमार्क बिना' },
+  si: { free: 'නොමිලේ', online: 'ඔන්ලයින්', noSignup: 'ලියාපදිංචිය නැත', noWatermark: 'ජල සලකුණු නැත' },
+  km: { free: 'ឥតគិតថ្លៃ', online: 'អនឡាញ', noSignup: 'មិនបាច់ចុះឈ្មោះ', noWatermark: 'គ្មានស្លាកទឹក' },
+  lo: { free: 'ຟຣີ', online: 'ອອນລາຍ', noSignup: 'ບໍ່ຕ້ອງສະໝັກ', noWatermark: 'ບໍ່ມີລາຍນ້ຳ' },
+  my: { free: 'အခမဲ့', online: 'အွန်လိုင်း', noSignup: 'အကောင့်မလို', noWatermark: 'ရေစာမပါ' },
+  ms: { free: 'percuma', online: 'dalam talian', noSignup: 'tanpa daftar', noWatermark: 'tiada tera air' },
+  tl: { free: 'libre', online: 'online', noSignup: 'walang signup', noWatermark: 'walang watermark' },
+};
+
+export function getToolKeywords(tool: StudioTool, lang: LangCode): string[] {
+  const tokens = LOCALE_FREE_WORDS[lang] || LOCALE_FREE_WORDS.en;
+  const localName = getTranslatedToolName(tool, lang);
+  if (lang === 'en') {
+    if (TOOL_KEYWORDS_MAP[tool.slug]) return TOOL_KEYWORDS_MAP[tool.slug];
+    return [
+      tool.name.toLowerCase(),
+      `${tool.name.toLowerCase()} online`,
+      `${tool.name.toLowerCase()} free`,
+      `best ${tool.name.toLowerCase()} tool`,
+      `${tool.name.toLowerCase()} without signup`,
+    ];
+  }
+  return [
+    localName,
+    `${localName} ${tokens.online}`,
+    `${localName} ${tokens.free}`,
+    `${localName} ${tokens.noSignup}`,
+    `${localName} ${tokens.noWatermark}`,
+  ];
 }
 
 export function getToolSeoMeta(
@@ -544,82 +753,222 @@ export function getToolSeoMeta(
   lang: LangCode,
 ): { title: string; description: string } {
   const localName = getTranslatedToolName(tool, lang);
+  const tokens = LOCALE_FREE_WORDS[lang] || LOCALE_FREE_WORDS.en;
+  const primaryKw = getToolKeywords(tool, lang)[0] || localName;
 
-  // Explicit high-intent overrides aligned with Phase 4 examples & all 10 languages
+  // High-intent examples explicitly requested for Compress PDF
   if (tool.slug === 'compress-pdf') {
-    const compressOverrides: Record<LangCode, { title: string; description: string }> = {
-      en: {
+    if (lang === 'en') {
+      return {
         title: 'Compress PDF Online Free - Reduce PDF Size Without Signup',
-        description: 'Compress PDF online free without signup. Reduce PDF file size in seconds directly in your browser. Files are deleted after processing.',
-      },
-      hi: {
+        description: 'Compress PDF online free without signup and no watermark. Reduce PDF file size in seconds directly in your browser. Files stay private.',
+      };
+    }
+    if (lang === 'hi') {
+      return {
         title: 'PDF Compress Karo Online Free - Bina Signup Ke | पीडीएफ छोटा करें',
-        description: 'ब्राउज़र में बिना साइनअप के मुफ़्त में पीडीएफ फ़ाइल का आकार छोटा करें। काम पूरा होने के बाद आपकी फ़ाइलें हटा दी जाती हैं।',
-      },
-      es: {
-        title: 'Comprimir PDF Online Gratis - Sin Registro | freetoolsnosignup.com',
-        description: 'Comprime archivos PDF online gratis sin registro directamente en tu navegador. Tus archivos se eliminan después del procesamiento.',
-      },
-      pt: {
-        title: 'Comprimir PDF Online Grátis - Sem Cadastro | freetoolsnosignup.com',
-        description: 'Reduza o tamanho de arquivos PDF online grátis no seu navegador sem cadastro. Seus arquivos são excluídos após o processamento.',
-      },
-      fr: {
-        title: 'Compresser PDF en Ligne Gratuit - Sans Inscription | freetoolsnosignup.com',
-        description: 'Réduisez la taille de vos fichiers PDF gratuitement sans inscription dans votre navigateur. Vos fichiers sont supprimés après traitement.',
-      },
-      de: {
-        title: 'PDF Online Kostenlos Komprimieren - Ohne Anmeldung',
-        description: 'PDF-Dateigröße kostenlos und ohne Anmeldung direkt im Browser verkleinern. Dateien werden nach der Verarbeitung gelöscht.',
-      },
-      ar: {
-        title: 'ضغط ملفات PDF مجاناً عبر الإنترنت - بدون تسجيل',
-        description: 'قلل حجم ملف PDF مجاناً وبسرعة في متصفحك بدون تسجيل. يتم حذف ملفاتك فور الانتهاء من المعالجة.',
-      },
-      id: {
-        title: 'Kompres PDF Online Gratis - Tanpa Daftar | freetoolsnosignup.com',
-        description: 'Perkecil ukuran file PDF secara online gratis tanpa daftar di browser Anda. File dihapus setelah diproses.',
-      },
-      ja: {
-        title: 'PDF圧縮 オンライン無料 - 登録不要 | freetoolsnosignup.com',
-        description: '登録不要・無料でPDFファイルサイズをブラウザ上で軽量化。処理後、ファイルはすぐに削除されます。',
-      },
-      ru: {
-        title: 'Сжать PDF Онлайн Бесплатно - Без Регистрации | freetoolsnosignup.com',
-        description: 'Уменьшите размер PDF файла бесплатно без регистрации прямо в браузере. Ваши файлы удаляются после обработки.',
-      },
-    };
-    return compressOverrides[lang];
+        description: 'बिना साइनअप और बिना वॉटरमार्क के ऑनलाइन मुफ़्त पीडीएफ फ़ाइल का आकार कम करें। प्रोसेसिंग के बाद फ़ाइलें तुरंत हट जाती हैं।',
+      };
+    }
+    if (lang === 'es') {
+      return {
+        title: 'Comprimir PDF Online Gratis - Reducir Tamaño Sin Registro',
+        description: 'Comprimir PDF online gratis sin registro y sin marca de agua directamente en tu navegador. Rápido, privado y sin límites.',
+      };
+    }
   }
 
-  const titlePatterns: Record<LangCode, string> = {
-    en: `${localName} Online Free - Without Signup | freetoolsnosignup.com`,
-    hi: `${localName} - मुफ़्त ऑनलाइन टूल बिना साइनअप | freetoolsnosignup.com`,
-    es: `${localName} Online Gratis - Sin Registro | freetoolsnosignup.com`,
-    pt: `${localName} Online Grátis - Sem Cadastro | freetoolsnosignup.com`,
-    fr: `${localName} en Ligne Gratuit - Sans Inscription | freetoolsnosignup.com`,
-    de: `${localName} Online Kostenlos - Ohne Anmeldung | freetoolsnosignup.com`,
-    ar: `${localName} مجاناً عبر الإنترنت - بدون تسجيل | freetoolsnosignup.com`,
-    id: `${localName} Online Gratis - Tanpa Daftar | freetoolsnosignup.com`,
-    ja: `${localName} オンライン無料 - 登録不要 | freetoolsnosignup.com`,
-    ru: `${localName} Онлайн Бесплатно - Без Регистрации | freetoolsnosignup.com`,
-  };
-
-  const descPatterns: Record<LangCode, string> = {
-    en: `Use ${localName} online 100% free with no signup needed. ${tool.shortDesc} Your files are deleted after processing.`,
-    hi: `बिना साइनअप के मुफ़्त ${localName} टूल का उपयोग करें। ${tool.hiShortDesc} काम पूरा होने के बाद आपकी फ़ाइलें हटा दी जाती हैं।`,
-    es: `Usa ${localName} online 100% gratis y sin registro directamente en tu navegador. Tus archivos se eliminan después del procesamiento.`,
-    pt: `Use ${localName} online 100% grátis sem cadastro diretamente no seu navegador. Seus arquivos são excluídos após o processamento.`,
-    fr: `Utilisez ${localName} en ligne 100% gratuit sans inscription dans votre navigateur. Vos fichiers sont supprimés après traitement.`,
-    de: `Nutzen Sie ${localName} online 100% kostenlos ohne Anmeldung direkt im Browser. Ihre Dateien werden nach der Verarbeitung gelöscht.`,
-    ar: `استخدم أداة ${localName} مجاناً 100% بدون تسجيل مباشرة في متصفحك. يتم حذف ملفاتك فور الانتهاء من المعالجة.`,
-    id: `Gunakan ${localName} online 100% gratis tanpa daftar di browser Anda. File Anda dihapus setelah diproses.`,
-    ja: `${localName}を登録不要・100%無料でブラウザ上で利用できます。処理後、ファイルはすぐに削除されます。`,
-    ru: `Используйте ${localName} онлайн 100% бесплатно и без регистрации прямо в браузере. Ваши файлы удаляются после обработки.`,
-  };
-
   return {
-    title: titlePatterns[lang],
-    description: descPatterns[lang],
+    title: `${localName} ${tokens.online} ${tokens.free} - ${primaryKw} | No Signup`.slice(0, 78),
+    description: `${localName} ${tokens.online} ${tokens.free} (${tokens.noSignup}, ${tokens.noWatermark}). ${
+      lang === 'hi' ? tool.hiShortDesc : tool.shortDesc
+    } Safe browser-only processing.`,
   };
 }
+
+export interface HowToStepItem {
+  stepNumber: number;
+  title: string;
+  description: string;
+  kind: 'upload' | 'configure' | 'process' | 'download';
+}
+
+export interface ToolFaqItem {
+  question: string;
+  answer: string;
+}
+
+export interface ToolSeoContentBundle {
+  introParagraph: string;
+  features: string[];
+  whyUseReasons: string[];
+  howToSteps: HowToStepItem[];
+  faqs: ToolFaqItem[];
+}
+
+export function getToolSeoContent(tool: StudioTool, lang: LangCode): ToolSeoContentBundle {
+  const name = getTranslatedToolName(tool, lang);
+  const tokens = LOCALE_FREE_WORDS[lang] || LOCALE_FREE_WORDS.en;
+  const [kw1, kw2, kw3, kw4, kw5] = getToolKeywords(tool, lang);
+
+  // Natural ~95-word first paragraph embedding all 5 target keywords naturally
+  const introParagraph =
+    lang === 'hi'
+      ? `${name} (${kw1}) एक तेज़ और सुरक्षित ऑनलाइन टूल है जो सीधे आपके ब्राउज़र में काम करता है। अगर आप ${kw2} या ${kw3} बिना किसी सॉफ्टवेयर इंस्टॉल किए करना चाहते हैं, तो यह टूल आपकी फ़ाइलों को सेकंडों में प्रोसेस करता है। यहाँ ${kw4} और ${kw5} की पूरी सुविधा मिलती है—न कोई ईमेल लॉगिन, न ही कोई वॉटरमार्क। चाहे आप मोबाइल पर काम कर रहे हों या डेस्कटॉप पर, आपका डेटा हमेशा आपके डिवाइस पर ही सुरक्षित रहता है।`
+      : `Need a fast, dependable ${kw1} experience right in your browser? Our ${name} utility makes it effortless to ${kw2} without downloading heavy desktop software or creating an account. Designed for speed, clarity, and privacy, this ${kw3} processes everything locally on your device so confidential files never leave your screen. Whether you want to ${kw4} on desktop or mobile, you get instant, accurate results with ${kw5}—clean output, zero daily quotas, and zero watermarks.`;
+
+  const isTextOrForm = tool.inputMode === 'text' || tool.inputMode === 'form';
+
+  const howToSteps: HowToStepItem[] = [
+    {
+      stepNumber: 1,
+      kind: 'upload',
+      title: isTextOrForm ? `Enter Your Content or Details` : `Upload File into ${name}`,
+      description: isTextOrForm
+        ? `Paste your text, link, or form inputs directly into the ${name} workspace.`
+        : `Drag and drop your file into the upload box above, or tap Choose File from phone or computer.`,
+    },
+    {
+      stepNumber: 2,
+      kind: 'configure',
+      title: 'Choose Options & Preferences',
+      description: `Adjust output settings, target quality, format, or language to match what you need.`,
+    },
+    {
+      stepNumber: 3,
+      kind: 'process',
+      title: `Process Locally in Browser`,
+      description: `Click the Process button. Our client-side engine completes ${kw1} in seconds inside your browser memory.`,
+    },
+    {
+      stepNumber: 4,
+      kind: 'download',
+      title: 'Download or Copy Clean Result',
+      description: `Save your finished file or copy your text immediately—100% ${tokens.free}, ${tokens.noSignup}, and ${tokens.noWatermark}.`,
+    },
+  ];
+
+  const studioFeatures: Record<string, string[]> = {
+    pdf: [
+      `Fast local PDF engine with clean document structure preservation`,
+      `Works across desktop, Android, iPhone, and tablet browsers`,
+      `Zero file size paywalls, zero watermarks, and zero account prompts`,
+      `Instant preview summary and clean download output`,
+      `100% private browser-only handling — files stay on your device`,
+    ],
+    writing: [
+      `Instant browser-based analysis and structured content generation`,
+      `Natural keyword balance, readability scores, and copy-ready formatting`,
+      `Works smoothly for English and international scripts across 40 languages`,
+      `One-click Copy Output and TXT/HTML export options`,
+      `No word-count paywalls or mandatory email registration`,
+    ],
+    gif: [
+      `Client-side Canvas and WebAssembly media processing with zero server lag`,
+      `Clean frame rendering with sharp color accuracy and custom dimensions`,
+      `Built-in interactive previews (Before/After slider, backdrop picker, video player)`,
+      `Zero watermarks on any exported GIF, PNG, JPG, MP3, or MP4/WebM clip`,
+      `Instant restart for batch creative workflows`,
+    ],
+    notion: [
+      `Exports ready-to-paste Notion Markdown, HTML, CSV, or printable layouts`,
+      `Minimalist black-and-white clean typography aligned with Notion workspaces`,
+      `Instant live block preview before downloading or printing`,
+      `Customizable headings, checklists, schedules, and photo print grids`,
+      `Zero Notion login or API authorization required`,
+    ],
+  };
+
+  const whyUseReasons = [
+    `100% Privacy-First: Files and text stay in your own browser tab and clear immediately when you reset or leave.`,
+    `Truly No Signup & No Limits: Start using ${name} right away without email verification or credit card trials.`,
+    `Zero Watermarks: Every exported document, image, GIF, or template is clean and ready for professional sharing.`,
+    `Fast Mobile-First Speed: Lightweight assets ensure smooth performance even on cellular networks worldwide.`,
+  ];
+
+  // 6 Google-style Q&A FAQs per tool
+  let faqs: ToolFaqItem[];
+
+  if (tool.slug === 'compress-pdf') {
+    faqs = [
+      {
+        question: 'How to compress PDF to 100KB?',
+        answer: 'Upload your PDF file into Compress PDF above and click Process Now. Our clean object-stream optimizer strips redundant metadata and compresses embedded streams locally. For image-heavy scans needing strictly under 100KB, pair compression with Split PDF by Size or Remove Images from PDF.',
+      },
+      {
+        question: 'How to compress PDF without losing quality?',
+        answer: 'Text vectors, selectable fonts, and layout margins remain razor-sharp because object-stream optimization removes unused binary bloat rather than pixelating crisp typography.',
+      },
+      {
+        question: 'Is it safe to compress PDF online?',
+        answer: 'Yes. Everything runs inside your own browser memory via JavaScript/PDF-lib, so sensitive contracts, bank statements, or ID scans are never uploaded to third-party servers.',
+      },
+      {
+        question: 'How to compress PDF for email attachment?',
+        answer: 'Most email providers cap attachments at 10MB–25MB. Drop your oversized PDF above, run compression, and download the lighter file immediately for fast Gmail, Outlook, or portal submission.',
+      },
+      {
+        question: 'Can I compress PDF on mobile phone?',
+        answer: 'Yes. Open freetoolsnosignup.com on Chrome, Safari, or any Android/iOS browser, tap Choose File to select a document from Files or Drive, and download the compressed PDF directly.',
+      },
+      {
+        question: 'Does PDF compression reduce text quality?',
+        answer: 'No. Standard structural PDF compression optimizes internal cross-reference tables and stream objects while keeping digital text searchable, selectable, and print-sharp.',
+      },
+    ];
+  } else if (tool.slug === 'merge-pdf') {
+    faqs = [
+      { question: 'How do I merge multiple PDF files into one?', answer: 'Select two or more PDF files in the upload box above, check the file list order, and click Process Now to download a single combined PDF.' },
+      { question: 'Is there a limit on how many PDFs I can combine?', answer: 'There are no daily limits or paywalls. Because merging happens locally in your device memory, you can combine dozens of pages freely.' },
+      { question: 'Does merging PDF files reduce page quality?', answer: 'No. Original page dimensions, embedded fonts, hyperlinks, and crisp vector graphics stay identical in the merged PDF.' },
+      { question: 'Can I merge PDFs on iPhone or Android without an app?', answer: 'Yes. The browser-based PDF merger works directly on mobile Safari and Chrome with no app installation required.' },
+      { question: 'Are merged documents stored on your server?', answer: 'Never. Merging executes client-side right in your browser tab so private invoices and academic records stay strictly on your device.' },
+      { question: 'Can I also combine JPG images with PDF files?', answer: 'Yes. Use our dedicated Merge PDF + Images tool in PDF Studio whenever you need photos and PDFs inside one combined document.' },
+    ];
+  } else if (tool.studio === 'pdf') {
+    faqs = [
+      { question: `Is ${name} free without signup or email?`, answer: `Yes. You can use ${name} 100% free with zero account registration, zero subscription prompts, and zero watermarks.` },
+      { question: `Is it safe to process confidential PDFs with ${name}?`, answer: `Yes. All PDF operations run locally inside your browser using modern client-side processing so private documents stay on your device.` },
+      { question: `Does ${name} work on mobile phones and tablets?`, answer: `Yes. Both Android and iOS browsers are fully supported, allowing instant uploads from your phone storage.` },
+      { question: `Will ${name} preserve original fonts and formatting?`, answer: `Whenever structurally possible, embedded fonts, crisp text layers, and original page aspect ratios are carefully retained.` },
+      { question: `Are there any file count or daily limits?`, answer: `No. You can repeat tasks as many times as needed with zero daily caps.` },
+      { question: `Can I combine ${name} with other PDF Studio tools?`, answer: `Yes. After downloading your result, you can chain directly into Compress PDF, Merge PDF, Sign PDF, or Protect PDF below.` },
+    ];
+  } else if (tool.studio === 'writing') {
+    faqs = [
+      { question: `How accurate is ${name} for students and SEO writers?`, answer: `${name} runs structured linguistic, lexical, and on-page SEO checks directly in your browser so you get immediate, actionable metrics and clean copy.` },
+      { question: `Does ${name} store or index my essays or articles?`, answer: `No. Your text is processed locally inside your browser session and is never saved, published, or added to any shared database.` },
+      { question: `Is there a word limit or signup required?`, answer: `No signup is required, and you can paste full articles, blog drafts, or marketing pages freely.` },
+      { question: `Does ${name} work for languages other than English?`, answer: `Yes. Multilingual Unicode character sets across all 40 supported global languages work smoothly.` },
+      { question: `Can I copy or download the output in one click?`, answer: `Yes. Use the Copy Output button or Download button right below the result box.` },
+      { question: `Can I pair ${name} with Grammar Checker or Word Counter?`, answer: `Yes. Check the Related Tools section below to run follow-up readability, plagiarism, or meta-tag checks in seconds.` },
+    ];
+  } else if (tool.studio === 'gif') {
+    faqs = [
+      { question: `Does ${name} add any watermark to exported GIFs or videos?`, answer: `Never. Every GIF, PNG, WebP, audio track, and video export is 100% watermark-free.` },
+      { question: `Do I need to upload large videos to a remote server?`, answer: `No. Processing occurs directly on your device using HTML5 Canvas and WebAssembly codecs for fast turnaround and total privacy.` },
+      { question: `Can I adjust FPS, resolution, or quality before exporting?`, answer: `Yes. Use the custom width, height, FPS, speed, or sensitivity controls above before clicking Process Now.` },
+      { question: `Does ${name} work on iPhone, Android, Mac, and Windows?`, answer: `Yes. Any modern browser handles GIF, JPG, PNG, WebP, and MP4/WebM clips smoothly.` },
+      { question: `How do I shrink an oversized GIF for WhatsApp or Discord?`, answer: `After creating or trimming your animation, run GIF Compress or lower the FPS slightly to fit strict chat upload limits.` },
+      { question: `Are there any signup walls before downloading?`, answer: `No. Your finished file downloads immediately with one tap.` },
+    ];
+  } else {
+    faqs = [
+      { question: `Do I need a paid Notion account to use ${name}?`, answer: `No. Generate, customize, preview, and copy clean Markdown templates or print-ready layouts without logging into Notion.` },
+      { question: `How do I import the generated template into Notion?`, answer: `Click Copy Output or download the Markdown (.md) file, then paste directly into any Notion page—headings, checklists, callouts, and tables format automatically.` },
+      { question: `Can I print or save the planner as PDF?`, answer: `Yes. Click Print / Save PDF to export an A4 or Letter clean printable sheet right from your browser.` },
+      { question: `Is my personal schedule, budget, or resume data stored anywhere?`, answer: `No. All details you enter stay privately inside your browser memory and vanish once you close or reset the tab.` },
+      { question: `Are custom dimensions supported in Passport Photo & Cover tools?`, answer: `Yes. Standard international print sizes (35x45mm, 2x2 inch, 51x51mm) and Notion cover aspect ratios are built in.` },
+      { question: `Can I generate unlimited templates or planners free?`, answer: `Yes. Customize and export as many versions as you need for study, content creation, or work.` },
+    ];
+  }
+
+  return {
+    introParagraph,
+    features: studioFeatures[tool.studio] || studioFeatures.pdf,
+    whyUseReasons,
+    howToSteps,
+    faqs,
+  };
+}
+

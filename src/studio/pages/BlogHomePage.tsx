@@ -1,8 +1,5 @@
 import React, { useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen } from 'lucide-react';
-import pdfCoverImg from '../../assets/images/blog_pdf_studio_1796454040370.jpg';
-import writingCoverImg from '../../assets/images/blog_writing_seo_1796454042112.jpg';
-import gifCoverImg from '../../assets/images/blog_gif_video_1796454041384.jpg';
 import { buildLocalizedPath, type LangCode, type UIStrings } from '../i18n';
 import { BLOG_ARTICLES, type BlogCategory } from '../blog/blogIndex';
 import { AdSlot } from '../components/AdSlot';
@@ -13,22 +10,16 @@ interface BlogHomePageProps {
   onNavigate: (path: string) => void;
 }
 
-const CATEGORY_COVER: Record<BlogCategory, { src: string; alt: string; label: string; accent: string }> = {
+const CATEGORY_META: Record<BlogCategory, { label: string; accent: string }> = {
   pdf: {
-    src: pdfCoverImg,
-    alt: 'Document and PDF workflow editorial illustration',
     label: 'PDF Studio',
     accent: 'text-[#1D4ED8]',
   },
   writing: {
-    src: writingCoverImg,
-    alt: 'Writing and SEO analytics notebook editorial illustration',
     label: 'Writing & SEO Studio',
     accent: 'text-[#9A7812]',
   },
   gif: {
-    src: gifCoverImg,
-    alt: 'GIF and video motion frames editorial illustration',
     label: 'GIF & Video Studio',
     accent: 'text-[#7C3AED]',
   },
@@ -36,6 +27,8 @@ const CATEGORY_COVER: Record<BlogCategory, { src: string; alt: string; label: st
 
 export const BlogHomePage: React.FC<BlogHomePageProps> = ({ lang, t, onNavigate }) => {
   const [activeCategory, setActiveCategory] = useState<'all' | BlogCategory>('all');
+  const homePath = buildLocalizedPath('/', lang);
+  const backToHomeLabel = lang === 'en' ? 'Back to Home' : `${t.backHome}`;
 
   const filtered =
     activeCategory === 'all'
@@ -54,7 +47,7 @@ export const BlogHomePage: React.FC<BlogHomePageProps> = ({ lang, t, onNavigate 
   ];
 
   const renderCard = (article: (typeof BLOG_ARTICLES)[number]) => {
-    const cover = CATEGORY_COVER[article.category];
+    const meta = CATEGORY_META[article.category];
     const articlePath = buildLocalizedPath(`/blog/${article.slug}`, lang);
 
     return (
@@ -71,20 +64,21 @@ export const BlogHomePage: React.FC<BlogHomePageProps> = ({ lang, t, onNavigate 
           className="flex flex-col h-full text-start focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           <div>
-            <div className="relative aspect-16/9 w-full bg-linear-to-br from-[#0A1633] via-[#13254D] to-[#0A1633] overflow-hidden">
+            <div className="relative aspect-16/9 w-full bg-[#0A1633] overflow-hidden">
               <img
-                src={cover.src}
+                src={article.coverImage}
                 alt={article.title}
+                width={1200}
+                height={630}
                 loading="lazy"
                 decoding="async"
-                referrerPolicy="no-referrer"
                 className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
               />
             </div>
 
             <div className="p-6 pb-3">
               <div className="flex items-center gap-2 text-xs text-[#0A1633]/60 font-medium">
-                <span className={cover.accent}>{cover.label}</span>
+                <span className={meta.accent}>{meta.label}</span>
                 <span aria-hidden="true">·</span>
                 <span className="tabular-nums">{article.readMinutes} min read</span>
               </div>
@@ -110,19 +104,27 @@ export const BlogHomePage: React.FC<BlogHomePageProps> = ({ lang, t, onNavigate 
 
   return (
     <main className="flex-1">
+      {/* Top Mobile-Friendly Royal Navy Back Bar above Blog Title */}
+      <div className="bg-[#FAF8F3] border-b border-[#0A1633]/10">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+          <a
+            href={homePath}
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate(homePath);
+            }}
+            className="inline-flex items-center justify-center sm:justify-start gap-2.5 min-h-[44px] w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#0A1633] hover:bg-[#13254D] text-white text-sm font-semibold shadow-xs transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4 shrink-0" />
+            <span>{backToHomeLabel}</span>
+          </a>
+        </div>
+      </div>
+
       {/* Royal Navy Blog Hero Header */}
       <section className="bg-[#0A1633] text-white border-b-2 border-b-[#C9A227]/60">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
-          <button
-            type="button"
-            onClick={() => onNavigate(buildLocalizedPath('/', lang))}
-            className="inline-flex items-center gap-2 text-sm text-white/75 hover:text-[#C9A227] transition-colors cursor-pointer"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>{t.backHome}</span>
-          </button>
-
-          <div className="mt-6 max-w-3xl">
+          <div className="max-w-3xl">
             <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#E5C158] tracking-wide">
               <BookOpen className="w-4 h-4" />
               <span>{t.navBlog} · 30 Step-by-Step Guides</span>

@@ -1,11 +1,18 @@
 import React, { useState, useEffect, useCallback, Suspense, lazy } from 'react';
 import {
+  ALL_LANG_CODES,
   LANGUAGES,
   TRANSLATIONS,
   buildLocalizedPath,
+  isRtlLang,
   isSupportedLang,
   type LangCode,
 } from './studio/i18n';
+import {
+  TOP_COUNTRY_BY_CODE,
+  STANDALONE_COUNTRY_ROOTS,
+  type TopCountryConfig,
+} from './studio/geoCountries';
 import {
   getToolBySlug,
   getLocalizedToolName,
@@ -18,7 +25,7 @@ import { SiteFooter } from './studio/components/SiteFooter';
 import { AdSlot } from './studio/components/AdSlot';
 import { HomePage } from './studio/pages/HomePage';
 
-// Code splitting: StudioPage, ToolWorkspacePage, InfoPages, and Blog pages are loaded only when needed
+// Code splitting: heavy workspaces and secondary pages are loaded only when needed
 const StudioPage = lazy(() =>
   import('./studio/pages/StudioPage').then((m) => ({
     default: m.StudioPage,
@@ -28,6 +35,12 @@ const StudioPage = lazy(() =>
 const ToolWorkspacePage = lazy(() =>
   import('./studio/pages/ToolWorkspacePage').then((m) => ({
     default: m.ToolWorkspacePage,
+  })),
+);
+
+const CountryLandingPage = lazy(() =>
+  import('./studio/pages/CountryLandingPage').then((m) => ({
+    default: m.CountryLandingPage,
   })),
 );
 
@@ -51,6 +64,7 @@ const BlogArticlePage = lazy(() =>
 
 type RouteMatch =
   | { type: 'home'; urlLang: LangCode | null; basePath: '/' }
+  | { type: 'country'; countryCode: string; urlLang: LangCode | null; basePath: string; isStandaloneRoot: boolean }
   | { type: 'studio'; studio: StudioId; urlLang: LangCode | null; basePath: string }
   | { type: 'tool'; slug: string; urlLang: LangCode | null; basePath: string }
   | { type: 'blogIndex'; urlLang: LangCode | null; basePath: '/blog' }
@@ -58,11 +72,12 @@ type RouteMatch =
   | { type: 'info'; page: 'about' | 'contact' | 'privacy' | 'terms'; urlLang: LangCode | null; basePath: string };
 
 const SITE_ORIGIN = 'https://freetoolsnosignup.com';
+const LANG_REGEX = new RegExp(`^\\/(${ALL_LANG_CODES.join('|')})(?:\\/(.*))?$`);
 
 function stripLangPrefix(rawPath: string): { urlLang: LangCode | null; strippedPath: string } {
   const cleaned = (rawPath.split('?')[0].split('#')[0] || '/').toLowerCase();
   const normalized = cleaned === '/' ? '/' : cleaned.replace(/\/+$/, '');
-  const prefixMatch = normalized.match(/^\/(en|hi|es|pt|fr|de|ar|id|ja|ru)(?:\/(.*))?$/);
+  const prefixMatch = normalized.match(LANG_REGEX);
   if (prefixMatch) {
     const candidate = prefixMatch[1];
     if (isSupportedLang(candidate)) {
@@ -74,11 +89,38 @@ function stripLangPrefix(rawPath: string): { urlLang: LangCode | null; strippedP
 }
 
 function matchRoute(pathname: string): RouteMatch {
+  const cleaned = (pathname.split('?')[0].split('#')[0] || '/').toLowerCase();
+  const normalized = cleaned === '/' ? '/' : cleaned.replace(/\/+$/, '');
+
+  // Check explicit non-colliding Top Country root slugs first (/us, /in, /br, /mx, /ng, /pk, /bd, /ph, /eg, /vn, /jp, /kr)
+  const bareTopSegment = normalized.replace(/^\//, '');
+  if (STANDALONE_COUNTRY_ROOTS.has(bareTopSegment) && TOP_COUNTRY_BY_CODE[bareTopSegment]) {
+    return {
+      type: 'country',
+      countryCode: bareTopSegment,
+      urlLang: null,
+      basePath: `/${bareTopSegment}`,
+      isStandaloneRoot: true,
+    };
+  }
+
   const { urlLang, strippedPath } = stripLangPrefix(pathname);
 
   if (strippedPath === '/' || strippedPath === '/index.html') {
     return { type: 'home', urlLang, basePath: '/' };
   }
+
+  const explicitCountryMatch = strippedPath.match(/^\/country\/([a-z]{2})$/);
+  if (explicitCountryMatch && TOP_COUNTRY_BY_CODE[explicitCountryMatch[1]]) {
+    return {
+      type: 'country',
+      countryCode: explicitCountryMatch[1],
+      urlLang,
+      basePath: `/country/${explicitCountryMatch[1]}`,
+      isStandaloneRoot: false,
+    };
+  }
+
   if (strippedPath === '/pdf-studio' || strippedPath === '/pdf-studio.html') {
     return { type: 'studio', studio: 'pdf', urlLang, basePath: '/pdf-studio' };
   }
@@ -214,36 +256,47 @@ export default function App() {
 
   const initialRoute = matchRoute(pathname);
   const [lang, setLang] = useState<LangCode>(() => {
+    if (initialRoute.type === 'country' && initialRoute.isStandaloneRoot) {
+      return TOP_COUNTRY_BY_CODE[initialRoute.countryCode]?.lang || 'en';
+    }
     if (initialRoute.urlLang) return initialRoute.urlLang;
     return readSavedLanguage() || 'en';
   });
+  const [detectedCountryName, setDetectedCountryName] = useState<string | null>(null);
 
-  // Sync URL language prefix into active language on popstate / manual URL entry
   const route = matchRoute(pathname);
+
+  // Sync URL language prefix or standalone country default language
   useEffect(() => {
     if (route.urlLang && route.urlLang !== lang) {
       setLang(route.urlLang);
+    } else if (route.type === 'country' && route.isStandaloneRoot) {
+      const countryLang = TOP_COUNTRY_BY_CODE[route.countryCode]?.lang;
+      if (countryLang && countryLang !== lang) {
+        setLang(countryLang);
+      }
     }
-  }, [route.urlLang, lang]);
+  }, [route.type, route.urlLang, route.type === 'country' ? route.countryCode : '', lang]);
 
-  // Auto-detect visitor country by IP on first visit when no URL language prefix and no saved preference
+  // Auto-detect visitor country across 249 countries by IP -> auto-open in one of 40 languages
   useEffect(() => {
-    if (route.urlLang) return;
     if (
       typeof navigator !== 'undefined' &&
       /bot|crawl|spider|slurp|mediapartners|lighthouse/i.test(navigator.userAgent)
     ) {
       return;
     }
-    const saved = readSavedLanguage();
-    if (saved) return;
 
     let cancelled = false;
     fetch('/api/geo')
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (cancelled || !data) return;
-        if (isSupportedLang(data.locale) && data.locale !== 'en') {
+        if (data.countryName) {
+          setDetectedCountryName(data.countryName);
+        }
+        const saved = readSavedLanguage();
+        if (!route.urlLang && route.type !== 'country' && !saved && isSupportedLang(data.locale) && data.locale !== 'en') {
           setLang(data.locale);
           const localizedTarget = buildLocalizedPath(route.basePath, data.locale);
           if (window.location.pathname !== localizedTarget) {
@@ -253,18 +306,18 @@ export default function App() {
         }
       })
       .catch(() => {
-        // Keep default Pure English
+        // Keep default language
       });
 
     return () => {
       cancelled = true;
     };
-  }, [route.urlLang, route.basePath]);
+  }, [route.urlLang, route.type, route.basePath]);
 
-  // Sync <html lang> and <html dir> for Arabic RTL support
+  // Sync <html lang> and <html dir> (full RTL support for Arabic, Urdu, Hebrew, Persian)
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.documentElement.dir = isRtlLang(lang) ? 'rtl' : 'ltr';
   }, [lang]);
 
   // Listen for browser back/forward navigation
@@ -272,7 +325,10 @@ export default function App() {
     const onPopState = () => {
       const nextPath = window.location.pathname;
       const nextRoute = matchRoute(nextPath);
-      if (nextRoute.urlLang) {
+      if (nextRoute.type === 'country' && nextRoute.isStandaloneRoot) {
+        const cLang = TOP_COUNTRY_BY_CODE[nextRoute.countryCode]?.lang;
+        if (cLang) setLang(cLang);
+      } else if (nextRoute.urlLang) {
         setLang(nextRoute.urlLang);
       }
       setPathname(nextPath);
@@ -305,18 +361,28 @@ export default function App() {
       } catch {
         // Ignore cookie errors
       }
+      if (route.type === 'country') {
+        navigate(buildLocalizedPath(`/country/${route.countryCode}`, nextLang));
+        return;
+      }
       const nextLocalizedUrl = buildLocalizedPath(route.basePath, nextLang);
       navigate(nextLocalizedUrl);
     },
-    [route.basePath, navigate],
+    [route, navigate],
   );
 
   const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
   const activeTool = route.type === 'tool' ? getToolBySlug(route.slug) : undefined;
   const activeBlogArticle =
     route.type === 'blogArticle' ? getBlogArticleBySlug(route.slug) : undefined;
+  const activeCountry: TopCountryConfig | undefined =
+    route.type === 'country' ? TOP_COUNTRY_BY_CODE[route.countryCode] : undefined;
+  const homeCountryHighlight: TopCountryConfig | null =
+    route.type === 'home' && route.urlLang && TOP_COUNTRY_BY_CODE[route.urlLang]
+      ? TOP_COUNTRY_BY_CODE[route.urlLang]
+      : null;
 
-  // Dynamic localized Title, Meta Description, OpenGraph, Canonical, Hreflang (all 10 langs), and JSON-LD Schema
+  // Dynamic localized Title, Meta Description, OpenGraph, Canonical, 40-Language Hreflang, and JSON-LD Schema
   useEffect(() => {
     const currentBasePath =
       route.type === 'tool' && !activeTool
@@ -324,7 +390,11 @@ export default function App() {
         : route.type === 'blogArticle' && !activeBlogArticle
         ? '/blog'
         : route.basePath;
-    const canonicalPath = buildLocalizedPath(currentBasePath, lang);
+
+    const canonicalPath =
+      route.type === 'country' && route.isStandaloneRoot
+        ? `/${route.countryCode}/`
+        : buildLocalizedPath(currentBasePath, lang);
     const canonicalUrl = `${SITE_ORIGIN}${canonicalPath}`;
 
     let title = t.seoHomeTitle;
@@ -332,7 +402,15 @@ export default function App() {
     let appName = 'freetoolsnosignup.com — 4-in-1 Online Tools Studio';
     let ogType = 'website';
 
-    if (route.type === 'studio') {
+    if (route.type === 'home' && homeCountryHighlight) {
+      title = homeCountryHighlight.seoTitle;
+      description = homeCountryHighlight.seoDescription;
+      appName = `freetoolsnosignup.com — ${homeCountryHighlight.countryName}`;
+    } else if (route.type === 'country' && activeCountry) {
+      title = activeCountry.seoTitle;
+      description = activeCountry.seoDescription;
+      appName = `freetoolsnosignup.com — ${activeCountry.countryName}`;
+    } else if (route.type === 'studio') {
       const studioInfo = t.studios[route.studio];
       title = `${studioInfo.title} — ${t.freeBadge} | freetoolsnosignup.com`;
       description = `${studioInfo.subtitle}. ${studioInfo.description}`;
@@ -364,16 +442,23 @@ export default function App() {
       description = t.seoHomeDesc;
     }
 
+    const ogImage =
+      route.type === 'blogArticle' && activeBlogArticle
+        ? `${SITE_ORIGIN}${activeBlogArticle.coverImage}`
+        : `${SITE_ORIGIN}/og-image.png`;
+
     document.title = title;
     setMetaTag('meta[name="description"]', 'name', 'description', description);
     setMetaTag('meta[property="og:type"]', 'property', 'og:type', ogType);
     setMetaTag('meta[property="og:title"]', 'property', 'og:title', title);
     setMetaTag('meta[property="og:description"]', 'property', 'og:description', description);
     setMetaTag('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);
+    setMetaTag('meta[property="og:image"]', 'property', 'og:image', ogImage);
     setMetaTag('meta[name="twitter:title"]', 'name', 'twitter:title', title);
     setMetaTag('meta[name="twitter:description"]', 'name', 'twitter:description', description);
+    setMetaTag('meta[name="twitter:image"]', 'name', 'twitter:image', ogImage);
     setCanonicalLink(canonicalUrl);
-    syncHreflangTags(currentBasePath);
+    syncHreflangTags(route.type === 'country' ? `/country/${route.countryCode}` : currentBasePath);
 
     syncJsonLdSchema([
       {
@@ -404,7 +489,7 @@ export default function App() {
         },
       },
     ]);
-  }, [route, activeTool, activeBlogArticle, lang, t]);
+  }, [route, activeTool, activeBlogArticle, activeCountry, homeCountryHighlight, lang, t]);
 
   const handleOpenStudio = useCallback(
     (studio: StudioId) => {
@@ -432,7 +517,32 @@ export default function App() {
       <AdSlot variant="top-banner" label={t.advertisement} />
 
       {route.type === 'home' && (
-        <HomePage lang={lang} t={t} onOpenStudio={handleOpenStudio} onNavigate={navigate} />
+        <HomePage
+          lang={lang}
+          t={t}
+          onOpenStudio={handleOpenStudio}
+          onNavigate={navigate}
+          detectedCountryName={detectedCountryName}
+          countryHighlight={homeCountryHighlight}
+        />
+      )}
+
+      {route.type === 'country' && activeCountry && (
+        <Suspense
+          fallback={
+            <main className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 py-16 w-full text-center text-sm text-[#0A1633]/60">
+              {t.processingButton}
+            </main>
+          }
+        >
+          <CountryLandingPage
+            country={activeCountry}
+            lang={lang}
+            t={t}
+            onOpenStudio={handleOpenStudio}
+            onNavigate={navigate}
+          />
+        </Suspense>
       )}
 
       {route.type === 'studio' && (
@@ -471,7 +581,13 @@ export default function App() {
       )}
 
       {route.type === 'tool' && !activeTool && (
-        <HomePage lang={lang} t={t} onOpenStudio={handleOpenStudio} onNavigate={navigate} />
+        <HomePage
+          lang={lang}
+          t={t}
+          onOpenStudio={handleOpenStudio}
+          onNavigate={navigate}
+          detectedCountryName={detectedCountryName}
+        />
       )}
 
       {route.type === 'blogIndex' && (

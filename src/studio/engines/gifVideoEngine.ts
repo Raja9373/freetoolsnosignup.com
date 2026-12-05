@@ -1,3 +1,5 @@
+import JSZip from 'jszip';
+
 export interface GifVideoOptions {
   width?: number;
   height?: number;
@@ -10,6 +12,8 @@ export interface GifVideoOptions {
   angle?: number;
   cropMode?: 'square' | 'landscape' | 'portrait';
   filter?: 'none' | 'grayscale' | 'bright' | 'contrast' | 'warm';
+  loopCount?: number;
+  flipAxis?: 'horizontal' | 'vertical';
 }
 
 export interface GifVideoResult {
@@ -131,7 +135,7 @@ function lzwEncode(indices: Uint8Array, minCodeSize = 8): number[] {
   return bytes;
 }
 
-function encodeGifFrames(frames: ImageData[], delayMs: number): Blob {
+function encodeGifFrames(frames: ImageData[], delayMs: number, loopCount = 0): Blob {
   if (!frames.length) throw new Error('No frames available to build GIF.');
   const width = frames[0].width;
   const height = frames[0].height;
@@ -154,10 +158,13 @@ function encodeGifFrames(frames: ImageData[], delayMs: number): Blob {
   // Global Color Table
   for (let i = 0; i < GLOBAL_PALETTE.length; i++) out.push(GLOBAL_PALETTE[i]);
 
-  // NETSCAPE2.0 Infinite Loop Application Extension
+  // NETSCAPE2.0 Loop Application Extension (0 = infinite, N > 0 = finite loop count)
+  const safeLoops = Math.max(0, Math.min(65535, Math.round(loopCount)));
   out.push(0x21, 0xff, 0x0b);
   pushStr('NETSCAPE2.0');
-  out.push(0x03, 0x01, 0x00, 0x00, 0x00);
+  out.push(0x03, 0x01);
+  pushU16(safeLoops);
+  out.push(0x00);
 
   for (const frame of frames) {
     // Graphic Control Extension
@@ -744,6 +751,327 @@ export async function runGifVideoTool(
       };
     } finally {
       URL.revokeObjectURL(url);
+    }
+  }
+
+  // 10. GIF Frame Splitter / GIF to PNG / GIF to JPG
+  if (slug === 'gif-splitter' || slug === 'gif-to-png' || slug === 'gif-to-jpg') {
+    const decoded = await decodeAnimatedImageFrames(files[0], 36);
+    const isJpg = slug === 'gif-to-jpg';
+    const mime = isJpg ? 'image/jpeg' : 'image/png';
+    const ext = isJpg ? 'jpg' : 'png';
+
+    const renderFrameBlob = async (frameCanvas: HTMLCanvasElement): Promise<Blob> => {
+      const c = document.createElement('canvas');
+      c.width = frameCanvas.width;
+      c.height = frameCanvas.height;
+      const ctx = c.getContext('2d');
+      if (!ctx) throw new Error('Canvas unavailable');
+      if (isJpg) {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, c.width, c.height);
+      }
+      ctx.drawImage(frameCanvas, 0, 0);
+      const b = await new Promise<Blob | null>((r) => c.toBlob(r, mime, 0.92));
+      if (!b) throw new Error(`Unable to encode ${ext.toUpperCase()} frame.`);
+      return b;
+    };
+
+    if (decoded.frames.length === 1 && slug !== 'gif-splitter') {
+      const singleBlob = await renderFrameBlob(decoded.frames[0]);
+      return {
+        blob: singleBlob,
+        filename: `${baseName}.${ext}`,
+        mimeType: mime,
+        previewUrl: URL.createObjectURL(singleBlob),
+        previewKind: 'image',
+        summary: `Converted GIF image to crisp ${ext.toUpperCase()} (${decoded.frames[0].width}×${decoded.frames[0].height}px).`,
+      };
+    }
+
+    const zip = new JSZip();
+    let previewBlob: Blob | null = null;
+    for (let i = 0; i < decoded.frames.length; i++) {
+      const fb = await renderFrameBlob(decoded.frames[i]);
+      if (i === 0) previewBlob = fb;
+      const num = String(i + 1).padStart(3, '0');
+      zip.file(`${baseName}-frame-${num}.${ext}`, fb);
+    }
+
+    // Build compact contact-sheet preview of up to 4 frames when multi-frame
+    const cols = Math.min(4, decoded.frames.length);
+    const thumbW = Math.min(220, decoded.frames[0].width);
+    const thumbH = Math.max(60, Math.round((decoded.frames[0].height * thumbW) / Math.max(1, decoded.frames[0].width)));
+    const sheetCanvas = document.createElement('canvas');
+    sheetCanvas.width = cols * thumbW;
+    sheetCanvas.height = thumbH;
+    const sCtx = sheetCanvas.getContext('2d');
+    if (sCtx) {
+      sCtx.fillStyle = '#FFFFFF';
+      sCtx.fillRect(0, 0, sheetCanvas.width, sheetCanvas.height);
+      for (let i = 0; i < cols; i++) {
+        sCtx.drawImage(decoded.frames[i], i * thumbW, 0, thumbW, thumbH);
+      }
+      const sheetPreview = await new Promise<Blob | null>((r) => sheetCanvas.toBlob(r, 'image/png'));
+      if (sheetPreview) previewBlob = sheetPreview;
+    }
+
+    const zipBlob = await zip.generateAsync({ type: 'blob' });
+    return {
+      blob: zipBlob,
+      filename: `${baseName}-frames-${ext}.zip`,
+      mimeType: 'application/zip',
+      previewUrl: URL.createObjectURL(previewBlob || zipBlob),
+      previewKind: 'image',
+      summary: `Extracted ${decoded.frames.length} ${ext.toUpperCase()} frame(s) into a ready-to-download ZIP archive.`,
+    };
+  }
+
+  // 11. GIF Loop Counter / GIF Rotate / GIF Flip
+  if (slug === 'gif-loop-counter' || slug === 'gif-rotate' || slug === 'gif-flip') {
+    const decoded = await decodeAnimatedImageFrames(files[0], 36);
+    const srcW = decoded.frames[0].width;
+    const srcH = decoded.frames[0].height;
+    const rot = slug === 'gif-rotate' ? options.angle ?? 90 : 0;
+    const swap = rot === 90 || rot === 270;
+    const cap = Math.min(1, 480 / Math.max(srcW, srcH));
+    const baseW = Math.max(64, Math.round(srcW * cap));
+    const baseH = Math.max(64, Math.round(srcH * cap));
+    const outW = swap ? baseH : baseW;
+    const outH = swap ? baseW : baseH;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = outW;
+    canvas.height = outH;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Canvas unavailable');
+
+    const framesData: ImageData[] = decoded.frames.map((frame) => {
+      ctx.save();
+      ctx.clearRect(0, 0, outW, outH);
+      ctx.translate(outW / 2, outH / 2);
+      if (slug === 'gif-rotate') {
+        ctx.rotate((rot * Math.PI) / 180);
+      } else if (slug === 'gif-flip') {
+        const axis = options.flipAxis || 'horizontal';
+        ctx.scale(axis === 'horizontal' ? -1 : 1, axis === 'vertical' ? -1 : 1);
+      }
+      ctx.drawImage(frame, -baseW / 2, -baseH / 2, baseW, baseH);
+      ctx.restore();
+      return ctx.getImageData(0, 0, outW, outH);
+    });
+
+    const loopCount = slug === 'gif-loop-counter' ? options.loopCount ?? 3 : 0;
+    const blob = encodeGifFrames(framesData, decoded.delayMs, loopCount);
+    const loopLabel = loopCount === 0 ? 'infinite loop' : `${loopCount}x repeat`;
+    return {
+      blob,
+      filename: `${baseName}-${slug}.gif`,
+      mimeType: 'image/gif',
+      previewUrl: URL.createObjectURL(blob),
+      previewKind: 'image',
+      summary:
+        slug === 'gif-loop-counter'
+          ? `Set GIF playback to ${loopLabel} across ${framesData.length} frame(s).`
+          : `Processed ${framesData.length} GIF frame(s) at ${outW}×${outH}px (${(blob.size / 1024).toFixed(1)} KB).`,
+    };
+  }
+
+  // 12. GIF Boomerang Maker (accepts either Video or Animated GIF)
+  if (slug === 'gif-boomerang') {
+    let rawFrames: ImageData[] = [];
+    let delayMs = 110;
+
+    if (files[0].type.startsWith('video/')) {
+      const { video, url } = await loadVideoElement(files[0]);
+      try {
+        const duration = Math.max(0.5, video.duration || 3);
+        const startSec = Math.max(0, Math.min(duration - 0.3, options.startSec ?? 0));
+        const endSec = Math.max(startSec + 0.3, Math.min(duration, options.endSec ?? Math.min(duration, startSec + 2.5)));
+        const fps = Math.max(4, Math.min(12, options.fps ?? 8));
+        const targetW = Math.min(420, options.width ?? 360);
+        const ratio = (video.videoHeight || 240) / Math.max(1, video.videoWidth || 320);
+        const targetH = Math.max(60, Math.round(targetW * ratio));
+        const canvas = document.createElement('canvas');
+        canvas.width = targetW;
+        canvas.height = targetH;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error('Canvas unavailable');
+
+        const forwardCount = Math.min(18, Math.max(4, Math.round((endSec - startSec) * fps)));
+        for (let i = 0; i < forwardCount; i++) {
+          const t = startSec + ((endSec - startSec) * i) / Math.max(1, forwardCount - 1);
+          await seekVideo(video, t);
+          ctx.drawImage(video, 0, 0, targetW, targetH);
+          rawFrames.push(ctx.getImageData(0, 0, targetW, targetH));
+        }
+        delayMs = Math.round(1000 / fps);
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    } else {
+      const decoded = await decodeAnimatedImageFrames(files[0], 18);
+      const srcW = decoded.frames[0].width;
+      const srcH = decoded.frames[0].height;
+      const cap = Math.min(1, 420 / Math.max(srcW, srcH));
+      const outW = Math.max(64, Math.round(srcW * cap));
+      const outH = Math.max(64, Math.round(srcH * cap));
+      const canvas = document.createElement('canvas');
+      canvas.width = outW;
+      canvas.height = outH;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Canvas unavailable');
+      rawFrames = decoded.frames.map((frame) => {
+        ctx.clearRect(0, 0, outW, outH);
+        ctx.drawImage(frame, 0, 0, outW, outH);
+        return ctx.getImageData(0, 0, outW, outH);
+      });
+      delayMs = decoded.delayMs;
+    }
+
+    const reverseMid = rawFrames.length > 2 ? rawFrames.slice(1, -1).reverse() : [...rawFrames].reverse();
+    const boomerangFrames = [...rawFrames, ...reverseMid];
+    const blob = encodeGifFrames(boomerangFrames, delayMs);
+    return {
+      blob,
+      filename: `${baseName}-boomerang.gif`,
+      mimeType: 'image/gif',
+      previewUrl: URL.createObjectURL(blob),
+      previewKind: 'image',
+      summary: `Created seamless ${boomerangFrames.length}-frame forward+reverse Boomerang GIF.`,
+    };
+  }
+
+  // 13. Video to JPG
+  if (slug === 'video-to-jpg') {
+    const { video, url } = await loadVideoElement(files[0]);
+    try {
+      const targetTime = Math.min(video.duration || 0, options.startSec ?? Math.min(1, (video.duration || 1) / 2));
+      await seekVideo(video, targetTime);
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth || 640;
+      canvas.height = video.videoHeight || 360;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Canvas unavailable');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/jpeg', 0.92));
+      if (!blob) throw new Error('JPG encoding failed.');
+      return {
+        blob,
+        filename: `${baseName}-frame.jpg`,
+        mimeType: 'image/jpeg',
+        previewUrl: URL.createObjectURL(blob),
+        previewKind: 'image',
+        summary: `Captured sharp JPG snapshot at ${targetTime.toFixed(1)}s (${canvas.width}×${canvas.height}px).`,
+      };
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  // 14. Video Speed Changer / Video Mute / Video Cropper
+  if (slug === 'video-speed-changer' || slug === 'video-mute' || slug === 'video-cropper') {
+    const { video, url } = await loadVideoElement(files[0]);
+    try {
+      const duration = Math.max(0.5, video.duration || 3);
+      const rate = slug === 'video-speed-changer' ? Math.max(0.25, Math.min(3, options.speed ?? 1.5)) : 1;
+      const clipDuration = Math.min(duration, 8);
+      const srcW = video.videoWidth || 640;
+      const srcH = video.videoHeight || 360;
+
+      let sx = 0,
+        sy = 0,
+        sw = srcW,
+        sh = srcH;
+      if (slug === 'video-cropper') {
+        const mode = options.cropMode || 'square';
+        if (mode === 'square') {
+          const side = Math.min(srcW, srcH);
+          sx = Math.round((srcW - side) / 2);
+          sy = Math.round((srcH - side) / 2);
+          sw = side;
+          sh = side;
+        } else if (mode === 'landscape') {
+          sh = Math.min(srcH, Math.round((srcW * 9) / 16));
+          sy = Math.round((srcH - sh) / 2);
+        } else {
+          sw = Math.min(srcW, Math.round((srcH * 9) / 16));
+          sx = Math.round((srcW - sw) / 2);
+        }
+      }
+
+      const scale = Math.min(1, 720 / Math.max(sw, sh));
+      const outW = Math.max(64, Math.round(sw * scale));
+      const outH = Math.max(64, Math.round(sh * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = outW;
+      canvas.height = outH;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Canvas unavailable');
+
+      await seekVideo(video, 0);
+      video.playbackRate = rate;
+      await video.play();
+      const targetDurationMs = Math.max(600, (clipDuration / rate) * 1000);
+      const blob = await recordCanvasStream(canvas, (elapsed) => {
+        ctx.clearRect(0, 0, outW, outH);
+        ctx.drawImage(video, sx, sy, sw, sh, 0, 0, outW, outH);
+        return elapsed < targetDurationMs && !video.ended && video.currentTime < clipDuration;
+      });
+      video.pause();
+      return {
+        blob,
+        filename: `${baseName}-${slug}.webm`,
+        mimeType: blob.type,
+        previewUrl: URL.createObjectURL(blob),
+        previewKind: 'video',
+        summary:
+          slug === 'video-mute'
+            ? `Stripped audio track cleanly from video (${outW}×${outH}px silent clip).`
+            : slug === 'video-speed-changer'
+            ? `Exported video at ${rate}x playback speed (${outW}×${outH}px).`
+            : `Cropped video to ${options.cropMode || 'square'} aspect (${outW}×${outH}px).`,
+      };
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  // 15. Audio Cutter (trim MP3/WAV/video audio timestamps -> clean WAV download)
+  if (slug === 'audio-cutter') {
+    const arr = await files[0].arrayBuffer();
+    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const ctx = new AudioCtx();
+    try {
+      const fullBuffer = await ctx.decodeAudioData(arr.slice(0));
+      const startSec = Math.max(0, Math.min(fullBuffer.duration - 0.1, options.startSec ?? 0));
+      const endSec = Math.max(startSec + 0.1, Math.min(fullBuffer.duration, options.endSec ?? Math.min(fullBuffer.duration, startSec + 10)));
+      const sampleRate = fullBuffer.sampleRate;
+      const startSample = Math.floor(startSec * sampleRate);
+      const endSample = Math.min(fullBuffer.length, Math.ceil(endSec * sampleRate));
+      const frameCount = Math.max(1, endSample - startSample);
+      const trimmed = ctx.createBuffer(fullBuffer.numberOfChannels, frameCount, sampleRate);
+
+      for (let ch = 0; ch < fullBuffer.numberOfChannels; ch++) {
+        const srcData = fullBuffer.getChannelData(ch);
+        trimmed.copyToChannel(srcData.subarray(startSample, endSample), ch);
+      }
+
+      const wavBlob = encodeAudioBufferToWav(trimmed);
+      return {
+        blob: wavBlob,
+        filename: `${baseName}-trimmed.wav`,
+        mimeType: 'audio/wav',
+        previewUrl: URL.createObjectURL(wavBlob),
+        previewKind: 'audio',
+        summary: `Trimmed audio from ${startSec.toFixed(1)}s to ${endSec.toFixed(1)}s (${trimmed.duration.toFixed(1)}s clip, ${(wavBlob.size / 1024).toFixed(1)} KB).`,
+      };
+    } catch {
+      throw new Error('Could not decode audio track from this file in your browser.');
+    } finally {
+      await ctx.close();
     }
   }
 

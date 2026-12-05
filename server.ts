@@ -4,6 +4,8 @@ import fs from 'fs';
 import { createServer as createViteServer } from 'vite';
 import dotenv from 'dotenv';
 import { checkRateLimit, validateSubmission, sendContactEmail } from './src/server/emailService';
+import { ALL_LANG_CODES, type LangCode } from './src/studio/i18n';
+import { COUNTRY_MAP, getCountryDefaultLocale, getCountryName } from './src/studio/geoCountries';
 
 dotenv.config();
 
@@ -32,20 +34,8 @@ async function startServer() {
     return req.socket?.remoteAddress || '127.0.0.1';
   };
 
-  // 10 supported Day-1 languages mapped from IP country codes
-  const SUPPORTED_LOCALES = ['en', 'hi', 'es', 'pt', 'fr', 'de', 'ar', 'id', 'ja', 'ru'];
-  const COUNTRY_TO_LOCALE: Record<string, string> = {
-    US: 'en', GB: 'en', CA: 'en', AU: 'en', NZ: 'en', IE: 'en', SG: 'en', ZA: 'en',
-    IN: 'hi',
-    ES: 'es', MX: 'es', AR: 'es', CO: 'es', CL: 'es', PE: 'es', VE: 'es', EC: 'es',
-    BR: 'pt', PT: 'pt', AO: 'pt', MZ: 'pt',
-    FR: 'fr', BE: 'fr', CH: 'fr', LU: 'fr', SN: 'fr', CI: 'fr',
-    DE: 'de', AT: 'de',
-    SA: 'ar', AE: 'ar', EG: 'ar', QA: 'ar', KW: 'ar', OM: 'ar', BH: 'ar', JO: 'ar', MA: 'ar', DZ: 'ar',
-    ID: 'id',
-    JP: 'ja',
-    RU: 'ru', BY: 'ru', KZ: 'ru',
-  };
+  // All 40 supported global languages mapped from 249 IP country codes
+  const SUPPORTED_LOCALES: string[] = ALL_LANG_CODES;
 
   // IP Country -> Language auto-detection endpoint
   app.get('/api/geo', (req, res) => {
@@ -62,11 +52,13 @@ async function startServer() {
       ''
     ).trim().toUpperCase();
 
-    let detectedLocale = 'en';
+    const countryName = getCountryName(country);
+    let detectedLocale: string = 'en';
+
     if (cookieLocale && SUPPORTED_LOCALES.includes(cookieLocale)) {
       detectedLocale = cookieLocale;
-    } else if (country && COUNTRY_TO_LOCALE[country]) {
-      detectedLocale = COUNTRY_TO_LOCALE[country];
+    } else if (country && COUNTRY_MAP[country]) {
+      detectedLocale = getCountryDefaultLocale(country);
     } else {
       const acceptLang = (req.headers['accept-language'] as string) || '';
       const preferred = acceptLang.split(',')[0]?.split('-')[0]?.toLowerCase();
@@ -81,7 +73,8 @@ async function startServer() {
 
     res.json({
       country: country || null,
-      locale: detectedLocale,
+      countryName: countryName || null,
+      locale: detectedLocale as LangCode,
       cookieLocale: cookieLocale || null,
       ip: getClientIp(req),
     });
@@ -174,14 +167,17 @@ async function startServer() {
     res.setHeader('Cache-Control', 'public, max-age=86400');
     res.send(`# freetoolsnosignup.com
 
-> Free Tools. No Signup. No Limits. 130 real browser-based tools across PDF Studio, Writing & SEO Studio, GIF & Video Studio, and Notion Studio.
+> Free Tools. No Signup. No Limits. 142 real browser-based tools across PDF Studio, Writing & SEO Studio, GIF & Video Studio, and Notion Studio in 40 languages serving 249 countries.
 
 ## Studios & Guides
 - [PDF Studio](https://freetoolsnosignup.com/pdf-studio): 35 browser-based PDF utilities.
 - [Writing & SEO Studio](https://freetoolsnosignup.com/writing-studio): 61 writing, text, SEO, image-to-prompt, AI TTS, and social utilities.
-- [GIF & Video Studio](https://freetoolsnosignup.com/gif-studio): 23 GIF, video, background remover, image upscaler, and avatar tools.
+- [GIF & Video Studio](https://freetoolsnosignup.com/gif-studio): 35 GIF, video, audio, background remover, image upscaler, and avatar tools.
 - [Notion Studio](https://freetoolsnosignup.com/notion-studio): 11 Notion templates, planners, covers, trackers, resumes, and passport photo tools.
 - [Blog & How-To Guides](https://freetoolsnosignup.com/blog): 30 step-by-step tutorials and FAQs.
+
+## Global Support
+40 languages with full RTL support (Arabic, Urdu, Hebrew, Persian) and 249-country automatic geo detection.
 
 ## Privacy
 All files are processed locally in your browser and deleted after processing.

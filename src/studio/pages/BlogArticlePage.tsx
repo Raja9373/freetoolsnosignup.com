@@ -1,8 +1,5 @@
 import React, { useEffect } from 'react';
-import { ArrowLeft, ArrowRight, CheckCircle2, HelpCircle } from 'lucide-react';
-import pdfCoverImg from '../../assets/images/blog_pdf_studio_1796454040370.jpg';
-import writingCoverImg from '../../assets/images/blog_writing_seo_1796454042112.jpg';
-import gifCoverImg from '../../assets/images/blog_gif_video_1796454041384.jpg';
+import { ArrowLeft, ArrowRight, CheckCircle2, ChevronRight, HelpCircle } from 'lucide-react';
 import { buildLocalizedPath, type LangCode, type UIStrings } from '../i18n';
 import {
   getToolBySlug,
@@ -22,10 +19,10 @@ interface BlogArticlePageProps {
   onNavigate: (path: string) => void;
 }
 
-const COVER_BY_CATEGORY: Record<BlogCategory, { src: string; studioLabel: string; studioPath: string }> = {
-  pdf: { src: pdfCoverImg, studioLabel: 'PDF Studio', studioPath: '/pdf-studio' },
-  writing: { src: writingCoverImg, studioLabel: 'Writing & SEO Studio', studioPath: '/writing-studio' },
-  gif: { src: gifCoverImg, studioLabel: 'GIF & Video Studio', studioPath: '/gif-studio' },
+const STUDIO_BY_CATEGORY: Record<BlogCategory, { studioLabel: string; studioPath: string }> = {
+  pdf: { studioLabel: 'PDF Studio', studioPath: '/pdf-studio' },
+  writing: { studioLabel: 'Writing & SEO Studio', studioPath: '/writing-studio' },
+  gif: { studioLabel: 'GIF & Video Studio', studioPath: '/gif-studio' },
 };
 
 export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({
@@ -37,43 +34,50 @@ export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({
   const article = getBlogArticleContent(slug);
 
   if (!article) {
+    const blogFallbackPath = buildLocalizedPath('/blog', lang);
     return (
       <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 py-16 text-center">
         <h1 className="font-display font-bold text-2xl text-[#0A1633]">Article Not Found</h1>
         <p className="mt-2 text-sm text-[#0A1633]/70">
           Browse all 30 free browser-tool guides in our blog index.
         </p>
-        <button
-          type="button"
-          onClick={() => onNavigate(buildLocalizedPath('/blog', lang))}
-          className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0A1633] text-white text-sm font-semibold cursor-pointer"
+        <a
+          href={blogFallbackPath}
+          onClick={(e) => {
+            e.preventDefault();
+            onNavigate(blogFallbackPath);
+          }}
+          className="mt-6 inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#0A1633] text-white text-sm font-semibold"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Back to Blog</span>
-        </button>
+          <span>Back to All Articles</span>
+        </a>
       </main>
     );
   }
 
   const { meta } = article;
-  const coverInfo = COVER_BY_CATEGORY[meta.category];
+  const studioInfo = STUDIO_BY_CATEGORY[meta.category];
   const mainTool = getToolBySlug(meta.mainToolSlug);
   const relatedToolsList = [
     mainTool,
     ...meta.relatedToolSlugs.map((s) => getToolBySlug(s)),
   ].filter((item): item is StudioTool => Boolean(item));
 
+  const homePath = buildLocalizedPath('/', lang);
   const mainToolPath = buildLocalizedPath(`/tool/${meta.mainToolSlug}`, lang);
   const blogHomePath = buildLocalizedPath('/blog', lang);
 
   useEffect(() => {
     const canonicalUrl = `https://freetoolsnosignup.com${buildLocalizedPath(`/blog/${meta.slug}`, lang)}`;
+    const imageUrl = `https://freetoolsnosignup.com${meta.coverImage}`;
     const schemaPayload = [
       {
         '@context': 'https://schema.org',
         '@type': 'Article',
         headline: meta.title,
         description: meta.metaDescription,
+        image: imageUrl,
         dateModified: meta.updatedDate,
         inLanguage: lang,
         mainEntityOfPage: canonicalUrl,
@@ -88,6 +92,7 @@ export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({
         '@type': 'HowTo',
         name: meta.title,
         description: meta.metaDescription,
+        image: imageUrl,
         step: article.steps.map((s) => ({
           '@type': 'HowToStep',
           position: s.stepNumber,
@@ -125,46 +130,70 @@ export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({
 
   return (
     <main className="flex-1">
-      {/* Compact Royal Navy Article Header */}
-      <section className="bg-[#0A1633] text-white border-b-2 border-b-[#C9A227]/60">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
-          <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-white/70">
+      {/* Top Breadcrumb + Prominent Royal Navy Back Button ABOVE Article Title */}
+      <div className="bg-[#FAF8F3] border-b border-[#0A1633]/10">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-4 space-y-3">
+          <nav
+            aria-label="Breadcrumb"
+            className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-[#0A1633]/70 font-medium"
+          >
             <a
-              href={buildLocalizedPath('/', lang)}
+              href={homePath}
               onClick={(e) => {
                 e.preventDefault();
-                onNavigate(buildLocalizedPath('/', lang));
+                onNavigate(homePath);
               }}
-              className="hover:text-[#C9A227] transition-colors"
+              className="hover:text-[#0A1633] hover:underline transition-colors"
             >
               {t.backHome}
             </a>
-            <span aria-hidden="true">/</span>
+            <ChevronRight className="w-3.5 h-3.5 text-[#0A1633]/40 shrink-0" aria-hidden="true" />
             <a
               href={blogHomePath}
               onClick={(e) => {
                 e.preventDefault();
                 onNavigate(blogHomePath);
               }}
-              className="hover:text-[#C9A227] transition-colors"
+              className="hover:text-[#0A1633] hover:underline transition-colors"
             >
               {t.navBlog}
             </a>
-            <span aria-hidden="true">/</span>
+            <ChevronRight className="w-3.5 h-3.5 text-[#0A1633]/40 shrink-0" aria-hidden="true" />
+            <span className="text-[#0A1633] font-semibold truncate max-w-[240px] sm:max-w-md">
+              {meta.title}
+            </span>
+          </nav>
+
+          <div>
             <a
-              href={buildLocalizedPath(coverInfo.studioPath, lang)}
+              href={blogHomePath}
               onClick={(e) => {
                 e.preventDefault();
-                onNavigate(buildLocalizedPath(coverInfo.studioPath, lang));
+                onNavigate(blogHomePath);
               }}
-              className="text-[#E5C158] hover:underline"
+              className="inline-flex items-center justify-center sm:justify-start gap-2.5 min-h-[44px] w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#0A1633] hover:bg-[#13254D] text-white text-sm font-semibold shadow-xs transition-colors"
             >
-              {coverInfo.studioLabel}
+              <ArrowLeft className="w-4 h-4 shrink-0" />
+              <span>Back to All Articles</span>
             </a>
           </div>
+        </div>
+      </div>
 
-          <div className="mt-5 flex flex-wrap items-center gap-2.5 text-xs text-white/75">
-            <span>{coverInfo.studioLabel}</span>
+      {/* Compact Royal Navy Article Header */}
+      <section className="bg-[#0A1633] text-white border-b-2 border-b-[#C9A227]/60">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
+          <div className="flex flex-wrap items-center gap-2.5 text-xs text-white/75">
+            <a
+              href={buildLocalizedPath(studioInfo.studioPath, lang)}
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate(buildLocalizedPath(studioInfo.studioPath, lang));
+              }}
+              className="text-[#E5C158] font-semibold hover:underline"
+            >
+              {studioInfo.studioLabel}
+            </a>
             <span aria-hidden="true">·</span>
             <span className="tabular-nums">{meta.readMinutes} min read</span>
             <span aria-hidden="true">·</span>
@@ -187,13 +216,15 @@ export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({
       {/* Main Long-Form SEO Article Body */}
       <article className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
         <div className="bg-white rounded-2xl border border-[#0A1633]/12 shadow-sm overflow-hidden">
-          {/* Editorial Hero Image */}
-          <div className="aspect-16/9 w-full bg-linear-to-br from-[#0A1633] via-[#13254D] to-[#0A1633]">
+          {/* Unique 1200x630 Editorial Cover Image */}
+          <div className="aspect-16/9 w-full bg-[#0A1633]">
             <img
-              src={coverInfo.src}
+              src={meta.coverImage}
               alt={meta.title}
+              width={1200}
+              height={630}
+              loading="lazy"
               decoding="async"
-              referrerPolicy="no-referrer"
               className="w-full h-full object-cover"
             />
           </div>
@@ -382,7 +413,7 @@ export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({
           </div>
         </section>
 
-        {/* Back to Blog Link */}
+        {/* Bottom Back to Blog Button */}
         <div className="mt-8 text-center">
           <a
             href={blogHomePath}
@@ -390,10 +421,10 @@ export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({
               e.preventDefault();
               onNavigate(blogHomePath);
             }}
-            className="inline-flex items-center gap-2 text-sm font-semibold text-[#0A1633] hover:text-[#1D4ED8] transition-colors"
+            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#0A1633] hover:bg-[#13254D] text-white text-sm font-semibold transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Browse all 30 guides in Blog</span>
+            <span>Back to All Articles</span>
           </a>
         </div>
       </article>

@@ -13,7 +13,7 @@ import {
   QrCode, Share2, Smartphone, Search, TrendingUp, Activity, AlertTriangle, MapPin, User,
   Shuffle, Instagram, Twitter, Facebook, Linkedin, AtSign, Tags, FileSpreadsheet,
   LayoutTemplate, CheckSquare, CalendarCheck, Clock, CalendarDays, Briefcase, GraduationCap, Wallet,
-  Eraser, ZoomIn, Wand2, Camera, UserCheck,
+  Eraser, ZoomIn, Wand2, Camera, UserCheck, FlipHorizontal2, VolumeX,
 } from 'lucide-react';
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -122,6 +122,8 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   Wand2,
   Camera,
   UserCheck,
+  FlipHorizontal2,
+  VolumeX,
 };
 
 export const ToolIcon: React.FC<{ name: string; className?: string }> = ({

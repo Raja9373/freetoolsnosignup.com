@@ -4,7 +4,17 @@ const path = require('path');
 const domain = 'https://freetoolsnosignup.com';
 const lastmod = new Date().toISOString().split('T')[0];
 
-const languages = ['en', 'hi', 'es', 'pt', 'fr', 'de', 'ar', 'id', 'ja', 'ru'];
+const languages = [
+  'en', 'hi', 'es', 'pt', 'fr', 'de', 'ar', 'id', 'ja', 'ru',
+  'bn', 'ta', 'te', 'mr', 'ur', 'pa', 'vi', 'th', 'ko', 'tr',
+  'it', 'nl', 'pl', 'uk', 'ro', 'cs', 'hu', 'el', 'he', 'fa',
+  'sw', 'ha', 'am', 'ne', 'si', 'km', 'lo', 'my', 'ms', 'tl',
+];
+
+const topCountryRoots = [
+  'us', 'in', 'br', 'id', 'mx', 'ng', 'pk', 'bd', 'ph', 'eg',
+  'tr', 'th', 'vn', 'de', 'fr', 'es', 'it', 'jp', 'kr', 'ru',
+];
 
 function localizedUrl(basePath, lang) {
   if (lang === 'en') {
@@ -36,7 +46,7 @@ const toolSlugs = [
   'ocr-pdf', 'pdf-to-png', 'png-to-pdf', 'grayscale-pdf', 'flatten-pdf',
   'add-header-footer', 'add-watermark-bulk', 'remove-images-pdf', 'extract-images-pdf', 'pdf-to-html',
   'html-to-pdf', 'split-pdf-by-pages', 'split-pdf-by-size', 'merge-pdf-images', 'compare-2-pdfs',
-  // Writing & SEO Studio (60)
+  // Writing & SEO Studio (61)
   'plagiarism-checker', 'paraphrase-tool', 'ai-writer', 'grammar-checker', 'word-counter',
   'article-rewriter', 'text-to-speech', 'ai-detector', 'backlink-checker', 'keyword-density-checker',
   'meta-tag-generator', 'sitemap-generator', 'robots-txt-generator', 'seo-score-checker', 'domain-authority-checker',
@@ -49,12 +59,15 @@ const toolSlugs = [
   'fake-address-generator', 'text-to-binary', 'binary-to-text', 'url-encoder', 'url-decoder',
   'youtube-thumbnail-downloader', 'youtube-description-generator', 'youtube-tags-generator', 'instagram-caption-generator', 'tiktok-hashtag-generator',
   'twitter-character-counter', 'facebook-post-generator', 'linkedin-post-generator', 'bio-generator', 'qr-code-generator', 'image-to-prompts',
-  // GIF & Video Studio (23)
+  // GIF & Video Studio (35)
   'video-to-gif', 'gif-maker', 'gif-editor', 'gif-crop', 'gif-resize',
   'gif-compress', 'gif-to-mp4', 'mp4-to-gif', 'video-trimmer', 'video-compressor',
   'video-to-mp3', 'meme-generator', 'add-text-to-gif', 'gif-reverser', 'gif-speed-changer',
   'video-rotator', 'video-merger', 'video-to-webp', 'webp-to-gif', 'screen-recorder',
   'background-remover', 'image-upscaler', 'ai-profile-picture-maker',
+  'gif-splitter', 'gif-loop-counter', 'gif-rotate', 'gif-flip', 'gif-to-png',
+  'gif-to-jpg', 'gif-boomerang', 'video-speed-changer', 'video-to-jpg', 'video-mute',
+  'video-cropper', 'audio-cutter',
   // Notion Studio (11)
   'notion-template-generator', 'notion-page-maker', 'notion-cover-maker', 'todo-list-maker', 'habit-tracker-maker',
   'daily-planner-maker', 'content-calendar-maker', 'resume-template-maker', 'study-planner-maker', 'budget-planner-maker', 'passport-photo-maker',
@@ -98,7 +111,7 @@ const blogSlugs = [
 
 const entries = [];
 
-// 1. Homepage (10 languages)
+// 1. Homepage (40 languages = 40 URLs)
 for (const lang of languages) {
   entries.push({
     loc: localizedUrl('/', lang),
@@ -109,7 +122,18 @@ for (const lang of languages) {
   });
 }
 
-// 2. 4 Studio pages (all 10 languages = 40 URLs)
+// 2. Top 20 Country Landing Pages (/us/, /in/, /br/, ... = 20 URLs)
+for (const cc of topCountryRoots) {
+  entries.push({
+    loc: `${domain}/${cc}/`,
+    basePath: `/country/${cc}`,
+    priority: '0.92',
+    changefreq: 'weekly',
+    includeAlternates: false,
+  });
+}
+
+// 3. 4 Studio pages (all 40 languages = 160 URLs)
 for (const studio of studioPaths) {
   for (const lang of languages) {
     entries.push({
@@ -122,7 +146,7 @@ for (const studio of studioPaths) {
   }
 }
 
-// 3. All 130 tools x 10 languages = 1,300 URLs
+// 4. All 142 tools x 40 languages = 5,680 URLs
 for (const slug of toolSlugs) {
   const basePath = `/tool/${slug}`;
   for (const lang of languages) {
@@ -136,7 +160,7 @@ for (const slug of toolSlugs) {
   }
 }
 
-// 4. Blog Homepage (/blog across 10 languages = 10 URLs)
+// 5. Blog Homepage (/blog across 40 languages = 40 URLs)
 for (const lang of languages) {
   entries.push({
     loc: localizedUrl('/blog', lang),
@@ -147,7 +171,7 @@ for (const lang of languages) {
   });
 }
 
-// 5. All 30 SEO Blog Articles x 10 languages = 300 URLs
+// 6. All 30 SEO Blog Articles x 40 languages = 1,200 URLs
 for (const slug of blogSlugs) {
   const basePath = `/blog/${slug}`;
   for (const lang of languages) {
@@ -161,7 +185,7 @@ for (const slug of blogSlugs) {
   }
 }
 
-// 6. Core Legal / Info Pages
+// 7. Core Legal / Info Pages
 for (const page of infoPages) {
   entries.push({
     loc: localizedUrl(page.basePath, 'en'),
@@ -198,4 +222,4 @@ const sitemapIndexXml = `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex x
 
 fs.writeFileSync(path.join(__dirname, '../public/sitemap-index.xml'), sitemapIndexXml, 'utf-8');
 
-console.log(`Generated sitemap.xml with ${entries.length} URLs (${toolSlugs.length} tools x 10 = ${toolSlugs.length * 10} tool URLs + ${blogSlugs.length} blog articles x 10 = ${blogSlugs.length * 10} article URLs + 10 blog index URLs + ${studioPaths.length * 10} studio URLs + 10 home URLs + ${infoPages.length} info URLs).`);
+console.log(`Generated sitemap.xml with ${entries.length} URLs (${toolSlugs.length} tools x ${languages.length} = ${toolSlugs.length * languages.length} tool URLs + ${blogSlugs.length} blog articles x ${languages.length} = ${blogSlugs.length * languages.length} article URLs + ${languages.length} blog index URLs + ${studioPaths.length * languages.length} studio URLs + ${languages.length} home URLs + ${topCountryRoots.length} country landing URLs + ${infoPages.length} info URLs).`);

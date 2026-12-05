@@ -18,14 +18,18 @@ import {
   Plus,
   Trash2,
   Mic,
+  CheckCircle2,
+  HelpCircle,
 } from 'lucide-react';
 import { LANGUAGES, buildLocalizedPath, type LangCode, type UIStrings } from '../i18n';
 import {
+  STUDIO_TOOLS,
   getToolsByStudio,
   getLocalizedToolName,
   getLocalizedToolDesc,
   type StudioTool,
 } from '../toolsCatalog';
+import { getToolSeoContent, getToolSeoMeta } from '../toolSeo';
 import { getRelatedArticlesForTool } from '../blog/blogIndex';
 import type { NotionPreviewBlock, NotionTodoItem } from '../engines/notionEngine';
 import type {
@@ -101,6 +105,8 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
   const [speed, setSpeed] = useState(1.5);
   const [cropMode, setCropMode] = useState<'square' | 'landscape' | 'portrait'>('square');
   const [filter, setFilter] = useState<'none' | 'grayscale' | 'bright' | 'contrast' | 'warm'>('contrast');
+  const [loopCount, setLoopCount] = useState(3);
+  const [flipAxis, setFlipAxis] = useState<'horizontal' | 'vertical'>('horizontal');
 
   // Notion Studio options
   const [templateCategory, setTemplateCategory] = useState<'Student' | 'Blogger' | 'Business' | 'To-Do' | 'Habit Tracker' | 'Content Calendar'>('Student');
@@ -250,6 +256,58 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
       }
     };
   }, [tool.slug, tool.name, tool.studio, lang]);
+
+  const localToolName = getLocalizedToolName(tool, lang);
+  const seoContent = React.useMemo(() => getToolSeoContent(tool, lang), [tool, lang]);
+  const seoMeta = React.useMemo(() => getToolSeoMeta(tool, lang), [tool, lang]);
+
+  // Inject HowTo + FAQPage Schema.org JSON-LD for rich snippets on every tool page
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const canonicalUrl = `https://freetoolsnosignup.com${buildLocalizedPath(`/tool/${tool.slug}`, lang)}`;
+    const schemaId = 'ftns-tool-schema';
+    let scriptEl = document.getElementById(schemaId) as HTMLScriptElement | null;
+    if (!scriptEl) {
+      scriptEl = document.createElement('script');
+      scriptEl.id = schemaId;
+      scriptEl.type = 'application/ld+json';
+      document.head.appendChild(scriptEl);
+    }
+
+    const payload = [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'HowTo',
+        name: t.howToUseHeading.replace('{tool}', localToolName),
+        description: seoMeta.description,
+        step: seoContent.howToSteps.map((s) => ({
+          '@type': 'HowToStep',
+          position: s.stepNumber,
+          name: s.title,
+          text: s.description,
+          url: `${canonicalUrl}#step-${s.stepNumber}`,
+        })),
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: seoContent.faqs.map((faq) => ({
+          '@type': 'Question',
+          name: faq.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: faq.answer,
+          },
+        })),
+      },
+    ];
+    scriptEl.textContent = JSON.stringify(payload);
+
+    return () => {
+      const existing = document.getElementById(schemaId);
+      if (existing) existing.remove();
+    };
+  }, [tool.slug, lang, localToolName, seoMeta.description, seoContent, t.howToUseHeading]);
 
   const handleReset = () => {
     revokePreview();
@@ -549,6 +607,8 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           angle,
           cropMode,
           filter,
+          loopCount,
+          flipAxis,
         });
         revokePreview();
         setDownloadBlob(res.blob);
@@ -679,9 +739,14 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
         recorder.onstop = () => resolve(new Blob(chunks, { type: mimeCandidate }));
       });
 
-      const LOCALE_MAP: Record<LangCode, string> = {
+      const LOCALE_MAP: Partial<Record<LangCode, string>> = {
         en: 'en-US', hi: 'hi-IN', es: 'es-ES', pt: 'pt-BR', fr: 'fr-FR',
         de: 'de-DE', ar: 'ar-SA', id: 'id-ID', ja: 'ja-JP', ru: 'ru-RU',
+        bn: 'bn-BD', ta: 'ta-IN', te: 'te-IN', mr: 'mr-IN', ur: 'ur-PK',
+        pa: 'pa-IN', vi: 'vi-VN', th: 'th-TH', ko: 'ko-KR', tr: 'tr-TR',
+        it: 'it-IT', nl: 'nl-NL', pl: 'pl-PL', uk: 'uk-UA', ro: 'ro-RO',
+        cs: 'cs-CZ', hu: 'hu-HU', el: 'el-GR', he: 'he-IL', fa: 'fa-IR',
+        sw: 'sw-KE', ne: 'ne-NP', si: 'si-LK', km: 'km-KH', ms: 'ms-MY', tl: 'fil-PH',
       };
       const utter = new SpeechSynthesisUtterance(textInput.trim());
       utter.lang = LOCALE_MAP[ttsLang] || 'en-US';
@@ -749,9 +814,21 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
       ? 'bg-[#111111] text-white'
       : 'bg-[#7C3AED]/10 text-[#7C3AED]';
 
-  const relatedTools = getToolsByStudio(tool.studio)
+  const sameStudioTools = getToolsByStudio(tool.studio)
     .filter((item) => item.slug !== tool.slug)
-    .slice(0, 6);
+    .slice(0, 3);
+  const otherPool = STUDIO_TOOLS.filter((item) => item.studio !== tool.studio);
+  const seedShift = tool.slug.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+  const otherStudioTools: StudioTool[] = [];
+  const targetStudios = (['pdf', 'writing', 'gif', 'notion'] as const).filter((s) => s !== tool.studio);
+  for (const st of targetStudios) {
+    const candidates = otherPool.filter((c) => c.studio === st);
+    if (candidates.length) {
+      otherStudioTools.push(candidates[seedShift % candidates.length]);
+    }
+  }
+  const relatedTools = [...sameStudioTools, ...otherStudioTools.slice(0, 3)];
+  const primaryArticle = getRelatedArticlesForTool(tool.slug, tool.studio, 1)[0];
 
   return (
     <main className="flex-1">
@@ -900,7 +977,7 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
 
               {/* Contextual PDF / Media Options */}
               <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {(tool.slug === 'rotate-pdf' || tool.slug === 'video-rotator') && (
+                {(tool.slug === 'rotate-pdf' || tool.slug === 'video-rotator' || tool.slug === 'gif-rotate') && (
                   <label className="block text-sm">
                     <span className="font-semibold text-[#0A1633]">Rotation Angle</span>
                     <select
@@ -911,6 +988,38 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
                       <option value={90}>90° Clockwise</option>
                       <option value={180}>180° Flip</option>
                       <option value={270}>270° Counter-Clockwise</option>
+                    </select>
+                  </label>
+                )}
+
+                {tool.slug === 'gif-flip' && (
+                  <label className="block text-sm">
+                    <span className="font-semibold text-[#0A1633]">Flip Direction</span>
+                    <select
+                      value={flipAxis}
+                      onChange={(e) => setFlipAxis(e.target.value as 'horizontal' | 'vertical')}
+                      className="mt-1.5 w-full h-10 px-3 rounded-lg border border-[#0A1633]/20 bg-white text-sm"
+                    >
+                      <option value="horizontal">Horizontal Mirror (Left ↔ Right)</option>
+                      <option value="vertical">Vertical Flip (Top ↕ Bottom)</option>
+                    </select>
+                  </label>
+                )}
+
+                {tool.slug === 'gif-loop-counter' && (
+                  <label className="block text-sm">
+                    <span className="font-semibold text-[#0A1633]">GIF Loop Count</span>
+                    <select
+                      value={loopCount}
+                      onChange={(e) => setLoopCount(Number(e.target.value))}
+                      className="mt-1.5 w-full h-10 px-3 rounded-lg border border-[#0A1633]/20 bg-white text-sm"
+                    >
+                      <option value={0}>Infinite Loop (Default)</option>
+                      <option value={1}>Play 1 Time (Stop after 1)</option>
+                      <option value={2}>Repeat 2 Times</option>
+                      <option value={3}>Repeat 3 Times</option>
+                      <option value={5}>Repeat 5 Times</option>
+                      <option value={10}>Repeat 10 Times</option>
                     </select>
                   </label>
                 )}
@@ -1046,7 +1155,11 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
                   </label>
                 )}
 
-                {(tool.slug === 'video-to-gif' || tool.slug === 'mp4-to-gif' || tool.slug === 'video-trimmer') && (
+                {(tool.slug === 'video-to-gif' ||
+                  tool.slug === 'mp4-to-gif' ||
+                  tool.slug === 'video-trimmer' ||
+                  tool.slug === 'audio-cutter' ||
+                  tool.slug === 'gif-boomerang') && (
                   <>
                     <label className="block text-sm">
                       <span className="font-semibold text-[#0A1633]">Start Time (seconds)</span>
@@ -1073,7 +1186,10 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
                   </>
                 )}
 
-                {(tool.slug === 'video-to-gif' || tool.slug === 'mp4-to-gif' || tool.slug === 'gif-maker') && (
+                {(tool.slug === 'video-to-gif' ||
+                  tool.slug === 'mp4-to-gif' ||
+                  tool.slug === 'gif-maker' ||
+                  tool.slug === 'gif-boomerang') && (
                   <label className="block text-sm">
                     <span className="font-semibold text-[#0A1633]">Frame Rate (FPS)</span>
                     <input
@@ -1114,7 +1230,7 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
                   </>
                 )}
 
-                {tool.slug === 'gif-crop' && (
+                {(tool.slug === 'gif-crop' || tool.slug === 'video-cropper') && (
                   <label className="block text-sm">
                     <span className="font-semibold text-[#0A1633]">Crop Aspect</span>
                     <select
@@ -1146,7 +1262,7 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
                   </label>
                 )}
 
-                {tool.slug === 'gif-speed-changer' && (
+                {(tool.slug === 'gif-speed-changer' || tool.slug === 'video-speed-changer') && (
                   <label className="block text-sm">
                     <span className="font-semibold text-[#0A1633]">Playback Speed ({speed}x)</span>
                     <input
@@ -1184,7 +1300,7 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
                   </>
                 )}
 
-                {tool.slug === 'video-to-webp' && (
+                {(tool.slug === 'video-to-webp' || tool.slug === 'video-to-jpg') && (
                   <label className="block text-sm">
                     <span className="font-semibold text-[#0A1633]">Capture Timestamp (seconds)</span>
                     <input
@@ -2834,14 +2950,201 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
         {/* Non-blocking Middle Ad Box (300x250) */}
         <AdSlot variant="middle-box" label={t.advertisement} />
 
-        {/* Related Tools in Same Studio */}
-        <div className="mt-6">
+        {/* SEO Overview + Features + Why Use */}
+        <div className="mt-8 bg-white rounded-2xl border border-[#0A1633]/12 p-6 sm:p-8 space-y-6">
+          <p className="text-sm sm:text-base text-[#0A1633]/85 leading-relaxed">
+            {seoContent.introParagraph}
+          </p>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+            <div>
+              <h2 className="font-display font-bold text-lg text-[#0A1633] mb-3">
+                {t.featuresHeading.replace('{tool}', localToolName)}
+              </h2>
+              <ul className="space-y-2">
+                {seoContent.features.map((feat, idx) => (
+                  <li key={idx} className="flex items-start gap-2.5 text-sm text-[#0A1633]/80">
+                    <CheckCircle2 className="w-4 h-4 text-[#1D4ED8] mt-0.5 shrink-0" />
+                    <span>{feat}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <h2 className="font-display font-bold text-lg text-[#0A1633] mb-3">
+                {t.whyUseHeading.replace('{tool}', localToolName)}
+              </h2>
+              <ul className="space-y-2">
+                {seoContent.whyUseReasons.map((reason, idx) => (
+                  <li key={idx} className="flex items-start gap-2.5 text-sm text-[#0A1633]/80">
+                    <ShieldCheck className="w-4 h-4 text-[#9A7812] mt-0.5 shrink-0" />
+                    <span>{reason}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        {/* SECTION A: HOW TO USE (4 Numbered Steps with Lightweight Inline SVG Illustrations) */}
+        <div className="mt-8 bg-white rounded-2xl border border-[#0A1633]/12 p-6 sm:p-8">
+          <h2 className="font-display font-extrabold text-xl text-[#0A1633] mb-5">
+            {t.howToUseHeading.replace('{tool}', localToolName)}
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {seoContent.howToSteps.map((step) => (
+              <div
+                key={step.stepNumber}
+                id={`step-${step.stepNumber}`}
+                className="rounded-xl bg-[#FAF8F3] border border-[#0A1633]/10 p-4 flex items-start gap-3.5"
+              >
+                <div className="shrink-0">
+                  <svg
+                    width="48"
+                    height="48"
+                    viewBox="0 0 48 48"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                  >
+                    <rect width="48" height="48" rx="10" fill="#0A1633" />
+                    {step.kind === 'upload' && (
+                      <>
+                        <path d="M24 14V28M24 14L18 20M24 14L30 20" stroke="#C9A227" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                        <path d="M14 31H34" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" />
+                      </>
+                    )}
+                    {step.kind === 'configure' && (
+                      <>
+                        <path d="M14 18H34M14 24H34M14 30H34" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" />
+                        <circle cx="20" cy="18" r="2.8" fill="#C9A227" />
+                        <circle cx="29" cy="24" r="2.8" fill="#C9A227" />
+                        <circle cx="22" cy="30" r="2.8" fill="#C9A227" />
+                      </>
+                    )}
+                    {step.kind === 'process' && (
+                      <path d="M26 12L17 25H24L22 36L31 23H24L26 12Z" fill="#C9A227" stroke="#FFFFFF" strokeWidth="1.5" strokeLinejoin="round" />
+                    )}
+                    {step.kind === 'download' && (
+                      <>
+                        <path d="M24 27V13M24 27L18 21M24 27L30 21" stroke="#C9A227" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                        <path d="M15 33H33" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" />
+                      </>
+                    )}
+                  </svg>
+                </div>
+                <div className="min-w-0">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#1D4ED8]">
+                    Step {step.stepNumber}
+                  </div>
+                  <h3 className="font-display font-bold text-sm sm:text-base text-[#0A1633] mt-0.5">
+                    {step.title}
+                  </h3>
+                  <p className="mt-1 text-xs sm:text-sm text-[#0A1633]/70 leading-relaxed">
+                    {step.description}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* SECTION B: 1 RELATED BLOG ARTICLE CARD + 6 GOOGLE-STYLE FAQS */}
+        <div className="mt-8 space-y-8">
+          {primaryArticle && (
+            <div className="bg-white rounded-2xl border border-[#0A1633]/12 overflow-hidden shadow-xs">
+              <div className="px-6 pt-5 pb-3 border-b border-[#0A1633]/8 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#1D4ED8]">
+                  <BookOpen className="w-4 h-4" />
+                  <span>{t.recommendedGuideLabel}</span>
+                </div>
+                <a
+                  href={buildLocalizedPath('/blog', lang)}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate(buildLocalizedPath('/blog', lang));
+                  }}
+                  className="text-xs font-semibold text-[#0A1633]/70 hover:text-[#1D4ED8]"
+                >
+                  {t.navBlog} →
+                </a>
+              </div>
+              <a
+                href={buildLocalizedPath(`/blog/${primaryArticle.slug}`, lang)}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate(buildLocalizedPath(`/blog/${primaryArticle.slug}`, lang));
+                }}
+                className="group grid grid-cols-1 sm:grid-cols-12 items-stretch hover:bg-[#FAF8F3]/60 transition-colors"
+              >
+                <div className="sm:col-span-4 bg-[#FAF8F3]">
+                  <img
+                    src={primaryArticle.coverImage}
+                    alt={primaryArticle.title}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-44 sm:h-full object-cover"
+                  />
+                </div>
+                <div className="sm:col-span-8 p-5 sm:p-6 flex flex-col justify-between">
+                  <div>
+                    <h3 className="font-display font-bold text-base sm:text-lg text-[#0A1633] group-hover:text-[#1D4ED8] leading-snug">
+                      {primaryArticle.title}
+                    </h3>
+                    <p className="mt-2 text-xs sm:text-sm text-[#0A1633]/70 leading-relaxed">
+                      {primaryArticle.summary}
+                    </p>
+                  </div>
+                  <div className="mt-4 inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#1D4ED8]">
+                    <span>{t.readMoreLabel}</span>
+                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                  </div>
+                </div>
+              </a>
+            </div>
+          )}
+
+          {/* 6 Real Google-style Q&A FAQs */}
+          <div className="bg-white rounded-2xl border border-[#0A1633]/12 p-6 sm:p-8">
+            <h2 className="font-display font-extrabold text-xl text-[#0A1633] flex items-center gap-2 mb-5">
+              <HelpCircle className="w-5 h-5 text-[#C9A227] shrink-0" />
+              <span>{t.faqHeading.replace('{tool}', localToolName)}</span>
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {seoContent.faqs.map((faq, idx) => (
+                <div
+                  key={idx}
+                  className="rounded-xl bg-[#FAF8F3] border border-[#0A1633]/10 p-4 space-y-1.5"
+                >
+                  <h3 className="font-display font-bold text-sm sm:text-base text-[#0A1633] leading-snug">
+                    {faq.question}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#0A1633]/75 leading-relaxed">
+                    {faq.answer}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* RELATED TOOLS: 3 Same Studio + 3 Other Studios */}
+        <div className="mt-8 pt-6 border-t border-[#0A1633]/10">
           <h2 className="font-display font-bold text-lg text-[#0A1633] mb-4">
-            {t.studios[tool.studio].title}
+            {t.relatedToolsHeading}
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
             {relatedTools.map((rt) => {
               const relatedPath = buildLocalizedPath(`/tool/${rt.slug}`, lang);
+              const rtIconBg =
+                rt.studio === 'pdf'
+                  ? 'bg-[#1D4ED8]/10 text-[#1D4ED8]'
+                  : rt.studio === 'writing'
+                  ? 'bg-[#C9A227]/15 text-[#9A7812]'
+                  : rt.studio === 'notion'
+                  ? 'bg-[#111111] text-white'
+                  : 'bg-[#7C3AED]/10 text-[#7C3AED]';
               return (
                 <a
                   key={rt.slug}
@@ -2852,7 +3155,7 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
                   }}
                   className="bg-white rounded-xl border border-[#0A1633]/10 hover:border-[#0A1633]/35 p-4 flex items-center gap-3 transition-colors"
                 >
-                  <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${iconBg}`}>
+                  <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${rtIconBg}`}>
                     <ToolIcon name={rt.icon} className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
@@ -2860,57 +3163,8 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
                       {getLocalizedToolName(rt, lang)}
                     </div>
                     <div className="text-xs text-[#0A1633]/60 truncate">
-                      {getLocalizedToolDesc(rt, lang)}
+                      {t.studios[rt.studio].title} · {getLocalizedToolDesc(rt, lang)}
                     </div>
-                  </div>
-                </a>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Related Articles (Internal SEO Linking to Blog Guides) */}
-        <div className="mt-8 pt-6 border-t border-[#0A1633]/10">
-          <div className="flex items-center justify-between gap-3 mb-4">
-            <h2 className="font-display font-bold text-lg text-[#0A1633] flex items-center gap-2">
-              <BookOpen className="w-5 h-5 text-[#1D4ED8]" />
-              <span>{t.relatedArticlesHeading}</span>
-            </h2>
-            <a
-              href={buildLocalizedPath('/blog', lang)}
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigate(buildLocalizedPath('/blog', lang));
-              }}
-              className="text-xs sm:text-sm font-semibold text-[#1D4ED8] hover:underline whitespace-nowrap shrink-0"
-            >
-              {t.navBlog} →
-            </a>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-            {getRelatedArticlesForTool(tool.slug, tool.studio, 3).map((article) => {
-              const articlePath = buildLocalizedPath(`/blog/${article.slug}`, lang);
-              return (
-                <a
-                  key={article.slug}
-                  href={articlePath}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate(articlePath);
-                  }}
-                  className="group bg-white rounded-xl border border-[#0A1633]/10 hover:border-[#1D4ED8]/45 p-4 flex flex-col justify-between transition-colors"
-                >
-                  <div>
-                    <div className="text-sm font-bold text-[#0A1633] group-hover:text-[#1D4ED8] leading-snug">
-                      {article.title}
-                    </div>
-                    <p className="mt-1.5 text-xs text-[#0A1633]/65 line-clamp-2 leading-relaxed">
-                      {article.summary}
-                    </p>
-                  </div>
-                  <div className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#1D4ED8]">
-                    <span>{t.readMoreLabel}</span>
-                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
                   </div>
                 </a>
               );
