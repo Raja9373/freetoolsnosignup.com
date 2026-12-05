@@ -1,0 +1,43 @@
+name: Auto Blog Every 4 Hours
+
+on:
+  schedule:
+    # Runs at minute 0 past every 4th hour (6 high-value guides/day)
+    - cron: '0 */4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish-seo-guide:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install ImageMagick and Noto fonts for 1200x630 cover generation
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq imagemagick fonts-noto-core || true
+
+      - name: Generate next SEO guide, unique cover, blog index, and sitemap.xml
+        run: node scripts/auto-blog-generator.cjs
+
+      - name: Commit and push new article to trigger Vercel auto-deploy
+        run: |
+          git config user.name "freetoolsnosignup-bot"
+          git config user.email "actions@github.com"
+          if [ -n "$(git status --porcelain)" ]; then
+            git add src/studio/blog/generated/ src/studio/blog/blogIndex.ts public/blog-images/ public/sitemap.xml public/sitemap-index.xml auto-blog-log.json
+            git commit -m "chore(blog): auto-publish SEO guide + update sitemap"
+            git push
+          else
+            echo "Queue finished or no changes to commit."
+          fi

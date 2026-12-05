@@ -100,10 +100,12 @@
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/favicon.svg" />
+    <link rel="preload" href="/favicon.svg" as="image" type="image/svg+xml" />
 
-    <!-- Non-blocking Google Fonts for sub-2s mobile FCP/LCP -->
+    <!-- Preconnect + DNS-prefetch + Non-blocking Google Fonts for sub-2s mobile FCP/LCP -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
     <link
       rel="preload"
       as="style"
@@ -149,16 +151,29 @@
       ]
     </script>
 
-    <!-- Google Analytics 4 (GA4) Placeholder — Replace G-XXXXXXXXXX with your Measurement ID -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+    <!-- Deferred Non-Critical Google Analytics 4 (loads cleanly after initial page paint) -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag() {
         window.dataLayer.push(arguments);
       }
       window.gtag = gtag;
-      gtag('js', new Date());
-      gtag('config', 'G-XXXXXXXXXX', { anonymize_ip: true });
+      window.addEventListener('load', function () {
+        var initGa = function () {
+          var s = document.createElement('script');
+          s.async = true;
+          s.defer = true;
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX';
+          document.head.appendChild(s);
+          gtag('js', new Date());
+          gtag('config', 'G-XXXXXXXXXX', { anonymize_ip: true });
+        };
+        if ('requestIdleCallback' in window) {
+          window.requestIdleCallback(initGa, { timeout: 2500 });
+        } else {
+          setTimeout(initGa, 1200);
+        }
+      });
     </script>
   </head>
   <body class="bg-[#FAF8F3] text-[#0A1633] antialiased selection:bg-[#C9A227]/25 selection:text-[#0A1633]">

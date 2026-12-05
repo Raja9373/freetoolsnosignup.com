@@ -1,5 +1,5 @@
 import type { LangCode } from './i18n';
-import { getTranslatedToolName } from './toolSeo';
+import { getTranslatedToolName } from './toolNames';
 
 export type StudioId = 'pdf' | 'writing' | 'gif' | 'notion';
 

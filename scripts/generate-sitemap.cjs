@@ -73,41 +73,20 @@ const toolSlugs = [
   'daily-planner-maker', 'content-calendar-maker', 'resume-template-maker', 'study-planner-maker', 'budget-planner-maker', 'passport-photo-maker',
 ];
 
-const blogSlugs = [
-  // Top 10 PDF Guides
-  'how-to-compress-pdf-without-losing-quality',
-  'how-to-merge-pdf-files-online-free',
-  'how-to-convert-pdf-to-word-free',
-  'how-to-sign-pdf-online-free',
-  'how-to-split-pdf-into-separate-pages',
-  'how-to-protect-pdf-with-password',
-  'how-to-convert-jpg-to-pdf-free',
-  'how-to-edit-pdf-online-free',
-  'how-to-remove-pages-from-pdf',
-  'how-to-reduce-pdf-file-size-for-email',
-  // Top 10 Writing & SEO Guides
-  'how-to-check-plagiarism-free',
-  'best-free-paraphrasing-tool-online',
-  'how-to-write-seo-friendly-article',
-  'how-to-check-website-seo-score',
-  'how-to-generate-meta-tags-for-seo',
-  'how-to-count-words-in-essay',
-  'how-to-remove-ai-detection-from-text',
-  'best-youtube-title-generator-free',
-  'how-to-generate-hashtags-for-instagram',
-  'how-to-write-email-in-1-minute-using-ai',
-  // Top 10 GIF & Video Guides
-  'how-to-convert-video-to-gif-free',
-  'how-to-make-meme-online-free',
-  'how-to-compress-gif-without-losing-quality',
-  'how-to-convert-gif-to-mp4',
-  'how-to-make-webp-animation-free',
-  'how-to-trim-video-online-free',
-  'how-to-convert-mp4-to-mp3-free',
-  'how-to-make-gif-from-images',
-  'how-to-change-gif-speed',
-  'how-to-resize-gif-for-whatsapp-status',
-];
+function readBlogSlugsFromIndex() {
+  const indexPath = path.join(__dirname, '../src/studio/blog/blogIndex.ts');
+  const raw = fs.readFileSync(indexPath, 'utf8');
+  const slugs = new Set();
+  const re = /"slug":\s*"([^"]+)"|slug:\s*'([^']+)'/g;
+  let m;
+  while ((m = re.exec(raw)) !== null) {
+    const val = m[1] || m[2];
+    if (val) slugs.add(val);
+  }
+  return Array.from(slugs);
+}
+
+const blogSlugs = readBlogSlugsFromIndex();
 
 const entries = [];
 

@@ -1,7 +1,7 @@
 import React from 'react';
 import { ArrowLeft, ArrowRight, Globe, Flame, FileText, PenLine, Film, LayoutTemplate } from 'lucide-react';
 import { buildLocalizedPath, type LangCode, type UIStrings } from '../i18n';
-import { TOP_COUNTRIES, type TopCountryConfig } from '../geoCountries';
+import { TOP_COUNTRIES, type TopCountryConfig } from '../topCountries';
 import { getToolBySlug, getLocalizedToolName, getLocalizedToolDesc, type StudioId } from '../toolsCatalog';
 import { ToolIcon } from '../components/ToolIcon';
 

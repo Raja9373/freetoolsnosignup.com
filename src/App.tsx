@@ -1,31 +1,35 @@
 import React, { useState, useEffect, useCallback, Suspense, lazy } from 'react';
 import {
   ALL_LANG_CODES,
+  EN_UI,
   LANGUAGES,
-  TRANSLATIONS,
   buildLocalizedPath,
+  getUiStrings,
   isRtlLang,
   isSupportedLang,
+  loadUiStrings,
   type LangCode,
+  type UIStrings,
 } from './studio/i18n';
+import { loadToolNames } from './studio/toolNames';
 import {
   TOP_COUNTRY_BY_CODE,
   STANDALONE_COUNTRY_ROOTS,
   type TopCountryConfig,
-} from './studio/geoCountries';
-import {
-  getToolBySlug,
-  getLocalizedToolName,
-  type StudioId,
-} from './studio/toolsCatalog';
-import { getToolSeoMeta } from './studio/toolSeo';
-import { getBlogArticleBySlug, getBlogSeoMeta } from './studio/blog/blogIndex';
+} from './studio/topCountries';
+import type { StudioId, StudioTool } from './studio/toolsCatalog';
+import type { BlogArticleMeta } from './studio/blog/blogIndex';
 import { SiteHeader } from './studio/components/SiteHeader';
 import { SiteFooter } from './studio/components/SiteFooter';
 import { AdSlot } from './studio/components/AdSlot';
-import { HomePage } from './studio/pages/HomePage';
 
-// Code splitting: heavy workspaces and secondary pages are loaded only when needed
+// Strict route-level code splitting: Homepage, Blog, Studios, and Tool Workspaces are separate chunks
+const HomePage = lazy(() =>
+  import('./studio/pages/HomePage').then((m) => ({
+    default: m.HomePage,
+  })),
+);
+
 const StudioPage = lazy(() =>
   import('./studio/pages/StudioPage').then((m) => ({
     default: m.StudioPage,
@@ -66,7 +70,7 @@ type RouteMatch =
   | { type: 'home'; urlLang: LangCode | null; basePath: '/' }
   | { type: 'country'; countryCode: string; urlLang: LangCode | null; basePath: string; isStandaloneRoot: boolean }
   | { type: 'studio'; studio: StudioId; urlLang: LangCode | null; basePath: string }
-  | { type: 'tool'; slug: string; urlLang: LangCode | null; basePath: string }
+  | { type: 'tool'; slug: string; urlLang: LangCode | null; basePath: string; isBareSlug?: boolean }
   | { type: 'blogIndex'; urlLang: LangCode | null; basePath: '/blog' }
   | { type: 'blogArticle'; slug: string; urlLang: LangCode | null; basePath: string }
   | { type: 'info'; page: 'about' | 'contact' | 'privacy' | 'terms'; urlLang: LangCode | null; basePath: string };
@@ -92,7 +96,6 @@ function matchRoute(pathname: string): RouteMatch {
   const cleaned = (pathname.split('?')[0].split('#')[0] || '/').toLowerCase();
   const normalized = cleaned === '/' ? '/' : cleaned.replace(/\/+$/, '');
 
-  // Check explicit non-colliding Top Country root slugs first (/us, /in, /br, /mx, /ng, /pk, /bd, /ph, /eg, /vn, /jp, /kr)
   const bareTopSegment = normalized.replace(/^\//, '');
   if (STANDALONE_COUNTRY_ROOTS.has(bareTopSegment) && TOP_COUNTRY_BY_CODE[bareTopSegment]) {
     return {
@@ -172,12 +175,13 @@ function matchRoute(pathname: string): RouteMatch {
   }
 
   const bareSlug = strippedPath.replace(/^\//, '').replace(/\.html$/, '');
-  if (bareSlug && getToolBySlug(bareSlug)) {
+  if (bareSlug) {
     return {
       type: 'tool',
       slug: bareSlug,
       urlLang,
       basePath: `/tool/${bareSlug}`,
+      isBareSlug: true,
     };
   }
 
@@ -249,6 +253,12 @@ function syncJsonLdSchema(payload: object[]) {
   script.textContent = JSON.stringify(payload);
 }
 
+const PageSkeleton: React.FC<{ label?: string }> = ({ label }) => (
+  <main className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 py-16 w-full text-center text-sm text-[#0A1633]/60">
+    {label || 'Loading...'}
+  </main>
+);
+
 export default function App() {
   const [pathname, setPathname] = useState<string>(() =>
     typeof window !== 'undefined' ? window.location.pathname : '/',
@@ -262,7 +272,23 @@ export default function App() {
     if (initialRoute.urlLang) return initialRoute.urlLang;
     return readSavedLanguage() || 'en';
   });
+  const [t, setT] = useState<UIStrings>(() => getUiStrings(lang));
   const [detectedCountryName, setDetectedCountryName] = useState<string | null>(null);
+
+  // Route-scoped metadata resolved dynamically so Blog never loads toolsCatalog and Home/Tool never load blogIndex
+  const [resolvedToolState, setResolvedToolState] = useState<{
+    slug: string;
+    tool: StudioTool | null;
+    seoTitle: string;
+    seoDescription: string;
+    displayName: string;
+  } | null>(null);
+  const [resolvedBlogMeta, setResolvedBlogMeta] = useState<{
+    slug: string;
+    article: BlogArticleMeta | null;
+    seoTitle: string;
+    seoDescription: string;
+  } | null>(null);
 
   const route = matchRoute(pathname);
 
@@ -277,6 +303,109 @@ export default function App() {
       }
     }
   }, [route.type, route.urlLang, route.type === 'country' ? route.countryCode : '', lang]);
+
+  // Dynamically load ONLY the user's current language chunk (never bundle all 40 languages upfront)
+  useEffect(() => {
+    if (lang === 'en') {
+      setT(EN_UI);
+      return;
+    }
+    let cancelled = false;
+    Promise.all([loadUiStrings(lang), loadToolNames(lang)]).then(([uiPack]) => {
+      if (!cancelled) setT(uiPack);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [lang]);
+
+  // Resolve tool route dynamically (loads toolsCatalog + toolSeoMeta ONLY on /tool/... routes)
+  useEffect(() => {
+    if (route.type !== 'tool') {
+      setResolvedToolState(null);
+      return;
+    }
+    let cancelled = false;
+    const targetSlug = route.slug;
+    Promise.all([
+      import('./studio/toolsCatalog'),
+      import('./studio/toolSeoMeta'),
+      loadToolNames(lang),
+    ])
+      .then(([catMod, metaMod]) => {
+        if (cancelled) return;
+        const found = catMod.getToolBySlug(targetSlug) || null;
+        if (!found) {
+          setResolvedToolState({
+            slug: targetSlug,
+            tool: null,
+            seoTitle: t.seoHomeTitle,
+            seoDescription: t.seoHomeDesc,
+            displayName: '',
+          });
+          return;
+        }
+        const toolMeta = metaMod.getToolSeoMeta(found, lang);
+        setResolvedToolState({
+          slug: targetSlug,
+          tool: found,
+          seoTitle: toolMeta.title,
+          seoDescription: toolMeta.description,
+          displayName: catMod.getLocalizedToolName(found, lang),
+        });
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setResolvedToolState({
+            slug: targetSlug,
+            tool: null,
+            seoTitle: t.seoHomeTitle,
+            seoDescription: t.seoHomeDesc,
+            displayName: '',
+          });
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [route.type, route.type === 'tool' ? route.slug : '', lang, t.seoHomeTitle, t.seoHomeDesc]);
+
+  // Resolve blog article route metadata dynamically ONLY on /blog/<slug>
+  useEffect(() => {
+    if (route.type !== 'blogArticle') {
+      setResolvedBlogMeta(null);
+      return;
+    }
+    let cancelled = false;
+    const targetSlug = route.slug;
+    import('./studio/blog/blogIndex')
+      .then((mod) => {
+        if (cancelled) return;
+        const found = mod.getBlogArticleBySlug(targetSlug) || null;
+        if (!found) {
+          setResolvedBlogMeta({
+            slug: targetSlug,
+            article: null,
+            seoTitle: `${t.navBlog} | freetoolsnosignup.com`,
+            seoDescription: t.seoHomeDesc,
+          });
+          return;
+        }
+        const meta = mod.getBlogSeoMeta(found, lang);
+        setResolvedBlogMeta({
+          slug: targetSlug,
+          article: found,
+          seoTitle: meta.title,
+          seoDescription: meta.description,
+        });
+      })
+      .catch(() => {
+        // Ignore
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [route.type, route.type === 'blogArticle' ? route.slug : '', lang, t.navBlog, t.seoHomeDesc]);
 
   // Auto-detect visitor country across 249 countries by IP -> auto-open in one of 40 languages
   useEffect(() => {
@@ -314,7 +443,7 @@ export default function App() {
     };
   }, [route.urlLang, route.type, route.basePath]);
 
-  // Sync <html lang> and <html dir> (full RTL support for Arabic, Urdu, Hebrew, Persian)
+  // Sync <html lang> and <html dir>
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = isRtlLang(lang) ? 'rtl' : 'ltr';
@@ -347,7 +476,6 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
-  // Language switcher works on EVERY page and updates the localized URL cleanly
   const handleLanguageChange = useCallback(
     (nextLang: LangCode) => {
       setLang(nextLang);
@@ -371,10 +499,10 @@ export default function App() {
     [route, navigate],
   );
 
-  const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
-  const activeTool = route.type === 'tool' ? getToolBySlug(route.slug) : undefined;
+  const activeTool =
+    route.type === 'tool' && resolvedToolState?.slug === route.slug ? resolvedToolState.tool : undefined;
   const activeBlogArticle =
-    route.type === 'blogArticle' ? getBlogArticleBySlug(route.slug) : undefined;
+    route.type === 'blogArticle' && resolvedBlogMeta?.slug === route.slug ? resolvedBlogMeta.article : undefined;
   const activeCountry: TopCountryConfig | undefined =
     route.type === 'country' ? TOP_COUNTRY_BY_CODE[route.countryCode] : undefined;
   const homeCountryHighlight: TopCountryConfig | null =
@@ -385,9 +513,9 @@ export default function App() {
   // Dynamic localized Title, Meta Description, OpenGraph, Canonical, 40-Language Hreflang, and JSON-LD Schema
   useEffect(() => {
     const currentBasePath =
-      route.type === 'tool' && !activeTool
+      route.type === 'tool' && activeTool === null
         ? '/'
-        : route.type === 'blogArticle' && !activeBlogArticle
+        : route.type === 'blogArticle' && activeBlogArticle === null
         ? '/blog'
         : route.basePath;
 
@@ -415,21 +543,19 @@ export default function App() {
       title = `${studioInfo.title} — ${t.freeBadge} | freetoolsnosignup.com`;
       description = `${studioInfo.subtitle}. ${studioInfo.description}`;
       appName = `${studioInfo.title} — freetoolsnosignup.com`;
-    } else if (route.type === 'tool' && activeTool) {
-      const toolMeta = getToolSeoMeta(activeTool, lang);
-      title = toolMeta.title;
-      description = toolMeta.description;
-      appName = `${getLocalizedToolName(activeTool, lang)} — freetoolsnosignup.com`;
+    } else if (route.type === 'tool' && resolvedToolState?.tool) {
+      title = resolvedToolState.seoTitle;
+      description = resolvedToolState.seoDescription;
+      appName = `${resolvedToolState.displayName} — freetoolsnosignup.com`;
     } else if (route.type === 'blogIndex') {
       title = `${t.navBlog} — Free Online Tool Guides & How-To Tutorials | freetoolsnosignup.com`;
       description =
         'Read 30 step-by-step free guides for compressing PDFs, checking plagiarism, writing SEO content, creating GIFs, and trimming video online without signup.';
       appName = `freetoolsnosignup.com ${t.navBlog}`;
-    } else if (route.type === 'blogArticle' && activeBlogArticle) {
-      const blogMeta = getBlogSeoMeta(activeBlogArticle, lang);
-      title = blogMeta.title;
-      description = blogMeta.description;
-      appName = activeBlogArticle.title;
+    } else if (route.type === 'blogArticle' && resolvedBlogMeta?.article) {
+      title = resolvedBlogMeta.seoTitle;
+      description = resolvedBlogMeta.seoDescription;
+      appName = resolvedBlogMeta.article.title;
       ogType = 'article';
     } else if (route.type === 'info') {
       const labelMap = {
@@ -489,7 +615,17 @@ export default function App() {
         },
       },
     ]);
-  }, [route, activeTool, activeBlogArticle, activeCountry, homeCountryHighlight, lang, t]);
+  }, [
+    route,
+    activeTool,
+    activeBlogArticle,
+    resolvedToolState,
+    resolvedBlogMeta,
+    activeCountry,
+    homeCountryHighlight,
+    lang,
+    t,
+  ]);
 
   const handleOpenStudio = useCallback(
     (studio: StudioId) => {
@@ -517,24 +653,20 @@ export default function App() {
       <AdSlot variant="top-banner" label={t.advertisement} />
 
       {route.type === 'home' && (
-        <HomePage
-          lang={lang}
-          t={t}
-          onOpenStudio={handleOpenStudio}
-          onNavigate={navigate}
-          detectedCountryName={detectedCountryName}
-          countryHighlight={homeCountryHighlight}
-        />
+        <Suspense fallback={<PageSkeleton label={t.processingButton} />}>
+          <HomePage
+            lang={lang}
+            t={t}
+            onOpenStudio={handleOpenStudio}
+            onNavigate={navigate}
+            detectedCountryName={detectedCountryName}
+            countryHighlight={homeCountryHighlight}
+          />
+        </Suspense>
       )}
 
       {route.type === 'country' && activeCountry && (
-        <Suspense
-          fallback={
-            <main className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 py-16 w-full text-center text-sm text-[#0A1633]/60">
-              {t.processingButton}
-            </main>
-          }
-        >
+        <Suspense fallback={<PageSkeleton label={t.processingButton} />}>
           <CountryLandingPage
             country={activeCountry}
             lang={lang}
@@ -546,13 +678,7 @@ export default function App() {
       )}
 
       {route.type === 'studio' && (
-        <Suspense
-          fallback={
-            <main className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 py-16 w-full text-center text-sm text-[#0A1633]/60">
-              {t.processingButton}
-            </main>
-          }
-        >
+        <Suspense fallback={<PageSkeleton label={t.processingButton} />}>
           <StudioPage
             studio={route.studio}
             lang={lang}
@@ -562,14 +688,12 @@ export default function App() {
         </Suspense>
       )}
 
+      {route.type === 'tool' && activeTool === undefined && (
+        <PageSkeleton label={t.processingButton} />
+      )}
+
       {route.type === 'tool' && activeTool && (
-        <Suspense
-          fallback={
-            <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 py-16 w-full text-center text-sm text-[#0A1633]/60">
-              {t.processingButton}
-            </main>
-          }
-        >
+        <Suspense fallback={<PageSkeleton label={t.processingButton} />}>
           <ToolWorkspacePage
             key={activeTool.slug}
             tool={activeTool}
@@ -580,36 +704,26 @@ export default function App() {
         </Suspense>
       )}
 
-      {route.type === 'tool' && !activeTool && (
-        <HomePage
-          lang={lang}
-          t={t}
-          onOpenStudio={handleOpenStudio}
-          onNavigate={navigate}
-          detectedCountryName={detectedCountryName}
-        />
+      {route.type === 'tool' && activeTool === null && (
+        <Suspense fallback={<PageSkeleton label={t.processingButton} />}>
+          <HomePage
+            lang={lang}
+            t={t}
+            onOpenStudio={handleOpenStudio}
+            onNavigate={navigate}
+            detectedCountryName={detectedCountryName}
+          />
+        </Suspense>
       )}
 
       {route.type === 'blogIndex' && (
-        <Suspense
-          fallback={
-            <main className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 py-16 w-full text-center text-sm text-[#0A1633]/60">
-              {t.processingButton}
-            </main>
-          }
-        >
+        <Suspense fallback={<PageSkeleton label={t.processingButton} />}>
           <BlogHomePage lang={lang} t={t} onNavigate={navigate} />
         </Suspense>
       )}
 
       {route.type === 'blogArticle' && (
-        <Suspense
-          fallback={
-            <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 py-16 w-full text-center text-sm text-[#0A1633]/60">
-              {t.processingButton}
-            </main>
-          }
-        >
+        <Suspense fallback={<PageSkeleton label={t.processingButton} />}>
           <BlogArticlePage
             key={route.slug}
             slug={route.slug}
@@ -621,13 +735,7 @@ export default function App() {
       )}
 
       {route.type === 'info' && (
-        <Suspense
-          fallback={
-            <main className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 py-16 w-full text-center text-sm text-[#0A1633]/60">
-              {t.processingButton}
-            </main>
-          }
-        >
+        <Suspense fallback={<PageSkeleton label={t.processingButton} />}>
           <InfoPages page={route.page} lang={lang} t={t} onNavigate={navigate} />
         </Suspense>
       )}

@@ -29,8 +29,9 @@ import {
   getLocalizedToolDesc,
   type StudioTool,
 } from '../toolsCatalog';
-import { getToolSeoContent, getToolSeoMeta } from '../toolSeo';
-import { getRelatedArticlesForTool } from '../blog/blogIndex';
+import { getToolSeoContent, loadHowToLocale } from '../toolSeo';
+import { getToolSeoMeta } from '../toolSeoMeta';
+import type { BlogArticleMeta } from '../blog/blogIndex';
 import type { NotionPreviewBlock, NotionTodoItem } from '../engines/notionEngine';
 import type {
   AvatarStyle,
@@ -41,6 +42,7 @@ import type {
 } from '../engines/browserAiImageEngine';
 import { ToolIcon } from '../components/ToolIcon';
 import { AdSlot } from '../components/AdSlot';
+import { BlogCoverPicture } from '../components/BlogCoverPicture';
 import { trackToolEvent } from '../analytics';
 
 interface ToolWorkspacePageProps {
@@ -257,9 +259,38 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
     };
   }, [tool.slug, tool.name, tool.studio, lang]);
 
+  const [howToLocaleRev, setHowToLocaleRev] = useState(0);
+  const [primaryArticle, setPrimaryArticle] = useState<BlogArticleMeta | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    loadHowToLocale(lang).then(() => {
+      if (!cancelled) setHowToLocaleRev((v) => v + 1);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [lang]);
+
+  useEffect(() => {
+    let cancelled = false;
+    import('../blog/blogIndex')
+      .then((mod) => {
+        if (!cancelled) {
+          setPrimaryArticle(mod.getRelatedArticlesForTool(tool.slug, tool.studio, 1)[0] || null);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setPrimaryArticle(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [tool.slug, tool.studio]);
+
   const localToolName = getLocalizedToolName(tool, lang);
-  const seoContent = React.useMemo(() => getToolSeoContent(tool, lang), [tool, lang]);
-  const seoMeta = React.useMemo(() => getToolSeoMeta(tool, lang), [tool, lang]);
+  const seoContent = React.useMemo(() => getToolSeoContent(tool, lang), [tool, lang, howToLocaleRev]);
+  const seoMeta = React.useMemo(() => getToolSeoMeta(tool, lang), [tool, lang, howToLocaleRev]);
 
   // Inject HowTo + FAQPage Schema.org JSON-LD for rich snippets on every tool page
   useEffect(() => {
@@ -828,7 +859,6 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
     }
   }
   const relatedTools = [...sameStudioTools, ...otherStudioTools.slice(0, 3)];
-  const primaryArticle = getRelatedArticlesForTool(tool.slug, tool.studio, 1)[0];
 
   return (
     <main className="flex-1">
@@ -2947,16 +2977,86 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           </div>
         </div>
 
-        {/* Non-blocking Middle Ad Box (300x250) */}
-        <AdSlot variant="middle-box" label={t.advertisement} />
+        {/* SECTION 2: HOW TO USE — Directly BELOW the tool on every tool page */}
+        <section
+          aria-labelledby="how-to-use-heading"
+          className="mt-6 bg-white rounded-2xl border border-[#0A1633]/12 p-6 sm:p-8 shadow-xs"
+        >
+          <h2
+            id="how-to-use-heading"
+            className="font-display font-extrabold text-xl sm:text-2xl text-[#0A1633] mb-5"
+          >
+            {t.howToUseHeading.replace('{tool}', localToolName)}
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {seoContent.howToSteps.map((step) => (
+              <div
+                key={step.stepNumber}
+                id={`step-${step.stepNumber}`}
+                className="rounded-xl bg-[#FAF8F3] border border-[#0A1633]/10 p-4 flex items-start gap-3.5"
+              >
+                <div className="relative shrink-0">
+                  <div className="w-12 h-12 rounded-xl bg-[#0A1633] text-white flex items-center justify-center shadow-xs">
+                    <svg
+                      width="26"
+                      height="26"
+                      viewBox="0 0 26 26"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                      aria-hidden="true"
+                    >
+                      {step.kind === 'upload' && (
+                        <>
+                          <path d="M13 5V16M13 5L8.5 9.5M13 5L17.5 9.5" stroke="#C9A227" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                          <path d="M5.5 20.5H20.5" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" />
+                        </>
+                      )}
+                      {step.kind === 'configure' && (
+                        <>
+                          <path d="M5 7.5H21M5 13H21M5 18.5H21" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" />
+                          <circle cx="9.5" cy="7.5" r="2.3" fill="#C9A227" />
+                          <circle cx="16.5" cy="13" r="2.3" fill="#C9A227" />
+                          <circle cx="11" cy="18.5" r="2.3" fill="#C9A227" />
+                        </>
+                      )}
+                      {step.kind === 'process' && (
+                        <path d="M14.5 3.5L7.5 14H13L11.5 22.5L18.5 12H13L14.5 3.5Z" fill="#C9A227" stroke="#FFFFFF" strokeWidth="1.2" strokeLinejoin="round" />
+                      )}
+                      {step.kind === 'download' && (
+                        <>
+                          <path d="M13 15.5V4.5M13 15.5L8.5 11M13 15.5L17.5 11" stroke="#C9A227" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                          <path d="M6 20.5H20" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" />
+                        </>
+                      )}
+                    </svg>
+                  </div>
+                  <span
+                    aria-hidden="true"
+                    className="absolute -top-1.5 -start-1.5 w-6 h-6 rounded-full bg-[#0A1633] text-[#E5C158] border-2 border-white text-xs font-extrabold flex items-center justify-center tabular-nums shadow-xs"
+                  >
+                    {step.stepNumber}
+                  </span>
+                </div>
 
-        {/* SEO Overview + Features + Why Use */}
-        <div className="mt-8 bg-white rounded-2xl border border-[#0A1633]/12 p-6 sm:p-8 space-y-6">
-          <p className="text-sm sm:text-base text-[#0A1633]/85 leading-relaxed">
-            {seoContent.introParagraph}
-          </p>
+                <div className="min-w-0">
+                  <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#0A1633] tabular-nums">
+                    {step.stepLabel || `Step ${step.stepNumber}`}
+                  </div>
+                  <h3 className="font-display font-bold text-sm sm:text-base text-[#0A1633] mt-0.5 leading-snug">
+                    {step.title}
+                  </h3>
+                  <p className="mt-1 text-xs sm:text-sm text-[#0A1633]/75 leading-snug">
+                    {step.description}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+        {/* SECTION 3: FEATURES + WHY USE (+ Overview) */}
+        <section className="mt-8 bg-white rounded-2xl border border-[#0A1633]/12 p-6 sm:p-8 space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <h2 className="font-display font-bold text-lg text-[#0A1633] mb-3">
                 {t.featuresHeading.replace('{tool}', localToolName)}
@@ -2985,72 +3085,16 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
               </ul>
             </div>
           </div>
-        </div>
 
-        {/* SECTION A: HOW TO USE (4 Numbered Steps with Lightweight Inline SVG Illustrations) */}
-        <div className="mt-8 bg-white rounded-2xl border border-[#0A1633]/12 p-6 sm:p-8">
-          <h2 className="font-display font-extrabold text-xl text-[#0A1633] mb-5">
-            {t.howToUseHeading.replace('{tool}', localToolName)}
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {seoContent.howToSteps.map((step) => (
-              <div
-                key={step.stepNumber}
-                id={`step-${step.stepNumber}`}
-                className="rounded-xl bg-[#FAF8F3] border border-[#0A1633]/10 p-4 flex items-start gap-3.5"
-              >
-                <div className="shrink-0">
-                  <svg
-                    width="48"
-                    height="48"
-                    viewBox="0 0 48 48"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                    aria-hidden="true"
-                  >
-                    <rect width="48" height="48" rx="10" fill="#0A1633" />
-                    {step.kind === 'upload' && (
-                      <>
-                        <path d="M24 14V28M24 14L18 20M24 14L30 20" stroke="#C9A227" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-                        <path d="M14 31H34" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" />
-                      </>
-                    )}
-                    {step.kind === 'configure' && (
-                      <>
-                        <path d="M14 18H34M14 24H34M14 30H34" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" />
-                        <circle cx="20" cy="18" r="2.8" fill="#C9A227" />
-                        <circle cx="29" cy="24" r="2.8" fill="#C9A227" />
-                        <circle cx="22" cy="30" r="2.8" fill="#C9A227" />
-                      </>
-                    )}
-                    {step.kind === 'process' && (
-                      <path d="M26 12L17 25H24L22 36L31 23H24L26 12Z" fill="#C9A227" stroke="#FFFFFF" strokeWidth="1.5" strokeLinejoin="round" />
-                    )}
-                    {step.kind === 'download' && (
-                      <>
-                        <path d="M24 27V13M24 27L18 21M24 27L30 21" stroke="#C9A227" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-                        <path d="M15 33H33" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" />
-                      </>
-                    )}
-                  </svg>
-                </div>
-                <div className="min-w-0">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#1D4ED8]">
-                    Step {step.stepNumber}
-                  </div>
-                  <h3 className="font-display font-bold text-sm sm:text-base text-[#0A1633] mt-0.5">
-                    {step.title}
-                  </h3>
-                  <p className="mt-1 text-xs sm:text-sm text-[#0A1633]/70 leading-relaxed">
-                    {step.description}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+          <p className="pt-4 border-t border-[#0A1633]/10 text-sm sm:text-base text-[#0A1633]/80 leading-relaxed">
+            {seoContent.introParagraph}
+          </p>
+        </section>
 
-        {/* SECTION B: 1 RELATED BLOG ARTICLE CARD + 6 GOOGLE-STYLE FAQS */}
+        {/* Non-blocking Middle Ad Box (300x250) */}
+        <AdSlot variant="middle-box" label={t.advertisement} />
+
+        {/* SECTION 4 & 5: RELATED ARTICLE CARD + 6 GOOGLE-STYLE FAQS */}
         <div className="mt-8 space-y-8">
           {primaryArticle && (
             <div className="bg-white rounded-2xl border border-[#0A1633]/12 overflow-hidden shadow-xs">
@@ -3079,11 +3123,10 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
                 className="group grid grid-cols-1 sm:grid-cols-12 items-stretch hover:bg-[#FAF8F3]/60 transition-colors"
               >
                 <div className="sm:col-span-4 bg-[#FAF8F3]">
-                  <img
+                  <BlogCoverPicture
                     src={primaryArticle.coverImage}
                     alt={primaryArticle.title}
-                    loading="lazy"
-                    decoding="async"
+                    sizes="(max-width: 640px) 600px, 600px"
                     className="w-full h-44 sm:h-full object-cover"
                   />
                 </div>

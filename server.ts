@@ -185,6 +185,10 @@ All files are processed locally in your browser and deleted after processing.
   });
 
   if (process.env.NODE_ENV !== 'production') {
+    app.use('/blog-images', express.static(path.join(process.cwd(), 'public', 'blog-images'), {
+      maxAge: '1y',
+      immutable: true,
+    }));
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
@@ -192,8 +196,22 @@ All files are processed locally in your browser and deleted after processing.
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(process.cwd(), 'dist');
-    app.use(express.static(distPath, { maxAge: '1y', index: false }));
+    app.use(
+      express.static(distPath, {
+        maxAge: '1y',
+        immutable: true,
+        index: false,
+        setHeaders(res, filePath) {
+          if (filePath.endsWith('sw.js')) {
+            res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+          } else if (filePath.endsWith('.html')) {
+            res.setHeader('Cache-Control', 'public, max-age=3600, must-revalidate');
+          }
+        },
+      }),
+    );
     app.get('*', (_req, res) => {
+      res.setHeader('Cache-Control', 'public, max-age=3600, must-revalidate');
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }

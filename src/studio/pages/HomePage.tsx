@@ -3,7 +3,7 @@ import { FileText, PenLine, Film, LayoutTemplate, ArrowRight, Flame, TrendingUp,
 import { buildLocalizedPath, type LangCode, type UIStrings } from '../i18n';
 import { getToolsByStudio, getLocalizedToolName, getLocalizedToolDesc, getToolBySlug, type StudioId } from '../toolsCatalog';
 import { getTopPopularTools, TRENDING_SEARCHES } from '../analytics';
-import { TOP_COUNTRIES, type TopCountryConfig } from '../geoCountries';
+import { TOP_COUNTRIES, type TopCountryConfig } from '../topCountries';
 import { ToolIcon } from '../components/ToolIcon';
 
 interface HomePageProps {

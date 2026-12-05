@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { Search, Globe, X, ArrowRight } from 'lucide-react';
 import { LANGUAGES, buildLocalizedPath, type LangCode, type UIStrings } from '../i18n';
-import { STUDIO_TOOLS, getLocalizedToolName, getLocalizedToolDesc, type StudioId } from '../toolsCatalog';
+import type { StudioId, StudioTool } from '../toolsCatalog';
 import { ToolIcon } from './ToolIcon';
 
 interface SiteHeaderProps {
@@ -11,6 +11,12 @@ interface SiteHeaderProps {
   onNavigate: (path: string) => void;
 }
 
+type SearchCatalogHelpers = {
+  tools: StudioTool[];
+  getLocalizedToolName: (tool: StudioTool, lang: LangCode) => string;
+  getLocalizedToolDesc: (tool: StudioTool, lang: LangCode) => string;
+};
+
 export const SiteHeader: React.FC<SiteHeaderProps> = ({
   lang,
   t,
@@ -19,7 +25,23 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
 }) => {
   const [query, setQuery] = useState('');
   const [isOpen, setIsOpen] = useState(false);
+  const [catalog, setCatalog] = useState<SearchCatalogHelpers | null>(null);
   const searchBoxRef = useRef<HTMLDivElement>(null);
+
+  const ensureSearchCatalogLoaded = () => {
+    if (catalog) return;
+    import('../toolsCatalog')
+      .then((mod) => {
+        setCatalog({
+          tools: mod.STUDIO_TOOLS,
+          getLocalizedToolName: mod.getLocalizedToolName,
+          getLocalizedToolDesc: mod.getLocalizedToolDesc,
+        });
+      })
+      .catch(() => {
+        // Ignore transient import failure
+      });
+  };
 
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
@@ -33,19 +55,21 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return [];
-    return STUDIO_TOOLS.filter((tool) => {
-      const locName = getLocalizedToolName(tool, lang).toLowerCase();
-      const locDesc = getLocalizedToolDesc(tool, lang).toLowerCase();
-      return (
-        tool.name.toLowerCase().includes(q) ||
-        tool.shortDesc.toLowerCase().includes(q) ||
-        locName.includes(q) ||
-        locDesc.includes(q) ||
-        tool.keywords.some((k) => k.toLowerCase().includes(q))
-      );
-    }).slice(0, 8);
-  }, [query, lang]);
+    if (!q || !catalog) return [];
+    return catalog.tools
+      .filter((tool) => {
+        const locName = catalog.getLocalizedToolName(tool, lang).toLowerCase();
+        const locDesc = catalog.getLocalizedToolDesc(tool, lang).toLowerCase();
+        return (
+          tool.name.toLowerCase().includes(q) ||
+          tool.shortDesc.toLowerCase().includes(q) ||
+          locName.includes(q) ||
+          locDesc.includes(q) ||
+          tool.keywords.some((k) => k.toLowerCase().includes(q))
+        );
+      })
+      .slice(0, 8);
+  }, [query, lang, catalog]);
 
   const studioLabel = (studio: StudioId) => t.studios[studio].title;
 
@@ -80,7 +104,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
           </span>
         </a>
 
-        {/* Zone 2: Big Search Bar */}
+        {/* Zone 2: Search Bar (toolsCatalog loads lazily only on focus/type so Blog & Landing stay ultra-fast) */}
         <div ref={searchBoxRef} className="relative flex-1 min-w-0 max-w-xl">
           <div className="relative flex items-center">
             <Search
@@ -90,8 +114,12 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
             <input
               type="search"
               value={query}
-              onFocus={() => setIsOpen(true)}
+              onFocus={() => {
+                setIsOpen(true);
+                ensureSearchCatalogLoaded();
+              }}
               onChange={(e) => {
+                ensureSearchCatalogLoaded();
                 setQuery(e.target.value);
                 setIsOpen(true);
               }}
@@ -113,7 +141,11 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
 
           {isOpen && query.trim().length > 0 && (
             <div className="absolute top-full mt-2 inset-x-0 bg-white rounded-xl border border-[#0A1633]/12 shadow-xl overflow-hidden z-50">
-              {results.length === 0 ? (
+              {!catalog ? (
+                <div className="px-4 py-5 text-sm text-[#0A1633]/60 text-center">
+                  {t.processingButton}
+                </div>
+              ) : results.length === 0 ? (
                 <div className="px-4 py-5 text-sm text-[#0A1633]/60 text-center">
                   {t.searchNoResults}
                 </div>
@@ -146,10 +178,10 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
                           </span>
                           <div className="min-w-0">
                             <div className="text-sm font-semibold text-[#0A1633] truncate">
-                              {getLocalizedToolName(tool, lang)}
+                              {catalog.getLocalizedToolName(tool, lang)}
                             </div>
                             <div className="text-xs text-[#0A1633]/60 truncate">
-                              {studioLabel(tool.studio)} · {getLocalizedToolDesc(tool, lang)}
+                              {studioLabel(tool.studio)} · {catalog.getLocalizedToolDesc(tool, lang)}
                             </div>
                           </div>
                         </div>

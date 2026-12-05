@@ -38,6 +38,12 @@ export default defineConfig(() => {
               if (id.includes('lucide-react')) {
                 return 'vendor-icons';
               }
+              if (id.includes('@imgly/background-removal') || id.includes('onnxruntime')) {
+                return 'vendor-bg-removal';
+              }
+              if (id.includes('@faker-js/faker')) {
+                return 'vendor-faker';
+              }
               if (id.includes('pdf-lib') || id.includes('@pdf-lib')) {
                 return 'vendor-pdflib';
               }
