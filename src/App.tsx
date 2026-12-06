@@ -169,9 +169,26 @@ function matchRoute(pathname: string): RouteMatch {
     return { type: 'info', page: 'terms', urlLang, basePath: '/terms' };
   }
 
+  const TOOL_ALIASES: Record<string, string> = {
+    'ai-text-to-speech': 'text-to-speech',
+    'pdf-protect': 'protect-pdf',
+    'pdf-rotate': 'rotate-pdf',
+    'pdf-merge': 'merge-pdf',
+    'pdf-split': 'split-pdf',
+    'pdf-compress': 'compress-pdf',
+    'pdf-unlock': 'unlock-pdf',
+    'pdf-watermark': 'watermark-pdf',
+    'pdf-sign': 'sign-pdf',
+    'pdf-edit': 'edit-pdf',
+    'pdf-repair': 'repair-pdf',
+    'bg-remover': 'background-remover',
+    'image-bg-remover': 'background-remover',
+    'qr-generator': 'qr-code-generator',
+  };
+
   const toolMatch = strippedPath.match(/^\/(?:tool|tools|t)\/([a-z0-9-]+)(?:\.html)?$/);
   if (toolMatch) {
-    const resolvedSlug = toolMatch[1] === 'ai-text-to-speech' ? 'text-to-speech' : toolMatch[1];
+    const resolvedSlug = TOOL_ALIASES[toolMatch[1]] || toolMatch[1];
     return {
       type: 'tool',
       slug: resolvedSlug,
@@ -602,8 +619,14 @@ export default function App() {
         privacy: t.footerPrivacy,
         terms: t.footerTerms,
       };
+      const descMap = {
+        about: 'Learn about freetoolsnosignup.com — 142 fast, private, browser-based PDF, Writing, SEO, GIF, and Notion tools with zero signup required.',
+        contact: 'Contact freetoolsnosignup.com for support, feedback, bug reports, or business inquiries. Fast response without registration.',
+        privacy: 'Read the freetoolsnosignup.com Privacy Policy. All PDF, image, video, and text tools process files locally in your browser.',
+        terms: 'Review the Terms of Service for using freetoolsnosignup.com free browser-based online tools and guides.',
+      };
       title = `${labelMap[route.page]} | freetoolsnosignup.com`;
-      description = t.seoHomeDesc;
+      description = descMap[route.page];
     }
 
     const ogImage =
@@ -622,7 +645,11 @@ export default function App() {
     setMetaTag('meta[name="twitter:description"]', 'name', 'twitter:description', description);
     setMetaTag('meta[name="twitter:image"]', 'name', 'twitter:image', ogImage);
     setCanonicalLink(canonicalUrl);
-    syncHreflangTags(route.type === 'country' ? `/country/${route.countryCode}` : currentBasePath);
+    if (route.type === 'info') {
+      document.querySelectorAll('link[rel="alternate"][hreflang]').forEach((node) => node.remove());
+    } else {
+      syncHreflangTags(route.type === 'country' ? `/country/${route.countryCode}` : currentBasePath);
+    }
 
     syncJsonLdSchema([
       {

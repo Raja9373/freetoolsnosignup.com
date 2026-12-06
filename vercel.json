@@ -21,6 +21,16 @@
       ],
       "destination": "https://freetoolsnosignup.com/:path+",
       "permanent": true
+    },
+    {
+      "source": "/:lang(hi|es|pt|fr|de|ar|id|ja|ru|bn|ta|te|mr|ur|pa|vi|th|ko|tr|it|nl|pl|uk|ro|cs|hu|el|he|fa|sw|ha|am|ne|si|km|lo|my|ms|tl)",
+      "destination": "/:lang/",
+      "permanent": true
+    },
+    {
+      "source": "/:cc(us|in|br|mx|ng|pk|bd|ph|eg|vn|jp|kr)",
+      "destination": "/:cc/",
+      "permanent": true
     }
   ],
   "rewrites": [
@@ -89,7 +99,15 @@
       "destination": "/api/legacy?kind=tool&lang=$1&slug=$2"
     },
     {
-      "source": "/(calculators|job-ats|pdf-tools|image-tools|ai-study|dev-tools|notion-template-builder|backlinks|partners|launch|chrome-extension)",
+      "source": "/tool/(pdf-protect|pdf-rotate|pdf-merge|pdf-split|pdf-compress|pdf-unlock|pdf-watermark|pdf-sign|pdf-edit|pdf-repair|bg-remover|image-bg-remover|qr-generator|ai-text-to-speech|pdf-page-resizer|excel-to-pdf|inflation-calc|json-formatter|regex-tester|base64-converter|hash-generator|emi-calculator|sip-calculator|mortgage-calculator|salary-calculator|compound-interest-calculator|bmi-calculator|scientific-calculator|interview-prep-coach|image-compressor|image-resizer|image-crop|image-converter|custom-notion-template-database-builder|ats-resume-scanner|ats-keyword-matcher|cover-letter-writer|ai-content-detector|ai-text-humanizer|citation-generator|fake-data-generator)",
+      "destination": "/api/legacy?kind=tool&slug=$1"
+    },
+    {
+      "source": "/([a-z][a-z])/tool/(pdf-protect|pdf-rotate|pdf-merge|pdf-split|pdf-compress|pdf-unlock|pdf-watermark|pdf-sign|pdf-edit|pdf-repair|bg-remover|image-bg-remover|qr-generator|ai-text-to-speech|pdf-page-resizer|excel-to-pdf|inflation-calc|json-formatter|regex-tester|base64-converter|hash-generator|emi-calculator|sip-calculator|mortgage-calculator|salary-calculator|compound-interest-calculator|bmi-calculator|scientific-calculator|interview-prep-coach|image-compressor|image-resizer|image-crop|image-converter|custom-notion-template-database-builder|ats-resume-scanner|ats-keyword-matcher|cover-letter-writer|ai-content-detector|ai-text-humanizer|citation-generator|fake-data-generator)",
+      "destination": "/api/legacy?kind=tool&lang=$1&slug=$2"
+    },
+    {
+      "source": "/(notion-builder|calculators|job-ats|pdf-tools|image-tools|ai-study|dev-tools|notion-template-builder|backlinks|partners|launch|chrome-extension)",
       "destination": "/api/legacy?kind=gone"
     },
     {

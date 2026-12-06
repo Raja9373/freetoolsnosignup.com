@@ -56,6 +56,26 @@
 
     <!-- Canonical & Global 40-Language Hreflang Alternates -->
     <link rel="canonical" href="https://freetoolsnosignup.com/" />
+    <script>
+      (function () {
+        try {
+          var p = (window.location.pathname || '/').toLowerCase();
+          if (p !== '/') {
+            var noEndSlash = p.replace(/\/+$/, '') || '/';
+            var isLangOrCountryRoot = /^\/(hi|es|pt|fr|de|ar|id|ja|ru|bn|ta|te|mr|ur|pa|vi|th|ko|tr|it|nl|pl|uk|ro|cs|hu|el|he|fa|sw|ha|am|ne|si|km|lo|my|ms|tl|us|in|br|mx|ng|pk|bd|ph|eg|vn|jp|kr)$/.test(noEndSlash);
+            var clean = noEndSlash.replace(/\.html$/, '');
+            if (clean === '/en' || clean === '/index') clean = '/';
+            else if (clean.indexOf('/en/') === 0) clean = clean.slice(3);
+            if (isLangOrCountryRoot) clean = noEndSlash + '/';
+            var canonicalUrl = 'https://freetoolsnosignup.com' + clean;
+            var link = document.querySelector('link[rel="canonical"]');
+            if (link) link.setAttribute('href', canonicalUrl);
+            var og = document.querySelector('meta[property="og:url"]');
+            if (og) og.setAttribute('content', canonicalUrl);
+          }
+        } catch (e) {}
+      })();
+    </script>
     <link rel="alternate" hreflang="x-default" href="https://freetoolsnosignup.com/" />
     <link rel="alternate" hreflang="en" href="https://freetoolsnosignup.com/" />
     <link rel="alternate" hreflang="hi" href="https://freetoolsnosignup.com/hi/" />

@@ -30,6 +30,23 @@ const VALID_TOOL_SLUGS = new Set([
   'daily-planner-maker', 'content-calendar-maker', 'resume-template-maker', 'study-planner-maker', 'budget-planner-maker', 'passport-photo-maker',
 ]);
 
+const TOOL_SLUG_ALIASES = {
+  'ai-text-to-speech': 'text-to-speech',
+  'pdf-protect': 'protect-pdf',
+  'pdf-rotate': 'rotate-pdf',
+  'pdf-merge': 'merge-pdf',
+  'pdf-split': 'split-pdf',
+  'pdf-compress': 'compress-pdf',
+  'pdf-unlock': 'unlock-pdf',
+  'pdf-watermark': 'watermark-pdf',
+  'pdf-sign': 'sign-pdf',
+  'pdf-edit': 'edit-pdf',
+  'pdf-repair': 'repair-pdf',
+  'bg-remover': 'background-remover',
+  'image-bg-remover': 'background-remover',
+  'qr-generator': 'qr-code-generator',
+};
+
 const VALID_LANGS = new Set([
   'en', 'hi', 'es', 'pt', 'fr', 'de', 'ar', 'id', 'ja', 'ru',
   'bn', 'ta', 'te', 'mr', 'ur', 'pa', 'vi', 'th', 'ko', 'tr',
@@ -83,7 +100,7 @@ export default function handler(req, res) {
   const rawSlug = typeof req.query?.slug === 'string' ? req.query.slug : '';
 
   const cleanSlug = rawSlug.split('?')[0].replace(/\/+$/, '').replace(/\.html$/i, '').toLowerCase();
-  const resolvedSlug = cleanSlug === 'ai-text-to-speech' ? 'text-to-speech' : cleanSlug;
+  const resolvedSlug = TOOL_SLUG_ALIASES[cleanSlug] || cleanSlug;
   const langPrefix = rawLang && VALID_LANGS.has(rawLang) && rawLang !== 'en' ? `/${rawLang}` : '';
 
   if ((kind === 'tools' || kind === 'tool') && resolvedSlug && VALID_TOOL_SLUGS.has(resolvedSlug)) {

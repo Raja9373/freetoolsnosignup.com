@@ -20,9 +20,27 @@ async function startServer() {
   app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
   const VALID_LANG_SET = new Set<string>(ALL_LANG_CODES);
+  const NON_DEFAULT_LANG_SET = new Set<string>(ALL_LANG_CODES.filter((c) => c !== 'en'));
   const VALID_TOOL_SLUGS = new Set<string>(STUDIO_TOOLS.map((item) => item.slug));
   const VALID_BLOG_SLUGS = new Set<string>(BLOG_ARTICLES.map((item) => item.slug));
+  const TOOL_SLUG_ALIASES: Record<string, string> = {
+    'ai-text-to-speech': 'text-to-speech',
+    'pdf-protect': 'protect-pdf',
+    'pdf-rotate': 'rotate-pdf',
+    'pdf-merge': 'merge-pdf',
+    'pdf-split': 'split-pdf',
+    'pdf-compress': 'compress-pdf',
+    'pdf-unlock': 'unlock-pdf',
+    'pdf-watermark': 'watermark-pdf',
+    'pdf-sign': 'sign-pdf',
+    'pdf-edit': 'edit-pdf',
+    'pdf-repair': 'repair-pdf',
+    'bg-remover': 'background-remover',
+    'image-bg-remover': 'background-remover',
+    'qr-generator': 'qr-code-generator',
+  };
   const LEGACY_GONE_PATHS = new Set([
+    '/notion-builder',
     '/calculators',
     '/job-ats',
     '/pdf-tools',
@@ -78,13 +96,22 @@ async function startServer() {
 
   const evaluateSpaRoute = (
     rawPathname: string,
-  ): { status: 200 } | { status: 301; location: string } | { status: 404 | 410 } => {
-    const cleaned = (rawPathname.split('?')[0].split('#')[0] || '/').toLowerCase();
-    const normalized = cleaned === '/' ? '/' : cleaned.replace(/\/+$/, '');
+  ): { status: 200; canonicalPath: string } | { status: 301; location: string } | { status: 404 | 410 } => {
+    const rawClean = (rawPathname.split('?')[0].split('#')[0] || '/').toLowerCase();
+    const rootNoSlashMatch = rawClean.match(/^\/([a-z]{2})$/);
+    if (
+      rootNoSlashMatch &&
+      (NON_DEFAULT_LANG_SET.has(rootNoSlashMatch[1]) ||
+        STANDALONE_COUNTRY_ROOTS.has(rootNoSlashMatch[1]))
+    ) {
+      return { status: 301, location: `/${rootNoSlashMatch[1]}/` };
+    }
+
+    const normalized = rawClean === '/' ? '/' : rawClean.replace(/\/+$/, '');
 
     const bareTop = normalized.replace(/^\//, '');
     if (STANDALONE_COUNTRY_ROOTS.has(bareTop) && TOP_COUNTRY_BY_CODE[bareTop]) {
-      return { status: 200 };
+      return { status: 200, canonicalPath: `/${bareTop}/` };
     }
 
     let urlLang: string | null = null;
@@ -95,47 +122,55 @@ async function startServer() {
       strippedPath = langMatch[2] ? `/${langMatch[2]}` : '/';
     }
     const langPrefix = urlLang && urlLang !== 'en' ? `/${urlLang}` : '';
+    const toCanonical = (base: string) =>
+      base === '/' ? (langPrefix ? `${langPrefix}/` : '/') : `${langPrefix}${base}`;
 
-    if (
-      strippedPath === '/' ||
-      strippedPath === '/index.html' ||
-      strippedPath === '/pdf-studio' ||
-      strippedPath === '/pdf-studio.html' ||
-      strippedPath === '/writing-studio' ||
-      strippedPath === '/writing-studio.html' ||
-      strippedPath === '/gif-studio' ||
-      strippedPath === '/gif-studio.html' ||
-      strippedPath === '/notion-studio' ||
-      strippedPath === '/notion-studio.html' ||
-      strippedPath === '/blog' ||
-      strippedPath === '/blog.html' ||
-      strippedPath === '/about' ||
-      strippedPath === '/about.html' ||
-      strippedPath === '/contact' ||
-      strippedPath === '/contact.html' ||
-      strippedPath === '/privacy' ||
-      strippedPath === '/privacy.html' ||
-      strippedPath === '/privacy-policy' ||
-      strippedPath === '/terms' ||
-      strippedPath === '/terms.html' ||
-      strippedPath === '/terms-of-service'
-    ) {
-      return { status: 200 };
+    if (strippedPath === '/' || strippedPath === '/index.html') {
+      return { status: 200, canonicalPath: toCanonical('/') };
+    }
+    if (strippedPath === '/pdf-studio' || strippedPath === '/pdf-studio.html') {
+      return { status: 200, canonicalPath: toCanonical('/pdf-studio') };
+    }
+    if (strippedPath === '/writing-studio' || strippedPath === '/writing-studio.html') {
+      return { status: 200, canonicalPath: toCanonical('/writing-studio') };
+    }
+    if (strippedPath === '/gif-studio' || strippedPath === '/gif-studio.html') {
+      return { status: 200, canonicalPath: toCanonical('/gif-studio') };
+    }
+    if (strippedPath === '/notion-studio' || strippedPath === '/notion-studio.html') {
+      return { status: 200, canonicalPath: toCanonical('/notion-studio') };
+    }
+    if (strippedPath === '/blog' || strippedPath === '/blog.html') {
+      return { status: 200, canonicalPath: toCanonical('/blog') };
+    }
+    if (strippedPath === '/about' || strippedPath === '/about.html') {
+      return { status: 200, canonicalPath: '/about' };
+    }
+    if (strippedPath === '/contact' || strippedPath === '/contact.html') {
+      return { status: 200, canonicalPath: '/contact' };
+    }
+    if (strippedPath === '/privacy' || strippedPath === '/privacy.html' || strippedPath === '/privacy-policy') {
+      return { status: 200, canonicalPath: '/privacy' };
+    }
+    if (strippedPath === '/terms' || strippedPath === '/terms.html' || strippedPath === '/terms-of-service') {
+      return { status: 200, canonicalPath: '/terms' };
     }
 
     const countryMatch = strippedPath.match(/^\/country\/([a-z]{2})$/);
     if (countryMatch && TOP_COUNTRY_BY_CODE[countryMatch[1]]) {
-      return { status: 200 };
+      return { status: 200, canonicalPath: `/${countryMatch[1]}/` };
     }
 
     const blogMatch = strippedPath.match(/^\/blog\/([a-z0-9-]+)(?:\.html)?$/);
     if (blogMatch) {
-      return VALID_BLOG_SLUGS.has(blogMatch[1]) ? { status: 200 } : { status: 404 };
+      return VALID_BLOG_SLUGS.has(blogMatch[1])
+        ? { status: 200, canonicalPath: toCanonical(`/blog/${blogMatch[1]}`) }
+        : { status: 404 };
     }
 
     const legacyToolMatch = strippedPath.match(/^\/(?:tools|t)\/([a-z0-9-]+)(?:\.html)?$/);
     if (legacyToolMatch) {
-      const resolved = legacyToolMatch[1] === 'ai-text-to-speech' ? 'text-to-speech' : legacyToolMatch[1];
+      const resolved = TOOL_SLUG_ALIASES[legacyToolMatch[1]] || legacyToolMatch[1];
       if (VALID_TOOL_SLUGS.has(resolved)) {
         return { status: 301, location: `${langPrefix}/tool/${resolved}` };
       }
@@ -144,8 +179,13 @@ async function startServer() {
 
     const toolMatch = strippedPath.match(/^\/tool\/([a-z0-9-]+)(?:\.html)?$/);
     if (toolMatch) {
-      const resolved = toolMatch[1] === 'ai-text-to-speech' ? 'text-to-speech' : toolMatch[1];
-      return VALID_TOOL_SLUGS.has(resolved) ? { status: 200 } : { status: 410 };
+      const resolved = TOOL_SLUG_ALIASES[toolMatch[1]] || toolMatch[1];
+      if (resolved !== toolMatch[1] && VALID_TOOL_SLUGS.has(resolved)) {
+        return { status: 301, location: `${langPrefix}/tool/${resolved}` };
+      }
+      return VALID_TOOL_SLUGS.has(resolved)
+        ? { status: 200, canonicalPath: toCanonical(`/tool/${resolved}`) }
+        : { status: 410 };
     }
 
     if (LEGACY_GONE_PATHS.has(strippedPath)) {
@@ -153,9 +193,9 @@ async function startServer() {
     }
 
     const bareSlug = strippedPath.replace(/^\//, '').replace(/\.html$/, '');
-    const resolvedBare = bareSlug === 'ai-text-to-speech' ? 'text-to-speech' : bareSlug;
+    const resolvedBare = TOOL_SLUG_ALIASES[bareSlug] || bareSlug;
     if (VALID_TOOL_SLUGS.has(resolvedBare)) {
-      return { status: 200 };
+      return { status: 200, canonicalPath: toCanonical(`/tool/${resolvedBare}`) };
     }
 
     return { status: 404 };
@@ -345,11 +385,13 @@ All files are processed locally in your browser and deleted after processing.
 `);
   });
 
-  // Enforce 301 for valid legacy /tools|t/ slugs and 410 Gone for removed legacy URLs
+  // Enforce 301 for valid legacy /tools|t/, /lang root slashes, and 410 Gone for removed legacy URLs
   app.use((req, res, next) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') return next();
     const p = req.path.toLowerCase();
+    const isRootNoSlash = /^\/[a-z]{2}$/.test(p);
     const isLegacyOrToolCheck =
+      isRootNoSlash ||
       /^\/(?:[a-z]{2}\/)?(?:tools|t)\//.test(p) ||
       /^\/(?:[a-z]{2}\/)?tool\//.test(p) ||
       LEGACY_GONE_PATHS.has(p.replace(/\/+$/, ''));
@@ -377,6 +419,10 @@ All files are processed locally in your browser and deleted after processing.
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(process.cwd(), 'dist');
+    const distIndexPath = path.join(distPath, 'index.html');
+    const cachedIndexHtml = fs.existsSync(distIndexPath)
+      ? fs.readFileSync(distIndexPath, 'utf-8')
+      : '';
     app.use(
       express.static(distPath, {
         maxAge: '1y',
@@ -400,7 +446,20 @@ All files are processed locally in your browser and deleted after processing.
         return sendGoneOrNotFound(res, evaluated.status, req.path);
       }
       res.setHeader('Cache-Control', 'public, max-age=3600, must-revalidate');
-      res.sendFile(path.join(distPath, 'index.html'));
+      if (evaluated.status === 200 && cachedIndexHtml && evaluated.canonicalPath !== '/') {
+        const canonicalFull = `https://freetoolsnosignup.com${evaluated.canonicalPath}`;
+        const html = cachedIndexHtml
+          .replace(
+            '<link rel="canonical" href="https://freetoolsnosignup.com/" />',
+            `<link rel="canonical" href="${canonicalFull}" />`,
+          )
+          .replace(
+            '<meta property="og:url" content="https://freetoolsnosignup.com/" />',
+            `<meta property="og:url" content="${canonicalFull}" />`,
+          );
+        return res.type('html').send(html);
+      }
+      res.sendFile(distIndexPath);
     });
   }
 
