@@ -1,57 +1,18 @@
-const CACHE_NAME = 'ftns-cache-v1';
+const CACHE_NAME = 'ftns-cache-v2';
 
 const POPULAR_TOOLS_TO_PRECACHE = [
   '/',
-  '/index.html',
+  '/pdf-studio',
+  '/writing-studio',
+  '/gif-studio',
+  '/notion-studio',
+  '/blog',
   '/manifest.json',
   '/favicon.svg',
   '/badge.svg',
   '/pwa-192x192.png',
   '/pwa-512x512.png',
   '/apple-touch-icon.png',
-  '/tools/pdf-merge',
-  '/tools/pdf-split',
-  '/tools/pdf-compress',
-  '/tools/pdf-rotate',
-  '/tools/pdf-to-jpg',
-  '/tools/jpg-to-pdf',
-  '/tools/pdf-to-word',
-  '/tools/image-compressor',
-  '/tools/image-resizer',
-  '/tools/image-crop',
-  '/tools/bg-remover',
-  '/tools/image-converter',
-  '/tools/custom-notion-template-database-builder',
-  '/tools/ats-resume-scanner',
-  '/tools/ats-keyword-matcher',
-  '/tools/cover-letter-writer',
-  '/tools/ai-content-detector',
-  '/tools/ai-text-humanizer',
-  '/tools/citation-generator',
-  '/tools/fake-data-generator',
-  '/tools/json-formatter',
-  '/tools/qr-generator',
-  '/tools/regex-tester',
-  '/tools/base64-converter',
-  '/tools/hash-generator',
-  '/tools/mortgage-calculator',
-  '/tools/sip-calculator',
-  '/tools/emi-calculator',
-  '/tools/salary-calculator',
-  '/tools/compound-interest-calculator',
-  '/tools/bmi-calculator',
-  '/tools/scientific-calculator',
-  '/pdf-tools',
-  '/image-tools',
-  '/calculators',
-  '/job-ats',
-  '/ai-study',
-  '/dev-tools',
-  '/notion-template-builder',
-  '/backlinks',
-  '/partners',
-  '/launch',
-  '/chrome-extension'
 ];
 
 self.addEventListener('install', (event) => {
@@ -94,11 +55,15 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
 
-  // Skip cross-origin ad scripts and google analytics/syndication from caching
+  // Skip cross-origin requests, APIs, and crawler utility files
   if (
     url.origin !== self.location.origin ||
     url.pathname.startsWith('/api') ||
-    url.pathname === '/ads.txt'
+    url.pathname === '/ads.txt' ||
+    url.pathname === '/robots.txt' ||
+    url.pathname === '/llms.txt' ||
+    url.pathname === '/sitemap.xml' ||
+    url.pathname === '/sitemap-index.xml'
   ) {
     return;
   }

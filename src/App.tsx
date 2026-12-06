@@ -66,6 +66,12 @@ const BlogArticlePage = lazy(() =>
   })),
 );
 
+const NotFoundPage = lazy(() =>
+  import('./studio/pages/NotFoundPage').then((m) => ({
+    default: m.NotFoundPage,
+  })),
+);
+
 type RouteMatch =
   | { type: 'home'; urlLang: LangCode | null; basePath: '/' }
   | { type: 'country'; countryCode: string; urlLang: LangCode | null; basePath: string; isStandaloneRoot: boolean }
@@ -407,11 +413,25 @@ export default function App() {
     };
   }, [route.type, route.type === 'blogArticle' ? route.slug : '', lang, t.navBlog, t.seoHomeDesc]);
 
+  // Client defense-in-depth: redirect www subdomain to canonical apex host
+  useEffect(() => {
+    if (
+      typeof window !== 'undefined' &&
+      window.location.hostname === 'www.freetoolsnosignup.com'
+    ) {
+      window.location.replace(
+        `${SITE_ORIGIN}${window.location.pathname}${window.location.search}${window.location.hash}`,
+      );
+    }
+  }, []);
+
   // Auto-detect visitor country across 249 countries by IP -> auto-open in one of 40 languages
   useEffect(() => {
     if (
       typeof navigator !== 'undefined' &&
-      /bot|crawl|spider|slurp|mediapartners|lighthouse/i.test(navigator.userAgent)
+      /bot|crawl|spider|slurp|mediapartners|lighthouse|google-inspectiontool|googleother|adsbot|apis-google|storebot|bingpreview|bingbot|yandex|baiduspider|duckduckbot|applebot/i.test(
+        navigator.userAgent,
+      )
     ) {
       return;
     }
@@ -512,12 +532,30 @@ export default function App() {
 
   // Dynamic localized Title, Meta Description, OpenGraph, Canonical, 40-Language Hreflang, and JSON-LD Schema
   useEffect(() => {
-    const currentBasePath =
-      route.type === 'tool' && activeTool === null
-        ? '/'
-        : route.type === 'blogArticle' && activeBlogArticle === null
-        ? '/blog'
-        : route.basePath;
+    const isNotFound =
+      (route.type === 'tool' && activeTool === null) ||
+      (route.type === 'blogArticle' && activeBlogArticle === null);
+
+    if (isNotFound) {
+      const notFoundTitle = '404 Page Not Found | freetoolsnosignup.com';
+      const notFoundDesc =
+        'This page has moved or no longer exists. Browse 142 free browser-based PDF, Writing, SEO, GIF, and Notion tools on freetoolsnosignup.com.';
+      document.title = notFoundTitle;
+      setMetaTag('meta[name="robots"]', 'name', 'robots', 'noindex, nofollow');
+      setMetaTag('meta[name="description"]', 'name', 'description', notFoundDesc);
+      setMetaTag('meta[property="og:title"]', 'property', 'og:title', notFoundTitle);
+      setMetaTag('meta[property="og:description"]', 'property', 'og:description', notFoundDesc);
+      setMetaTag('meta[name="twitter:title"]', 'name', 'twitter:title', notFoundTitle);
+      setMetaTag('meta[name="twitter:description"]', 'name', 'twitter:description', notFoundDesc);
+      document.querySelector('link[rel="canonical"]')?.remove();
+      document.querySelectorAll('link[rel="alternate"][hreflang]').forEach((node) => node.remove());
+      document.getElementById('ftns-jsonld')?.remove();
+      return;
+    }
+
+    setMetaTag('meta[name="robots"]', 'name', 'robots', 'index, follow');
+
+    const currentBasePath = route.basePath;
 
     const canonicalPath =
       route.type === 'country' && route.isStandaloneRoot
@@ -706,12 +744,11 @@ export default function App() {
 
       {route.type === 'tool' && activeTool === null && (
         <Suspense fallback={<PageSkeleton label={t.processingButton} />}>
-          <HomePage
+          <NotFoundPage
             lang={lang}
             t={t}
-            onOpenStudio={handleOpenStudio}
             onNavigate={navigate}
-            detectedCountryName={detectedCountryName}
+            requestedPath={pathname}
           />
         </Suspense>
       )}
@@ -722,7 +759,11 @@ export default function App() {
         </Suspense>
       )}
 
-      {route.type === 'blogArticle' && (
+      {route.type === 'blogArticle' && activeBlogArticle === undefined && (
+        <PageSkeleton label={t.processingButton} />
+      )}
+
+      {route.type === 'blogArticle' && activeBlogArticle && (
         <Suspense fallback={<PageSkeleton label={t.processingButton} />}>
           <BlogArticlePage
             key={route.slug}
@@ -730,6 +771,17 @@ export default function App() {
             lang={lang}
             t={t}
             onNavigate={navigate}
+          />
+        </Suspense>
+      )}
+
+      {route.type === 'blogArticle' && activeBlogArticle === null && (
+        <Suspense fallback={<PageSkeleton label={t.processingButton} />}>
+          <NotFoundPage
+            lang={lang}
+            t={t}
+            onNavigate={navigate}
+            requestedPath={pathname}
           />
         </Suspense>
       )}

@@ -6,6 +6,9 @@ import dotenv from 'dotenv';
 import { checkRateLimit, validateSubmission, sendContactEmail } from './src/server/emailService';
 import { ALL_LANG_CODES, type LangCode } from './src/studio/i18n';
 import { COUNTRY_MAP, getCountryDefaultLocale, getCountryName } from './src/studio/geoCountries';
+import { STUDIO_TOOLS } from './src/studio/toolsCatalog';
+import { BLOG_ARTICLES } from './src/studio/blog/blogIndex';
+import { TOP_COUNTRY_BY_CODE, STANDALONE_COUNTRY_ROOTS } from './src/studio/topCountries';
 
 dotenv.config();
 
@@ -16,13 +19,166 @@ async function startServer() {
   app.use(express.json({ limit: '1mb' }));
   app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
+  const VALID_LANG_SET = new Set<string>(ALL_LANG_CODES);
+  const VALID_TOOL_SLUGS = new Set<string>(STUDIO_TOOLS.map((item) => item.slug));
+  const VALID_BLOG_SLUGS = new Set<string>(BLOG_ARTICLES.map((item) => item.slug));
+  const LEGACY_GONE_PATHS = new Set([
+    '/calculators',
+    '/job-ats',
+    '/pdf-tools',
+    '/image-tools',
+    '/ai-study',
+    '/dev-tools',
+    '/notion-template-builder',
+    '/backlinks',
+    '/partners',
+    '/launch',
+    '/chrome-extension',
+  ]);
+  const LANG_PREFIX_RE = new RegExp(`^\\/(${ALL_LANG_CODES.join('|')})(?:\\/(.*))?$`);
+
+  const escapeHtml = (str: string): string =>
+    str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  const sendGoneOrNotFound = (res: express.Response, status: 404 | 410, reqPath: string) => {
+    const label = status === 410 ? '410 Gone' : '404 Not Found';
+    const heading =
+      status === 410 ? 'This legacy page has been permanently removed' : 'Page not found';
+    res
+      .status(status)
+      .setHeader('Content-Type', 'text/html; charset=utf-8')
+      .setHeader('X-Robots-Tag', 'noindex, nofollow')
+      .setHeader('Cache-Control', 'public, max-age=3600, must-revalidate')
+      .send(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>${label} — freetoolsnosignup.com</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #FAF8F3; color: #0A1633; margin: 0; padding: 48px 20px; text-align: center; }
+    .card { max-width: 600px; margin: 0 auto; background: #fff; border: 1px solid rgba(10,22,51,0.12); border-radius: 16px; padding: 40px 28px; }
+    .badge { color: #C9A227; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
+    h1 { font-size: 28px; margin: 10px 0 14px; }
+    p { font-size: 15px; line-height: 1.6; color: rgba(10,22,51,0.75); }
+    .btn { display: inline-block; margin-top: 20px; padding: 12px 22px; background: #0A1633; color: #fff; text-decoration: none; border-radius: 10px; font-weight: 600; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge">${label}</div>
+    <h1>${heading}</h1>
+    <p>The URL <code>${escapeHtml(reqPath)}</code> is not an active page on freetoolsnosignup.com. Explore 142 free browser-based tools on our homepage.</p>
+    <a class="btn" href="https://freetoolsnosignup.com/">Go to freetoolsnosignup.com</a>
+  </div>
+</body>
+</html>`);
+  };
+
+  const evaluateSpaRoute = (
+    rawPathname: string,
+  ): { status: 200 } | { status: 301; location: string } | { status: 404 | 410 } => {
+    const cleaned = (rawPathname.split('?')[0].split('#')[0] || '/').toLowerCase();
+    const normalized = cleaned === '/' ? '/' : cleaned.replace(/\/+$/, '');
+
+    const bareTop = normalized.replace(/^\//, '');
+    if (STANDALONE_COUNTRY_ROOTS.has(bareTop) && TOP_COUNTRY_BY_CODE[bareTop]) {
+      return { status: 200 };
+    }
+
+    let urlLang: string | null = null;
+    let strippedPath = normalized || '/';
+    const langMatch = normalized.match(LANG_PREFIX_RE);
+    if (langMatch && VALID_LANG_SET.has(langMatch[1])) {
+      urlLang = langMatch[1];
+      strippedPath = langMatch[2] ? `/${langMatch[2]}` : '/';
+    }
+    const langPrefix = urlLang && urlLang !== 'en' ? `/${urlLang}` : '';
+
+    if (
+      strippedPath === '/' ||
+      strippedPath === '/index.html' ||
+      strippedPath === '/pdf-studio' ||
+      strippedPath === '/pdf-studio.html' ||
+      strippedPath === '/writing-studio' ||
+      strippedPath === '/writing-studio.html' ||
+      strippedPath === '/gif-studio' ||
+      strippedPath === '/gif-studio.html' ||
+      strippedPath === '/notion-studio' ||
+      strippedPath === '/notion-studio.html' ||
+      strippedPath === '/blog' ||
+      strippedPath === '/blog.html' ||
+      strippedPath === '/about' ||
+      strippedPath === '/about.html' ||
+      strippedPath === '/contact' ||
+      strippedPath === '/contact.html' ||
+      strippedPath === '/privacy' ||
+      strippedPath === '/privacy.html' ||
+      strippedPath === '/privacy-policy' ||
+      strippedPath === '/terms' ||
+      strippedPath === '/terms.html' ||
+      strippedPath === '/terms-of-service'
+    ) {
+      return { status: 200 };
+    }
+
+    const countryMatch = strippedPath.match(/^\/country\/([a-z]{2})$/);
+    if (countryMatch && TOP_COUNTRY_BY_CODE[countryMatch[1]]) {
+      return { status: 200 };
+    }
+
+    const blogMatch = strippedPath.match(/^\/blog\/([a-z0-9-]+)(?:\.html)?$/);
+    if (blogMatch) {
+      return VALID_BLOG_SLUGS.has(blogMatch[1]) ? { status: 200 } : { status: 404 };
+    }
+
+    const legacyToolMatch = strippedPath.match(/^\/(?:tools|t)\/([a-z0-9-]+)(?:\.html)?$/);
+    if (legacyToolMatch) {
+      const resolved = legacyToolMatch[1] === 'ai-text-to-speech' ? 'text-to-speech' : legacyToolMatch[1];
+      if (VALID_TOOL_SLUGS.has(resolved)) {
+        return { status: 301, location: `${langPrefix}/tool/${resolved}` };
+      }
+      return { status: 410 };
+    }
+
+    const toolMatch = strippedPath.match(/^\/tool\/([a-z0-9-]+)(?:\.html)?$/);
+    if (toolMatch) {
+      const resolved = toolMatch[1] === 'ai-text-to-speech' ? 'text-to-speech' : toolMatch[1];
+      return VALID_TOOL_SLUGS.has(resolved) ? { status: 200 } : { status: 410 };
+    }
+
+    if (LEGACY_GONE_PATHS.has(strippedPath)) {
+      return { status: 410 };
+    }
+
+    const bareSlug = strippedPath.replace(/^\//, '').replace(/\.html$/, '');
+    const resolvedBare = bareSlug === 'ai-text-to-speech' ? 'text-to-speech' : bareSlug;
+    if (VALID_TOOL_SLUGS.has(resolvedBare)) {
+      return { status: 200 };
+    }
+
+    return { status: 404 };
+  };
+
   app.use((req, res, next) => {
+    const rawHost = (req.headers['x-forwarded-host'] || req.headers.host || '')
+      .toString()
+      .split(':')[0]
+      .toLowerCase();
+    if (rawHost === 'www.freetoolsnosignup.com') {
+      return res.redirect(301, `https://freetoolsnosignup.com${req.originalUrl}`);
+    }
+
     res.setHeader('X-Content-Type-Options', 'nosniff');
     const host = req.headers.host || '';
     if (process.env.NODE_ENV === 'production' && !host.includes('run.app')) {
       res.setHeader('X-Frame-Options', 'SAMEORIGIN');
     }
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    if (req.path.startsWith('/api/')) {
+      res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    }
     next();
   });
 
@@ -138,6 +294,7 @@ async function startServer() {
       : path.join(process.cwd(), 'public', 'sitemap.xml');
     res.setHeader('Content-Type', 'application/xml; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     res.sendFile(fs.existsSync(file) ? file : path.join(process.cwd(), 'public', 'sitemap.xml'));
   });
 
@@ -147,24 +304,28 @@ async function startServer() {
       : path.join(process.cwd(), 'public', 'sitemap-index.xml');
     res.setHeader('Content-Type', 'application/xml; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     res.sendFile(fs.existsSync(file) ? file : path.join(process.cwd(), 'public', 'sitemap-index.xml'));
   });
 
   app.get('/robots.txt', (_req, res) => {
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     res.send(`User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: https://freetoolsnosignup.com/sitemap.xml\n`);
   });
 
   app.get('/ads.txt', (_req, res) => {
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     res.send('google.com, pub-9048615701580913, DIRECT, f08c47fec0942fa0\n');
   });
 
   app.get('/llms.txt', (_req, res) => {
     res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     res.send(`# freetoolsnosignup.com
 
 > Free Tools. No Signup. No Limits. 142 real browser-based tools across PDF Studio, Writing & SEO Studio, GIF & Video Studio, and Notion Studio in 40 languages serving 249 countries.
@@ -182,6 +343,26 @@ async function startServer() {
 ## Privacy
 All files are processed locally in your browser and deleted after processing.
 `);
+  });
+
+  // Enforce 301 for valid legacy /tools|t/ slugs and 410 Gone for removed legacy URLs
+  app.use((req, res, next) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+    const p = req.path.toLowerCase();
+    const isLegacyOrToolCheck =
+      /^\/(?:[a-z]{2}\/)?(?:tools|t)\//.test(p) ||
+      /^\/(?:[a-z]{2}\/)?tool\//.test(p) ||
+      LEGACY_GONE_PATHS.has(p.replace(/\/+$/, ''));
+    if (!isLegacyOrToolCheck) return next();
+
+    const evaluated = evaluateSpaRoute(req.path);
+    if (evaluated.status === 301) {
+      return res.redirect(301, evaluated.location);
+    }
+    if (evaluated.status === 410 || evaluated.status === 404) {
+      return sendGoneOrNotFound(res, evaluated.status, req.path);
+    }
+    return next();
   });
 
   if (process.env.NODE_ENV !== 'production') {
@@ -210,7 +391,14 @@ All files are processed locally in your browser and deleted after processing.
         },
       }),
     );
-    app.get('*', (_req, res) => {
+    app.get('*', (req, res) => {
+      const evaluated = evaluateSpaRoute(req.path);
+      if (evaluated.status === 301) {
+        return res.redirect(301, evaluated.location);
+      }
+      if (evaluated.status === 410 || evaluated.status === 404) {
+        return sendGoneOrNotFound(res, evaluated.status, req.path);
+      }
       res.setHeader('Cache-Control', 'public, max-age=3600, must-revalidate');
       res.sendFile(path.join(distPath, 'index.html'));
     });

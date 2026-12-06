@@ -1,4 +1,28 @@
 {
+  "redirects": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.freetoolsnosignup.com"
+        }
+      ],
+      "destination": "https://freetoolsnosignup.com/",
+      "permanent": true
+    },
+    {
+      "source": "/:path+",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.freetoolsnosignup.com"
+        }
+      ],
+      "destination": "https://freetoolsnosignup.com/:path+",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/manifest.json",
@@ -13,11 +37,63 @@
       "destination": "/ads.txt"
     },
     {
+      "source": "/robots.txt",
+      "destination": "/robots.txt"
+    },
+    {
       "source": "/sitemap.xml",
       "destination": "/sitemap.xml"
     },
     {
-      "source": "/(.*)\\.(png|jpg|jpeg|svg|ico|webp|wasm|mjs|js|css|json|txt|xml|woff2)$",
+      "source": "/sitemap-index.xml",
+      "destination": "/sitemap-index.xml"
+    },
+    {
+      "source": "/llms.txt",
+      "destination": "/llms.txt"
+    },
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/$1"
+    },
+    {
+      "source": "/tools/(.*)",
+      "destination": "/api/legacy?kind=tools&slug=$1"
+    },
+    {
+      "source": "/t/(.*)",
+      "destination": "/api/legacy?kind=tools&slug=$1"
+    },
+    {
+      "source": "/([a-z][a-z])/tools/(.*)",
+      "destination": "/api/legacy?kind=tools&lang=$1&slug=$2"
+    },
+    {
+      "source": "/([a-z][a-z])/t/(.*)",
+      "destination": "/api/legacy?kind=tools&lang=$1&slug=$2"
+    },
+    {
+      "source": "/tool/(.*-[0-9]+)",
+      "destination": "/api/legacy?kind=tool&slug=$1"
+    },
+    {
+      "source": "/([a-z][a-z])/tool/(.*-[0-9]+)",
+      "destination": "/api/legacy?kind=tool&lang=$1&slug=$2"
+    },
+    {
+      "source": "/tool/(.*-calc-.*)",
+      "destination": "/api/legacy?kind=tool&slug=$1"
+    },
+    {
+      "source": "/([a-z][a-z])/tool/(.*-calc-.*)",
+      "destination": "/api/legacy?kind=tool&lang=$1&slug=$2"
+    },
+    {
+      "source": "/(calculators|job-ats|pdf-tools|image-tools|ai-study|dev-tools|notion-template-builder|backlinks|partners|launch|chrome-extension)",
+      "destination": "/api/legacy?kind=gone"
+    },
+    {
+      "source": "/(.*)\\.(png|jpg|jpeg|svg|ico|webp|wasm|mjs|js|css|json|txt|xml|woff2)",
       "destination": "/$1.$2"
     },
     {
@@ -59,11 +135,55 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=3600, must-revalidate"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
         }
       ]
     },
     {
-      "source": "/((?!assets|blog-images|sw\\.js|manifest\\.json|sitemap|api).*)",
+      "source": "/robots.txt",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600, must-revalidate"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/ads.txt",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/llms.txt",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/((?!assets|blog-images|sw\\.js|manifest\\.json|sitemap|robots\\.txt|ads\\.txt|llms\\.txt|api).*)",
       "headers": [
         {
           "key": "Cache-Control",
