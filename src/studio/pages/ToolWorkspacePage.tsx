@@ -20,6 +20,8 @@ import {
   Mic,
   CheckCircle2,
   HelpCircle,
+  Home,
+  ChevronRight,
 } from 'lucide-react';
 import { LANGUAGES, buildLocalizedPath, type LangCode, type UIStrings } from '../i18n';
 import {
@@ -43,6 +45,9 @@ import type {
 import { ToolIcon } from '../components/ToolIcon';
 import { AdSlot } from '../components/AdSlot';
 import { BlogCoverPicture } from '../components/BlogCoverPicture';
+import { UniversalToolRunner } from '../components/UniversalToolRunner';
+import { getCategoryForTool, getToolsByCategory } from '../categories';
+import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
 
 interface ToolWorkspacePageProps {
@@ -817,15 +822,10 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
     }
   };
 
-  const studioBasePath =
-    tool.studio === 'pdf'
-      ? '/pdf-studio'
-      : tool.studio === 'writing'
-      ? '/writing-studio'
-      : tool.studio === 'notion'
-      ? '/notion-studio'
-      : '/gif-studio';
-  const studioPath = buildLocalizedPath(studioBasePath, lang);
+  const categoryMeta = getCategoryForTool(tool);
+  const studioPath = buildLocalizedPath(categoryMeta.path, lang);
+  const homePath = buildLocalizedPath('/', lang);
+  const universalSpec = React.useMemo(() => getUniversalToolSpec(tool), [tool]);
 
   const accentBtn =
     tool.studio === 'pdf'
@@ -845,39 +845,69 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
       ? 'bg-[#111111] text-white'
       : 'bg-[#7C3AED]/10 text-[#7C3AED]';
 
-  const sameStudioTools = getToolsByStudio(tool.studio)
+  const sameCategoryTools = getToolsByCategory(categoryMeta.id)
     .filter((item) => item.slug !== tool.slug)
-    .slice(0, 3);
-  const otherPool = STUDIO_TOOLS.filter((item) => item.studio !== tool.studio);
+    .slice(0, 4);
+  const otherPool = STUDIO_TOOLS.filter(
+    (item) => item.slug !== tool.slug && !sameCategoryTools.some((s) => s.slug === item.slug),
+  );
   const seedShift = tool.slug.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-  const otherStudioTools: StudioTool[] = [];
-  const targetStudios = (['pdf', 'writing', 'gif', 'notion'] as const).filter((s) => s !== tool.studio);
-  for (const st of targetStudios) {
-    const candidates = otherPool.filter((c) => c.studio === st);
-    if (candidates.length) {
-      otherStudioTools.push(candidates[seedShift % candidates.length]);
-    }
+  const extraTools: StudioTool[] = [];
+  if (otherPool.length) {
+    extraTools.push(otherPool[seedShift % otherPool.length]);
+    extraTools.push(otherPool[(seedShift + 17) % otherPool.length]);
   }
-  const relatedTools = [...sameStudioTools, ...otherStudioTools.slice(0, 3)];
+  const relatedTools = [...sameCategoryTools, ...extraTools].slice(0, 6);
 
   return (
     <main className="flex-1">
-      {/* Compact Tool Header */}
-      <section className="bg-[#0A1633] text-white border-b border-white/10">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
-          <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+      {/* Sticky Top-Left Back Bar & Breadcrumb on EVERY tool page */}
+      <div className="sticky top-0 z-20 bg-white/95 backdrop-blur-sm border-b border-[#0A1633]/12 shadow-2xs">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => onNavigate(studioPath)}
-              className="inline-flex items-center gap-2 text-white/75 hover:text-[#C9A227] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0A1633] hover:bg-[#13254D] text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer"
             >
-              <ArrowLeft className="w-4 h-4" />
-              <span>{t.studios[tool.studio].title}</span>
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Back to {categoryMeta.title}</span>
             </button>
+            <button
+              type="button"
+              onClick={() => onNavigate(homePath)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#0A1633]/20 bg-[#FAF8F3] hover:bg-white text-[#0A1633] text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+            >
+              <Home className="w-3.5 h-3.5" />
+              <span>Home</span>
+            </button>
+          </div>
+
+          <nav aria-label="Breadcrumb" className="hidden sm:flex items-center gap-1.5 text-xs text-[#0A1633]/65">
+            <button type="button" onClick={() => onNavigate(homePath)} className="hover:text-[#0A1633] cursor-pointer">
+              Home
+            </button>
+            <ChevronRight className="w-3.5 h-3.5 opacity-50" />
+            <button type="button" onClick={() => onNavigate(studioPath)} className="hover:text-[#0A1633] cursor-pointer">
+              {categoryMeta.title}
+            </button>
+            <ChevronRight className="w-3.5 h-3.5 opacity-50" />
+            <span className="font-semibold text-[#0A1633] truncate max-w-[180px]">{localToolName}</span>
+          </nav>
+        </div>
+      </div>
+
+      {/* Compact Tool Header */}
+      <section className="bg-[#0A1633] text-white border-b border-white/10">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-7 sm:py-9">
+          <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+            <span className="text-xs font-semibold text-white/75">
+              Home &gt; {categoryMeta.title} &gt; {localToolName}
+            </span>
             <span className="text-xs font-semibold text-[#E5C158]">{t.freeBadge}</span>
           </div>
 
-          <div className="mt-5 flex items-start gap-4">
+          <div className="mt-4 flex items-start gap-4">
             <div className="w-12 h-12 rounded-xl bg-white/10 text-white flex items-center justify-center shrink-0">
               <ToolIcon name={tool.icon} className="w-6 h-6" />
             </div>
@@ -895,6 +925,9 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
 
       {/* Main Tool Card */}
       <section className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+        {universalSpec ? (
+          <UniversalToolRunner tool={tool} spec={universalSpec} />
+        ) : (
         <div className="bg-white rounded-2xl border border-[#0A1633]/12 shadow-sm p-6 sm:p-8 space-y-6">
           {/* SCREEN RECORDER MODE */}
           {tool.inputMode === 'recorder' && (
@@ -2976,6 +3009,7 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
             <span>{t.privacyNote}</span>
           </div>
         </div>
+        )}
 
         {/* SECTION 2: HOW TO USE — Directly BELOW the tool on every tool page */}
         <section

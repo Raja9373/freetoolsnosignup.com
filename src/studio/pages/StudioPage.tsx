@@ -1,96 +1,42 @@
-import React, { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { ArrowLeft, ArrowRight, Search } from 'lucide-react';
 import { buildLocalizedPath, type LangCode, type UIStrings } from '../i18n';
+import { getLocalizedToolName, getLocalizedToolDesc } from '../toolsCatalog';
 import {
-  getToolsByStudio,
-  getLocalizedToolName,
-  getLocalizedToolDesc,
-  type StudioId,
-  type WritingGroup,
-} from '../toolsCatalog';
+  CATEGORIES_10,
+  CATEGORY_BY_ID,
+  getToolsByCategory,
+  type CategoryId,
+} from '../categories';
 import { ToolIcon } from '../components/ToolIcon';
 import { AdSlot } from '../components/AdSlot';
 
 interface StudioPageProps {
-  studio: StudioId;
+  studio: CategoryId;
   lang: LangCode;
   t: UIStrings;
   onNavigate: (path: string) => void;
 }
 
-const STUDIO_STYLES: Record<
-  StudioId,
-  {
-    bannerBorder: string;
-    iconBox: string;
-    cardHover: string;
-    accentText: string;
-    activeTab: string;
-  }
-> = {
-  pdf: {
-    bannerBorder: 'border-b-[#1D4ED8]/40',
-    iconBox: 'bg-[#1D4ED8]/10 text-[#1D4ED8]',
-    cardHover: 'hover:border-[#1D4ED8]/50',
-    accentText: 'text-[#60A5FA]',
-    activeTab: 'bg-[#1D4ED8] text-white',
-  },
-  writing: {
-    bannerBorder: 'border-b-[#C9A227]/50',
-    iconBox: 'bg-[#C9A227]/15 text-[#9A7812]',
-    cardHover: 'hover:border-[#C9A227]/70',
-    accentText: 'text-[#E5C158]',
-    activeTab: 'bg-[#C9A227] text-[#0A1633]',
-  },
-  gif: {
-    bannerBorder: 'border-b-[#7C3AED]/45',
-    iconBox: 'bg-[#7C3AED]/10 text-[#7C3AED]',
-    cardHover: 'hover:border-[#7C3AED]/50',
-    accentText: 'text-[#C4B5FD]',
-    activeTab: 'bg-[#7C3AED] text-white',
-  },
-  notion: {
-    bannerBorder: 'border-b-white/30',
-    iconBox: 'bg-[#111111] text-white',
-    cardHover: 'hover:border-[#111111]',
-    accentText: 'text-white/85',
-    activeTab: 'bg-white text-[#111111]',
-  },
-};
-
-const WRITING_GROUPS: { id: 'all' | WritingGroup; en: string; hi: string }[] = [
-  { id: 'all', en: 'All Tools', hi: 'सभी टूल्स' },
-  { id: 'writing', en: 'Writing', hi: 'लेखन टूल्स' },
-  { id: 'seo', en: 'SEO & Web', hi: 'एसईओ टूल्स' },
-  { id: 'text', en: 'Text & Encoding', hi: 'टेक्स्ट टूल्स' },
-  { id: 'social', en: 'YouTube & Social', hi: 'यूट्यूब व सोशल' },
-];
-
 export const StudioPage: React.FC<StudioPageProps> = ({ studio, lang, t, onNavigate }) => {
-  const [activeGroup, setActiveGroup] = useState<'all' | WritingGroup>('all');
+  const [query, setQuery] = useState('');
+  const categoryMeta = CATEGORY_BY_ID[studio] || CATEGORY_BY_ID.pdf;
 
-  useEffect(() => {
-    setActiveGroup('all');
-  }, [studio]);
-
-  const allStudioTools = getToolsByStudio(studio);
-  const tools =
-    studio === 'writing' && activeGroup !== 'all'
-      ? allStudioTools.filter((item) => item.group === activeGroup)
-      : allStudioTools;
+  const allStudioTools = useMemo(() => getToolsByCategory(categoryMeta.id), [categoryMeta.id]);
+  const tools = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return allStudioTools;
+    return allStudioTools.filter(
+      (tool) =>
+        tool.name.toLowerCase().includes(q) ||
+        getLocalizedToolDesc(tool, lang).toLowerCase().includes(q) ||
+        tool.slug.includes(q),
+    );
+  }, [allStudioTools, query]);
 
   const midSplit = tools.length > 20 ? 16 : Math.min(12, Math.ceil(tools.length / 2));
   const firstHalf = tools.slice(0, midSplit);
   const secondHalf = tools.slice(midSplit);
-  const info = t.studios[studio];
-  const style = STUDIO_STYLES[studio];
-
-  const studioTabs: { id: StudioId; path: string; label: string }[] = [
-    { id: 'pdf', path: buildLocalizedPath('/pdf-studio', lang), label: t.studios.pdf.title },
-    { id: 'writing', path: buildLocalizedPath('/writing-studio', lang), label: t.studios.writing.title },
-    { id: 'gif', path: buildLocalizedPath('/gif-studio', lang), label: t.studios.gif.title },
-    { id: 'notion', path: buildLocalizedPath('/notion-studio', lang), label: t.studios.notion.title },
-  ];
 
   const renderToolCard = (tool: (typeof tools)[number]) => {
     const toolPath = buildLocalizedPath(`/tool/${tool.slug}`, lang);
@@ -102,11 +48,11 @@ export const StudioPage: React.FC<StudioPageProps> = ({ studio, lang, t, onNavig
           e.preventDefault();
           onNavigate(toolPath);
         }}
-        className={`studio-card group bg-white rounded-xl border border-[#0A1633]/12 ${style.cardHover} p-5 flex flex-col justify-between shadow-xs hover:shadow-md text-start`}
+        className={`studio-card group bg-white rounded-xl border border-[#0A1633]/12 ${categoryMeta.accentBorder} p-5 flex flex-col justify-between shadow-xs hover:shadow-md text-start transition-shadow`}
       >
         <div>
           <div className="flex items-center justify-between gap-2">
-            <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${style.iconBox}`}>
+            <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${categoryMeta.accentBg}`}>
               <ToolIcon name={tool.icon} className="w-5 h-5" />
             </div>
             <ArrowRight className="w-4 h-4 text-[#0A1633]/30 group-hover:text-[#0A1633] transition-colors" />
@@ -125,92 +71,89 @@ export const StudioPage: React.FC<StudioPageProps> = ({ studio, lang, t, onNavig
   return (
     <main className="flex-1">
       {/* Studio Banner */}
-      <section className={`bg-[#0A1633] text-white border-b-2 ${style.bannerBorder}`}>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
+      <section className={`bg-[#0A1633] text-white border-b-2 ${categoryMeta.bannerBorder}`}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <button
               type="button"
               onClick={() => onNavigate(buildLocalizedPath('/', lang))}
-              className="inline-flex items-center gap-2 text-sm text-white/75 hover:text-[#C9A227] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-white/85 hover:text-[#C9A227] transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>{t.backHome}</span>
             </button>
 
-            <div className="flex flex-wrap items-center gap-1.5 bg-white/10 p-1 rounded-xl">
-              {studioTabs.map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => onNavigate(tab.path)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                    tab.id === studio
-                      ? STUDIO_STYLES[tab.id].activeTab
-                      : 'text-white/80 hover:text-white'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
+            <span className="text-xs font-bold text-[#E5C158]">{t.freeBadge}</span>
           </div>
 
-          <div className="mt-6">
+          <div className="mt-5">
             <h1 className="font-display font-extrabold text-3xl sm:text-4xl text-white">
-              {info.title}
+              {categoryMeta.title}
             </h1>
-            <p className={`mt-2 text-base font-medium ${style.accentText}`}>
-              {info.subtitle} · {t.toolsCountLabel.replace('{count}', String(allStudioTools.length))} · {t.freeBadge}
+            <p className="mt-2 text-sm sm:text-base text-white/75">
+              {categoryMeta.subtitle} · {allStudioTools.length} Free Browser Tools
             </p>
+          </div>
+
+          {/* 10-Studio Switcher Bar */}
+          <div className="mt-6 flex flex-wrap items-center gap-1.5 bg-white/8 p-1.5 rounded-xl">
+            {CATEGORIES_10.map((cat) => (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => {
+                  setQuery('');
+                  onNavigate(buildLocalizedPath(cat.path, lang));
+                }}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                  cat.id === categoryMeta.id
+                    ? cat.activeTab
+                    : 'text-white/80 hover:text-white hover:bg-white/10'
+                }`}
+              >
+                {cat.title}
+              </button>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Group Filter Pills for Writing & SEO Studio (60 tools across 4 categories) */}
-      {studio === 'writing' && (
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-8">
-          <div className="flex flex-wrap items-center gap-2">
-            {WRITING_GROUPS.map((grp) => {
-              const count =
-                grp.id === 'all'
-                  ? allStudioTools.length
-                  : allStudioTools.filter((item) => item.group === grp.id).length;
-              const label = lang === 'hi' ? grp.hi : grp.en;
-              const isActive = activeGroup === grp.id;
-              return (
-                <button
-                  key={grp.id}
-                  type="button"
-                  onClick={() => setActiveGroup(grp.id)}
-                  className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-colors cursor-pointer ${
-                    isActive
-                      ? 'bg-[#0A1633] text-white border-[#0A1633]'
-                      : 'bg-white text-[#0A1633]/80 border-[#0A1633]/15 hover:border-[#C9A227]'
-                  }`}
-                >
-                  {label} ({count})
-                </button>
-              );
-            })}
-          </div>
-        </section>
-      )}
-
-      {/* Tools Grid with Middle Box (300x250) inside Tool List */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-          {firstHalf.map(renderToolCard)}
+      {/* Instant Search Within This Studio */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-7">
+        <div className="relative max-w-md">
+          <Search className="w-4 h-4 text-[#0A1633]/45 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={`Filter ${allStudioTools.length} tools in ${categoryMeta.title}...`}
+            className="w-full h-11 pl-10 pr-4 rounded-xl bg-white border border-[#0A1633]/15 text-sm text-[#0A1633] focus:outline-none focus:border-[#C9A227]"
+          />
         </div>
+      </section>
 
-        <AdSlot variant="middle-box" label={t.advertisement} />
-
-        {secondHalf.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-            {secondHalf.map(renderToolCard)}
+      {/* Tools Grid */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-7 sm:py-9">
+        {tools.length === 0 ? (
+          <div className="bg-white rounded-xl border border-[#0A1633]/12 p-8 text-center text-sm text-[#0A1633]/70">
+            No tools matched "{query}" in {categoryMeta.title}.
           </div>
+        ) : (
+          <>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+              {firstHalf.map(renderToolCard)}
+            </div>
+
+            <AdSlot variant="middle-box" label={t.advertisement} />
+
+            {secondHalf.length > 0 && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+                {secondHalf.map(renderToolCard)}
+              </div>
+            )}
+          </>
         )}
       </section>
     </main>
   );
 };
-

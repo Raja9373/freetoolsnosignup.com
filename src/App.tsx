@@ -18,6 +18,7 @@ import {
   type TopCountryConfig,
 } from './studio/topCountries';
 import type { StudioId, StudioTool } from './studio/toolsCatalog';
+import { CATEGORY_BY_ID, type CategoryId } from './studio/categories';
 import type { BlogArticleMeta } from './studio/blog/blogIndex';
 import { SiteHeader } from './studio/components/SiteHeader';
 import { SiteFooter } from './studio/components/SiteFooter';
@@ -75,7 +76,7 @@ const NotFoundPage = lazy(() =>
 type RouteMatch =
   | { type: 'home'; urlLang: LangCode | null; basePath: '/' }
   | { type: 'country'; countryCode: string; urlLang: LangCode | null; basePath: string; isStandaloneRoot: boolean }
-  | { type: 'studio'; studio: StudioId; urlLang: LangCode | null; basePath: string }
+  | { type: 'studio'; studio: CategoryId; urlLang: LangCode | null; basePath: string }
   | { type: 'tool'; slug: string; urlLang: LangCode | null; basePath: string; isBareSlug?: boolean }
   | { type: 'blogIndex'; urlLang: LangCode | null; basePath: '/blog' }
   | { type: 'blogArticle'; slug: string; urlLang: LangCode | null; basePath: string }
@@ -130,17 +131,24 @@ function matchRoute(pathname: string): RouteMatch {
     };
   }
 
-  if (strippedPath === '/pdf-studio' || strippedPath === '/pdf-studio.html') {
-    return { type: 'studio', studio: 'pdf', urlLang, basePath: '/pdf-studio' };
-  }
-  if (strippedPath === '/writing-studio' || strippedPath === '/writing-studio.html') {
-    return { type: 'studio', studio: 'writing', urlLang, basePath: '/writing-studio' };
-  }
-  if (strippedPath === '/gif-studio' || strippedPath === '/gif-studio.html') {
-    return { type: 'studio', studio: 'gif', urlLang, basePath: '/gif-studio' };
-  }
-  if (strippedPath === '/notion-studio' || strippedPath === '/notion-studio.html') {
-    return { type: 'studio', studio: 'notion', urlLang, basePath: '/notion-studio' };
+  const STUDIO_ROUTE_MAP: Record<string, CategoryId> = {
+    '/pdf-studio': 'pdf',
+    '/image-studio': 'image',
+    '/video-studio': 'video',
+    '/gif-studio': 'video',
+    '/audio-studio': 'audio',
+    '/writing-studio': 'writing',
+    '/converter-studio': 'converter',
+    '/calculator-studio': 'calculator',
+    '/dev-studio': 'dev',
+    '/business-studio': 'business',
+    '/notion-studio': 'business',
+    '/fun-studio': 'fun',
+  };
+  const studioKey = strippedPath.replace(/\.html$/, '');
+  if (studioKey in STUDIO_ROUTE_MAP) {
+    const catId = STUDIO_ROUTE_MAP[studioKey];
+    return { type: 'studio', studio: catId, urlLang, basePath: CATEGORY_BY_ID[catId].path };
   }
   if (strippedPath === '/blog' || strippedPath === '/blog.html') {
     return { type: 'blogIndex', urlLang, basePath: '/blog' };
@@ -580,10 +588,10 @@ export default function App() {
       description = activeCountry.seoDescription;
       appName = `freetoolsnosignup.com — ${activeCountry.countryName}`;
     } else if (route.type === 'studio') {
-      const studioInfo = t.studios[route.studio];
-      title = `${studioInfo.title} — ${t.freeBadge} | freetoolsnosignup.com`;
-      description = `${studioInfo.subtitle}. ${studioInfo.description}`;
-      appName = `${studioInfo.title} — freetoolsnosignup.com`;
+      const catInfo = CATEGORY_BY_ID[route.studio];
+      title = `${catInfo.title} — ${t.freeBadge} | freetoolsnosignup.com`;
+      description = `${catInfo.subtitle}. Free browser-based tools with zero signup on freetoolsnosignup.com.`;
+      appName = `${catInfo.title} — freetoolsnosignup.com`;
     } else if (route.type === 'tool' && resolvedToolState?.tool) {
       title = resolvedToolState.seoTitle;
       description = resolvedToolState.seoDescription;
@@ -679,14 +687,22 @@ export default function App() {
   ]);
 
   const handleOpenStudio = useCallback(
-    (studio: StudioId) => {
-      const pathMap: Record<StudioId, string> = {
+    (studio: StudioId | CategoryId) => {
+      const pathMap: Record<StudioId | CategoryId, string> = {
         pdf: '/pdf-studio',
+        image: '/image-studio',
+        video: '/video-studio',
+        gif: '/video-studio',
+        audio: '/audio-studio',
         writing: '/writing-studio',
-        gif: '/gif-studio',
-        notion: '/notion-studio',
+        converter: '/converter-studio',
+        calculator: '/calculator-studio',
+        dev: '/dev-studio',
+        business: '/business-studio',
+        notion: '/business-studio',
+        fun: '/fun-studio',
       };
-      navigate(buildLocalizedPath(pathMap[studio], lang));
+      navigate(buildLocalizedPath(pathMap[studio] || '/pdf-studio', lang));
     },
     [navigate, lang],
   );
