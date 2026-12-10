@@ -1,6 +1,7 @@
 import type { LangCode } from './i18n';
 
 export type StudioId = 'pdf' | 'image' | 'video' | 'audio' | 'writing' | 'converter' | 'calculator' | 'dev' | 'business' | 'fun';
+export type WritingGroup = 'writing' | 'seo' | 'text' | 'social';
 
 export interface StudioTool {
   slug: string;

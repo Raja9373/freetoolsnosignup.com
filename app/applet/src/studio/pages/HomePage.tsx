@@ -214,7 +214,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             {countryHighlight ? countryHighlight.heroTitle : '100% Free Online Tools — No Signup Required'}
           </h1>
           <p className="mt-4 text-base sm:text-lg text-white/75 max-w-2xl mx-auto leading-relaxed">
-            {countryHighlight ? countryHighlight.heroIntro : 'Professional browser-based utilities for PDF, Images, Video, Writing, Converters, Calculators & More.'}
+            {countryHighlight ? countryHighlight.heroIntro : 'Ten focused studios for every daily task - PDFs, Images, Video, Audio, Writing, Converters, Calculators, Developers, Business and Fun - zero signup.'}
           </p>
           {activeCountryLabel && (
             <p className="mt-3 text-sm font-semibold text-[#C9A227] flex items-center justify-center gap-1.5">
