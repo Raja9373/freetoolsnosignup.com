@@ -109,6 +109,10 @@ const toolSlugs = [
   'baby-name-generator', 'pet-name-generator', 'baby-age-calculator', 'pet-age-calculator', 'baby-height-weight-chart', 'pet-food-calculator',
   'color-palette-generator', 'gradient-generator', 'color-contrast-checker', 'image-color-picker', 'random-color-generator', 'hex-to-rgb-converter',
   'remove-extra-spaces', 'find-replace-text',
+  // New 18 Tools Batch (Generators, Global IDs, Languages)
+  'fake-name-generator', 'fake-address-generator', 'fake-company-name-generator', 'random-quote-generator', 'random-date-generator', 'spin-wheel-decision-maker',
+  'global-id-number-checker', 'global-tax-id-checker', 'global-bank-code-checker', 'global-phone-number-checker', 'global-postal-code-checker', 'global-passport-number-checker',
+  'global-language-translator', 'language-detector', 'roman-to-hindi-converter', 'hindi-to-roman-converter', 'text-to-speech-40-langs', 'name-in-different-languages',
 ];
 
 function readBlogSlugsFromIndex() {
