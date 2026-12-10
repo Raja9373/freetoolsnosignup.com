@@ -75,6 +75,29 @@ const toolSlugs = [
   'add-subtitles-to-video', 'auto-subtitle-generator', 'slideshow-maker', 'loop-video', 'add-text-to-video', 'video-translator',
   'heic-to-jpg', 'webp-to-jpg-png', 'epub-to-pdf', 'svg-to-png', 'mov-to-mp4', 'zip-extractor',
   'background-changer', 'photo-enhancer', 'blur-background', 'object-eraser',
+  // New Kapwing-style Video Tools (5)
+  'resize-video-reels', 'add-audio-to-video', 'video-editor-timeline', 'meme-generator-pro', 'add-emoji-to-video',
+  // New Canva Design Tools (6)
+  'youtube-thumbnail-maker', 'poster-maker', 'resume-maker-canva', 'invitation-card-maker', 'logo-maker', 'instagram-post-maker',
+  // New Calculator Tools (6)
+  'age-calculator', 'emi-loan-calculator', 'bmi-calculator', 'percentage-calculator', 'date-calculator', 'gst-tax-calculator',
+  // New QR & Utility Tools (3)
+  'barcode-generator', 'url-shortener-display', 'color-picker-palette',
+  // New 24 Converter Tools (24)
+  'mp3-to-wav', 'wav-to-mp3', 'mp3-to-ogg', 'm4a-to-mp3',
+  'png-to-jpg', 'jpg-to-png', 'bmp-to-jpg', 'tiff-to-jpg',
+  'mp4-to-avi', 'avi-to-mp4', 'mkv-to-mp4', 'webm-to-mp4',
+  'docx-to-txt', 'txt-to-docx', 'xlsx-to-csv', 'csv-to-xlsx',
+  'epub-to-mobi', 'mobi-to-epub', 'pdf-to-epub', 'epub-to-txt',
+  'zip-viewer', 'rar-viewer', '7z-extractor', 'tar-extractor',
+  // New Quillbot Writing Tools (5)
+  'paraphraser-rewriter', 'summarizer', 'translator-pro', 'ai-detector-estimate', 'essay-letter-writer',
+  // New 30 Tools Batch (YouTube, Social, Developer, SEO, Time)
+  'youtube-thumbnail-downloader', 'youtube-title-generator', 'youtube-tag-generator', 'hashtag-generator', 'youtube-channel-id-finder', 'video-duration-calculator',
+  'instagram-caption-generator', 'instagram-bio-generator', 'username-generator', 'stylish-font-generator', 'emoji-picker-copy', 'follower-growth-calculator',
+  'json-formatter', 'base64-encoder-decoder', 'html-minifier', 'css-minifier', 'js-minifier', 'password-strength-uuid-generator',
+  'meta-tag-generator', 'sitemap-generator', 'robots-txt-generator', 'keyword-density-checker', 'backlink-checker', 'website-speed-checker',
+  'stopwatch-online', 'countdown-timer-tool', 'world-clock-tool', 'alarm-clock-tool', 'pomodoro-timer-tool', 'random-name-number-picker',
 ];
 
 function readBlogSlugsFromIndex() {
