@@ -104,6 +104,11 @@ const toolSlugs = [
   'scientific-calculator', 'unit-converter', 'percentage-to-marks-calculator', 'cgpa-to-percentage-calculator', 'table-generator-pahada', 'random-quiz-generator',
   'tic-tac-toe-game', 'memory-game', 'rock-paper-scissors', 'daily-horoscope', 'name-numerology', 'coin-toss-dice-roller',
   'distance-calculator', 'fuel-cost-calculator', 'train-bus-fare-estimator', 'packing-checklist-generator', 'birthday-countdown', 'pincode-ifsc-checker',
+  // New 24 Tools Batch (Food, Pet/Baby, Color/Design, Text)
+  'recipe-finder-ingredients', 'cooking-unit-converter', 'food-calorie-finder', 'meal-planner', 'expiry-date-calculator', 'baby-food-chart',
+  'baby-name-generator', 'pet-name-generator', 'baby-age-calculator', 'pet-age-calculator', 'baby-height-weight-chart', 'pet-food-calculator',
+  'color-palette-generator', 'gradient-generator', 'color-contrast-checker', 'image-color-picker', 'random-color-generator', 'hex-to-rgb-converter',
+  'remove-extra-spaces', 'find-replace-text',
 ];
 
 function readBlogSlugsFromIndex() {
