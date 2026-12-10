@@ -14,6 +14,7 @@ import {
   Shuffle, Instagram, Twitter, Facebook, Linkedin, AtSign, Tags, FileSpreadsheet,
   LayoutTemplate, CheckSquare, CalendarCheck, Clock, CalendarDays, Briefcase, GraduationCap, Wallet,
   Eraser, ZoomIn, Wand2, Camera, UserCheck, FlipHorizontal2, VolumeX,
+  ShieldCheck, FileUser, Receipt,
 } from 'lucide-react';
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -124,6 +125,9 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   UserCheck,
   FlipHorizontal2,
   VolumeX,
+  ShieldCheck,
+  FileUser,
+  Receipt,
 };
 
 export const ToolIcon: React.FC<{ name: string; className?: string }> = ({

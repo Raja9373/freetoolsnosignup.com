@@ -1,4 +1,4 @@
-export type BgRemovalMode = 'local' | 'neural';
+export type BgRemovalMode = 'standard' | 'refine';
 
 export interface BgRemovalResult {
   blob: Blob;
@@ -8,6 +8,9 @@ export interface BgRemovalResult {
   width: number;
   height: number;
   modeUsed: BgRemovalMode;
+  confidence: number;
+  lowConfidence: boolean;
+  warning?: string;
   summary: string;
 }
 
@@ -57,6 +60,9 @@ export interface PassportPhotoResult {
   sheetFilename: string;
   presetLabel: string;
   dimensionsLabel: string;
+  confidence: number;
+  lowConfidence: boolean;
+  centeringWarning?: string;
   summary: string;
 }
 
@@ -122,260 +128,352 @@ function computeSobelEdges(gray: Float32Array, w: number, h: number): Float32Arr
   return edges;
 }
 
-/**
- * Pure Canvas edge-aware foreground segmentation.
- * Works 100% locally offline with zero API keys or external CDN fetches.
- */
-function buildForegroundAlphaMask(
-  srcCanvas: HTMLCanvasElement,
-  sensitivity: number,
-): HTMLCanvasElement {
-  const maxDim = 540;
-  const scale = Math.min(1, maxDim / Math.max(srcCanvas.width, srcCanvas.height));
-  const w = Math.max(24, Math.round(srcCanvas.width * scale));
-  const h = Math.max(24, Math.round(srcCanvas.height * scale));
-
-  const work = document.createElement('canvas');
-  work.width = w;
-  work.height = h;
-  const wCtx = work.getContext('2d');
-  if (!wCtx) throw new Error('Canvas 2D context unavailable.');
-  wCtx.drawImage(srcCanvas, 0, 0, w, h);
-
-  const imgData = wCtx.getImageData(0, 0, w, h);
-  const data = imgData.data;
-  const total = w * h;
-  const gray = new Float32Array(total);
-  for (let i = 0; i < total; i++) {
-    const p = i * 4;
-    gray[i] = 0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2];
-  }
-  const edges = computeSobelEdges(gray, w, h);
-
-  // Sample border ring colors (top, left, right, upper corners)
-  const samples: [number, number, number][] = [];
-  const stepX = Math.max(1, Math.floor(w / 24));
-  const stepY = Math.max(1, Math.floor(h / 24));
-  for (let x = 0; x < w; x += stepX) {
-    const top = x * 4;
-    samples.push([data[top], data[top + 1], data[top + 2]]);
-    const bot = ((h - 1) * w + x) * 4;
-    samples.push([data[bot], data[bot + 1], data[bot + 2]]);
-  }
-  for (let y = 0; y < h; y += stepY) {
-    const left = (y * w) * 4;
-    samples.push([data[left], data[left + 1], data[left + 2]]);
-    const right = (y * w + (w - 1)) * 4;
-    samples.push([data[right], data[right + 1], data[right + 2]]);
-  }
-
-  // Median-like centroid + adaptive clusters from border samples (top 3 clusters)
-  const clusters: [number, number, number][] = [];
-  for (const s of samples) {
-    const near = clusters.some(
-      (c) => Math.hypot(c[0] - s[0], c[1] - s[1], c[2] - s[2]) < 36,
-    );
-    if (!near && clusters.length < 6) clusters.push(s);
-  }
-  if (!clusters.length) clusters.push([255, 255, 255]);
-
-  const colorTol = 26 + (sensitivity / 100) * 68; // ~26..94
-  const stepTol = 14 + (sensitivity / 100) * 28;
-  const edgeBarrier = 42 + (100 - sensitivity) * 0.45;
-
-  const isBg = new Uint8Array(total);
-  const visited = new Uint8Array(total);
-  const queue = new Int32Array(total);
-  let head = 0;
-  let tail = 0;
-
-  const pushBorder = (idx: number) => {
-    if (visited[idx]) return;
-    visited[idx] = 1;
-    const p = idx * 4;
-    const minDist = clusters.reduce(
-      (best, c) =>
-        Math.min(best, Math.hypot(data[p] - c[0], data[p + 1] - c[1], data[p + 2] - c[2])),
-      999,
-    );
-    if (minDist <= colorTol * 1.15) {
-      isBg[idx] = 1;
-      queue[tail++] = idx;
-    }
-  };
-
-  for (let x = 0; x < w; x++) {
-    pushBorder(x);
-    pushBorder((h - 1) * w + x);
-  }
-  for (let y = 0; y < h; y++) {
-    pushBorder(y * w);
-    pushBorder(y * w + (w - 1));
-  }
-
-  const dirs = [-1, 1, -w, w];
-  while (head < tail) {
-    const curr = queue[head++];
-    const cx = curr % w;
-    const cy = (curr - cx) / w;
-    const cp = curr * 4;
-
-    for (let d = 0; d < 4; d++) {
-      const nx = cx + (d === 0 ? -1 : d === 1 ? 1 : 0);
-      const ny = cy + (d === 2 ? -1 : d === 3 ? 1 : 0);
-      if (nx < 0 || nx >= w || ny < 0 || ny >= h) continue;
-      const nIdx = curr + dirs[d];
-      if (visited[nIdx]) continue;
-      if (edges[nIdx] > edgeBarrier) continue;
-
-      const np = nIdx * 4;
-      const localDiff = Math.hypot(
-        data[np] - data[cp],
-        data[np + 1] - data[cp + 1],
-        data[np + 2] - data[cp + 2],
-      );
-      if (localDiff > stepTol) continue;
-
-      const clusterDist = clusters.reduce(
-        (best, c) =>
-          Math.min(best, Math.hypot(data[np] - c[0], data[np + 1] - c[1], data[np + 2] - c[2])),
-        999,
-      );
-      if (clusterDist <= colorTol) {
-        visited[nIdx] = 1;
-        isBg[nIdx] = 1;
-        queue[tail++] = nIdx;
-      }
-    }
-  }
-
-  // Build soft-feathered alpha mask canvas
-  const alpha = new Uint8ClampedArray(total);
-  for (let i = 0; i < total; i++) {
-    alpha[i] = isBg[i] ? 0 : 255;
-  }
-
-  // Smooth 3x3 matte feathering along boundary
-  const feathered = new Uint8ClampedArray(total);
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const idx = y * w + x;
-      if (x === 0 || y === 0 || x === w - 1 || y === h - 1) {
-        feathered[idx] = alpha[idx];
-        continue;
-      }
-      let sum = 0;
-      for (let ky = -1; ky <= 1; ky++) {
-        for (let kx = -1; kx <= 1; kx++) {
-          sum += alpha[(y + ky) * w + (x + kx)];
-        }
-      }
-      const avg = sum / 9;
-      if (alpha[idx] === 0 && avg < 110) feathered[idx] = 0;
-      else if (alpha[idx] === 255 && avg > 205) feathered[idx] = 255;
-      else feathered[idx] = Math.round(avg);
-    }
-  }
-
-  const maskCanvas = document.createElement('canvas');
-  maskCanvas.width = w;
-  maskCanvas.height = h;
-  const mCtx = maskCanvas.getContext('2d');
-  if (!mCtx) throw new Error('Mask canvas unavailable.');
-  const maskData = mCtx.createImageData(w, h);
-  for (let i = 0; i < total; i++) {
-    const p = i * 4;
-    maskData.data[p] = 255;
-    maskData.data[p + 1] = 255;
-    maskData.data[p + 2] = 255;
-    maskData.data[p + 3] = feathered[i];
-  }
-  mCtx.putImageData(maskData, 0, 0);
-
-  const fullMask = document.createElement('canvas');
-  fullMask.width = srcCanvas.width;
-  fullMask.height = srcCanvas.height;
-  const fCtx = fullMask.getContext('2d');
-  if (!fCtx) throw new Error('Full mask canvas unavailable.');
-  fCtx.imageSmoothingEnabled = true;
-  fCtx.imageSmoothingQuality = 'high';
-  fCtx.drawImage(maskCanvas, 0, 0, srcCanvas.width, srcCanvas.height);
-  return fullMask;
+function blobToImage(blob: Blob): Promise<{ img: HTMLImageElement; url: string }> {
+  const url = URL.createObjectURL(blob);
+  return new Promise((resolve, reject) => {
+    const el = new Image();
+    el.onload = () => resolve({ img: el, url });
+    el.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('Failed to decode AI segmentation mask image.'));
+    };
+    el.src = url;
+  });
 }
 
-async function applyLocalSegmentation(
-  img: HTMLImageElement,
-  sensitivity: number,
-): Promise<HTMLCanvasElement> {
-  const w = img.naturalWidth || 640;
-  const h = img.naturalHeight || 480;
-  const srcCanvas = document.createElement('canvas');
-  srcCanvas.width = w;
-  srcCanvas.height = h;
-  const sCtx = srcCanvas.getContext('2d');
-  if (!sCtx) throw new Error('Canvas unavailable.');
-  sCtx.drawImage(img, 0, 0, w, h);
+interface AiSegmentationMetrics {
+  confidence: number;
+  lowConfidence: boolean;
+  warning?: string;
+  centeringWarning?: string;
+  bbox: { minX: number; minY: number; maxX: number; maxY: number } | null;
+}
 
-  const mask = buildForegroundAlphaMask(srcCanvas, sensitivity);
-  const out = document.createElement('canvas');
-  out.width = w;
-  out.height = h;
-  const oCtx = out.getContext('2d');
-  if (!oCtx) throw new Error('Output canvas unavailable.');
-  oCtx.drawImage(srcCanvas, 0, 0);
-  oCtx.globalCompositeOperation = 'destination-in';
-  oCtx.drawImage(mask, 0, 0);
-  oCtx.globalCompositeOperation = 'source-over';
-  return out;
+/**
+ * Runs real neural person/foreground segmentation via @imgly/background-removal
+ * in browser (WebAssembly/ONNX), then applies 2-3px Gaussian alpha feathering,
+ * hair edge smoothing, white-fringe color decontamination, and confidence scoring.
+ */
+async function segmentWithBrowserAi(
+  file: File,
+  srcImg: HTMLImageElement,
+  options: {
+    sensitivity: number;
+    refineEdges: boolean;
+    onProgress?: (stage: string, pct: number) => void;
+  },
+): Promise<{ canvas: HTMLCanvasElement; metrics: AiSegmentationMetrics }> {
+  const w = srcImg.naturalWidth || 640;
+  const h = srcImg.naturalHeight || 480;
+  const sensitivity = Math.max(15, Math.min(85, options.sensitivity));
+  const model = options.refineEdges ? 'isnet_fp16' : 'isnet_quint8';
+
+  const mod = await import('@imgly/background-removal');
+  const removeBackgroundFn = mod.removeBackground;
+  if (typeof removeBackgroundFn !== 'function') {
+    throw new Error('AI person segmentation module failed to load.');
+  }
+
+  let neuralBlob: Blob;
+  try {
+    neuralBlob = await Promise.race<Blob>([
+      removeBackgroundFn(file, {
+        model,
+        rescale: true,
+        output: { format: 'image/png', quality: 1 },
+        progress: (key: string, current: number, total: number) => {
+          if (options.onProgress && total > 0) {
+            const pct = Math.max(1, Math.min(99, Math.round((current / total) * 100)));
+            const label = key.includes('fetch') ? 'Loading AI segmentation model' : 'Segmenting person & hair';
+            options.onProgress(label, pct);
+          }
+        },
+      }),
+      new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error('AI segmentation took too long. Please retry with a smaller or clearer image.')), 90000),
+      ),
+    ]);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : 'AI segmentation failed.';
+    throw new Error(
+      `AI person segmentation could not complete (${msg}). Ensure your browser supports WebAssembly and try a clear photo with plain lighting.`,
+    );
+  }
+
+  const { img: aiMaskImg, url: aiMaskUrl } = await blobToImage(neuralBlob);
+  try {
+    // Draw original source pixels
+    const srcCanvas = document.createElement('canvas');
+    srcCanvas.width = w;
+    srcCanvas.height = h;
+    const sCtx = srcCanvas.getContext('2d');
+    if (!sCtx) throw new Error('Canvas 2D context unavailable.');
+    sCtx.drawImage(srcImg, 0, 0, w, h);
+    const srcPixels = sCtx.getImageData(0, 0, w, h).data;
+
+    // Draw raw AI cutout pixels aligned to full source dimensions
+    const outCanvas = document.createElement('canvas');
+    outCanvas.width = w;
+    outCanvas.height = h;
+    const oCtx = outCanvas.getContext('2d');
+    if (!oCtx) throw new Error('Output canvas 2D context unavailable.');
+    oCtx.imageSmoothingEnabled = true;
+    oCtx.imageSmoothingQuality = 'high';
+    oCtx.drawImage(aiMaskImg, 0, 0, w, h);
+
+    const outImgData = oCtx.getImageData(0, 0, w, h);
+    const outData = outImgData.data;
+    const total = w * h;
+
+    // Estimate average outer background color from low-alpha perimeter pixels for white-fringe decontamination
+    let bgR = 240;
+    let bgG = 240;
+    let bgB = 240;
+    let bgSamples = 0;
+    let bgRSum = 0;
+    let bgGSum = 0;
+    let bgBSum = 0;
+    const sampleStep = Math.max(1, Math.floor(total / 12000));
+    for (let i = 0; i < total; i += sampleStep) {
+      const p = i * 4;
+      if (outData[p + 3] < 20) {
+        bgRSum += srcPixels[p];
+        bgGSum += srcPixels[p + 1];
+        bgBSum += srcPixels[p + 2];
+        bgSamples++;
+      }
+    }
+    if (bgSamples > 12) {
+      bgR = bgRSum / bgSamples;
+      bgG = bgGSum / bgSamples;
+      bgB = bgBSum / bgSamples;
+    }
+
+    // 1. Sensitivity adjustment on AI alpha matte (never eats opaque interior pixels >= 248)
+    const trimDelta = (sensitivity - 48) * 1.15;
+    const rawAlpha = new Uint8ClampedArray(total);
+    for (let i = 0; i < total; i++) {
+      const a = outData[i * 4 + 3];
+      if (a <= 4) {
+        rawAlpha[i] = 0;
+      } else if (a >= 248) {
+        rawAlpha[i] = 255;
+      } else {
+        const adjusted = a - trimDelta * (1 - a / 255);
+        rawAlpha[i] = Math.max(0, Math.min(255, Math.round(adjusted)));
+      }
+    }
+
+    // 2. Separable 2-3px Gaussian feathering & hair edge smoothing strictly along edge transition band
+    const radius = options.refineEdges ? 3 : 2;
+    const kernel = radius === 3 ? [1, 4, 9, 14, 9, 4, 1] : [1, 4, 6, 4, 1];
+    const kSum = kernel.reduce((acc, v) => acc + v, 0);
+
+    const horiz = new Float32Array(total);
+    for (let y = 0; y < h; y++) {
+      const row = y * w;
+      for (let x = 0; x < w; x++) {
+        const a0 = rawAlpha[row + x];
+        // Fast path for deep solid interior or clear exterior
+        if (
+          x > radius &&
+          x < w - radius - 1 &&
+          ((a0 === 255 && rawAlpha[row + x - radius] === 255 && rawAlpha[row + x + radius] === 255) ||
+            (a0 === 0 && rawAlpha[row + x - radius] === 0 && rawAlpha[row + x + radius] === 0))
+        ) {
+          horiz[row + x] = a0;
+          continue;
+        }
+        let acc = 0;
+        for (let k = -radius; k <= radius; k++) {
+          const xx = Math.max(0, Math.min(w - 1, x + k));
+          acc += rawAlpha[row + xx] * kernel[k + radius];
+        }
+        horiz[row + x] = acc / kSum;
+      }
+    }
+
+    const smoothedAlpha = new Uint8ClampedArray(total);
+    for (let y = 0; y < h; y++) {
+      const row = y * w;
+      for (let x = 0; x < w; x++) {
+        const idx = row + x;
+        const a0 = rawAlpha[idx];
+        if (
+          y > radius &&
+          y < h - radius - 1 &&
+          ((a0 === 255 && horiz[(y - radius) * w + x] === 255 && horiz[(y + radius) * w + x] === 255) ||
+            (a0 === 0 && horiz[(y - radius) * w + x] === 0 && horiz[(y + radius) * w + x] === 0))
+        ) {
+          smoothedAlpha[idx] = a0;
+          continue;
+        }
+        let acc = 0;
+        for (let k = -radius; k <= radius; k++) {
+          const yy = Math.max(0, Math.min(h - 1, y + k));
+          acc += horiz[yy * w + x] * kernel[k + radius];
+        }
+        const blurred = acc / kSum;
+        if (a0 === 255 && blurred > 238) smoothedAlpha[idx] = 255;
+        else if (a0 === 0 && blurred < 14) smoothedAlpha[idx] = 0;
+        else smoothedAlpha[idx] = Math.max(0, Math.min(255, Math.round(blurred)));
+      }
+    }
+
+    // 3. Apply refined alpha + edge color decontamination (removes white/gray hair fringe)
+    // and collect quality/confidence + bounding box metrics
+    let fgCount = 0;
+    let uncertainCount = 0;
+    let topSideBorderLeak = 0;
+    let topSideBorderTotal = 0;
+    let minX = w;
+    let minY = h;
+    let maxX = -1;
+    let maxY = -1;
+
+    for (let y = 0; y < h; y++) {
+      const row = y * w;
+      for (let x = 0; x < w; x++) {
+        const idx = row + x;
+        const p = idx * 4;
+        const a = smoothedAlpha[idx];
+
+        if (y < 2 || x < 2 || x >= w - 2) {
+          topSideBorderTotal++;
+          if (a > 128) topSideBorderLeak++;
+        }
+
+        if (a >= 128) {
+          fgCount++;
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+        if (a > 24 && a < 220) {
+          uncertainCount++;
+        }
+
+        if (a === 0) {
+          outData[p] = 0;
+          outData[p + 1] = 0;
+          outData[p + 2] = 0;
+          outData[p + 3] = 0;
+        } else if (a >= 245) {
+          outData[p] = srcPixels[p];
+          outData[p + 1] = srcPixels[p + 1];
+          outData[p + 2] = srcPixels[p + 2];
+          outData[p + 3] = a;
+        } else {
+          // Edge decontamination: strip background color spill from semi-transparent hair/boundary pixels
+          const alphaNorm = a / 255;
+          const inv = 1 - alphaNorm;
+          const denom = Math.max(0.32, alphaNorm);
+          const sr = srcPixels[p];
+          const sg = srcPixels[p + 1];
+          const sb = srcPixels[p + 2];
+          const cleanR = Math.max(0, Math.min(255, Math.round((sr - inv * bgR) / denom)));
+          const cleanG = Math.max(0, Math.min(255, Math.round((sg - inv * bgG) / denom)));
+          const cleanB = Math.max(0, Math.min(255, Math.round((sb - inv * bgB) / denom)));
+          // Blend gently with original so skin/hair tones stay natural
+          const blend = 0.72;
+          outData[p] = Math.round(sr * (1 - blend) + cleanR * blend);
+          outData[p + 1] = Math.round(sg * (1 - blend) + cleanG * blend);
+          outData[p + 2] = Math.round(sb * (1 - blend) + cleanB * blend);
+          outData[p + 3] = a;
+        }
+      }
+    }
+
+    oCtx.putImageData(outImgData, 0, 0);
+
+    // 4. Compute real segmentation confidence score (0-100)
+    const fgRatio = fgCount / Math.max(1, total);
+    const uncertainRatio = uncertainCount / Math.max(1, fgCount + 1);
+    const borderLeakRatio = topSideBorderLeak / Math.max(1, topSideBorderTotal);
+
+    let score = 96;
+    if (fgRatio < 0.03) score -= 45;
+    else if (fgRatio < 0.08) score -= 18;
+    else if (fgRatio > 0.88) score -= 35;
+    else if (fgRatio > 0.78) score -= 12;
+
+    if (uncertainRatio > 0.35) score -= 32;
+    else if (uncertainRatio > 0.2) score -= 16;
+    else if (uncertainRatio > 0.1) score -= 6;
+
+    if (borderLeakRatio > 0.45) score -= 24;
+    else if (borderLeakRatio > 0.25) score -= 10;
+
+    if (options.refineEdges) score += 3;
+
+    const confidence = Math.max(18, Math.min(99, Math.round(score)));
+    const lowConfidence = confidence < 70;
+    const warning = lowConfidence
+      ? 'Low confidence, try clearer photo with plain background'
+      : undefined;
+
+    const bbox = maxX >= minX && maxY >= minY ? { minX, minY, maxX, maxY } : null;
+    let centeringWarning: string | undefined;
+    if (!bbox || fgRatio < 0.04) {
+      centeringWarning = 'Subject not clearly detected. Use a front-facing photo with clear lighting and plain background.';
+    } else {
+      const subjectCenterX = ((bbox.minX + bbox.maxX) / 2) / w;
+      const subjectWidthRatio = (bbox.maxX - bbox.minX) / w;
+      if (Math.abs(subjectCenterX - 0.5) > 0.14 || bbox.minX <= 1 || bbox.maxX >= w - 2) {
+        centeringWarning = 'Face/shoulders look off-center or cropped. Ensure a front-facing photo with ears visible and face centered.';
+      } else if (subjectWidthRatio < 0.24) {
+        centeringWarning = 'Subject is quite far from the camera. Step closer with face centered and ears visible for best passport framing.';
+      }
+    }
+
+    return {
+      canvas: outCanvas,
+      metrics: {
+        confidence,
+        lowConfidence,
+        warning,
+        centeringWarning,
+        bbox,
+      },
+    };
+  } finally {
+    URL.revokeObjectURL(aiMaskUrl);
+  }
 }
 
 // =============================================================================
-// 1. BACKGROUND REMOVER (GIF & VIDEO STUDIO)
+// 1. BACKGROUND REMOVER (IMAGE STUDIO)
 // =============================================================================
 export async function removeBackgroundBrowser(
   file: File,
-  options: { sensitivity?: number; mode?: BgRemovalMode } = {},
+  options: {
+    sensitivity?: number;
+    mode?: BgRemovalMode;
+    onProgress?: (stage: string, pct: number) => void;
+  } = {},
 ): Promise<BgRemovalResult> {
   const { img, url: originalUrl } = await loadImageFromFile(file);
   const baseName = file.name.replace(/\.[^.]+$/, '') || 'photo';
   const w = img.naturalWidth || 640;
   const h = img.naturalHeight || 480;
   const sensitivity = options.sensitivity ?? 48;
-  const requestedMode = options.mode ?? 'neural';
+  const modeUsed: BgRemovalMode = options.mode ?? 'standard';
+  const refineEdges = modeUsed === 'refine';
 
-  if (requestedMode === 'neural') {
-    try {
-      const mod = await import('@imgly/background-removal');
-      const removeBackgroundFn = mod.removeBackground;
-      if (typeof removeBackgroundFn === 'function') {
-        const neuralBlob = await Promise.race<Blob>([
-          removeBackgroundFn(file, {
-            output: { format: 'image/png', quality: 0.95 },
-          }),
-          new Promise<never>((_, reject) =>
-            setTimeout(() => reject(new Error('Neural segmentation timed out')), 14000),
-          ),
-        ]);
-        const previewUrl = URL.createObjectURL(neuralBlob);
-        return {
-          blob: neuralBlob,
-          filename: `${baseName}-no-bg.png`,
-          previewUrl,
-          originalUrl,
-          width: w,
-          height: h,
-          modeUsed: 'neural',
-          summary: `Browser version (WebAssembly segmentation): Removed background locally (${w}×${h}px PNG, zero server upload).`,
-        };
-      }
-    } catch {
-      // Fall back cleanly to instant offline HTML5 Canvas segmentation
-    }
-  }
+  const { canvas, metrics } = await segmentWithBrowserAi(file, img, {
+    sensitivity,
+    refineEdges,
+    onProgress: options.onProgress,
+  });
 
-  const cutCanvas = await applyLocalSegmentation(img, sensitivity);
-  const pngBlob = await canvasToPngBlob(cutCanvas);
+  const pngBlob = await canvasToPngBlob(canvas);
   const previewUrl = URL.createObjectURL(pngBlob);
+
+  const summary = metrics.lowConfidence
+    ? `AI Person Segmentation (${metrics.confidence}% confidence): Low confidence, try clearer photo with plain background.`
+    : `AI Person Segmentation (${metrics.confidence}% confidence${refineEdges ? ', Refined HD Edges' : ''}): Removed background locally at ${w}×${h}px with 2–3px edge feathering.`;
+
   return {
     blob: pngBlob,
     filename: `${baseName}-no-bg.png`,
@@ -383,8 +481,11 @@ export async function removeBackgroundBrowser(
     originalUrl,
     width: w,
     height: h,
-    modeUsed: 'local',
-    summary: `Browser version (Instant Canvas segmentation): Removed background cleanly at ${w}×${h}px. Adjust sensitivity if fine edges need more or less trim.`,
+    modeUsed,
+    confidence: metrics.confidence,
+    lowConfidence: metrics.lowConfidence,
+    warning: metrics.warning,
+    summary,
   };
 }
 
@@ -721,6 +822,9 @@ export async function generatePassportPhotosBrowser(
     preset?: PassportSizePreset;
     whiteBackground?: boolean;
     verticalOffset?: number;
+    sensitivity?: number;
+    refineEdges?: boolean;
+    onProgress?: (stage: string, pct: number) => void;
   } = {},
 ): Promise<PassportPhotoResult> {
   const { img, url: tempUrl } = await loadImageFromFile(file);
@@ -731,10 +835,15 @@ export async function generatePassportPhotosBrowser(
     const spec = PASSPORT_SPECS[preset];
     const baseName = file.name.replace(/\.[^.]+$/, '') || 'passport';
 
-    // Optionally apply local foreground segmentation & composite on clean white #FFFFFF backdrop
+    // Run shared AI person segmentation so white shirts/collars remain intact and hair/shoulders are cleanly separated
+    const { canvas: cutCanvas, metrics } = await segmentWithBrowserAi(file, img, {
+      sensitivity: options.sensitivity ?? 48,
+      refineEdges: Boolean(options.refineEdges),
+      onProgress: options.onProgress,
+    });
+
     let sourceCanvas: HTMLCanvasElement;
     if (whiteBg) {
-      const cutCanvas = await applyLocalSegmentation(img, 42);
       sourceCanvas = document.createElement('canvas');
       sourceCanvas.width = cutCanvas.width;
       sourceCanvas.height = cutCanvas.height;
@@ -752,7 +861,7 @@ export async function generatePassportPhotosBrowser(
       sCtx.drawImage(img, 0, 0);
     }
 
-    // Center-crop / cover into exact passport dimensions with headroom alignment
+    // Center-crop / cover into exact passport dimensions using detected subject bounding box for proper headroom
     const singleCanvas = document.createElement('canvas');
     singleCanvas.width = spec.widthPx;
     singleCanvas.height = spec.heightPx;
@@ -763,20 +872,27 @@ export async function generatePassportPhotosBrowser(
 
     const srcRatio = sourceCanvas.width / Math.max(1, sourceCanvas.height);
     const dstRatio = spec.widthPx / spec.heightPx;
-    let sx = 0,
-      sy = 0,
-      sw = sourceCanvas.width,
-      sh = sourceCanvas.height;
+    let sx = 0;
+    let sy = 0;
+    let sw = sourceCanvas.width;
+    let sh = sourceCanvas.height;
+
+    const bboxCenterX = metrics.bbox
+      ? (metrics.bbox.minX + metrics.bbox.maxX) / 2
+      : sourceCanvas.width / 2;
 
     if (srcRatio > dstRatio) {
       sw = Math.round(sourceCanvas.height * dstRatio);
-      sx = Math.round((sourceCanvas.width - sw) / 2);
+      sx = Math.max(0, Math.min(sourceCanvas.width - sw, Math.round(bboxCenterX - sw / 2)));
+      const shiftPx = Math.round((verticalOffset / 100) * sh);
+      sy = Math.max(0, Math.min(sourceCanvas.height - sh, shiftPx));
     } else {
       sh = Math.round(sourceCanvas.width / dstRatio);
-      // Slight upward bias (35% from top instead of 50%) keeps head & shoulders well framed
-      const baseY = Math.round((sourceCanvas.height - sh) * 0.25);
+      const topAnchor = metrics.bbox
+        ? Math.max(0, metrics.bbox.minY - Math.round(sh * 0.1))
+        : Math.round((sourceCanvas.height - sh) * 0.22);
       const shiftPx = Math.round((verticalOffset / 100) * sh);
-      sy = Math.max(0, Math.min(sourceCanvas.height - sh, baseY + shiftPx));
+      sy = Math.max(0, Math.min(sourceCanvas.height - sh, topAnchor + shiftPx));
     }
 
     pCtx.imageSmoothingEnabled = true;
@@ -854,13 +970,17 @@ export async function generatePassportPhotosBrowser(
     shCtx.fillStyle = '#6B7280';
     shCtx.font = '18px Arial, sans-serif';
     shCtx.fillText(
-      'Print at 100% scale (4×6 in / A6) — freetoolsnosignup.com Notion Studio',
+      'Print at 100% scale (4×6 in / A6) — freetoolsnosignup.com Image Studio',
       sheetW / 2,
       sheetH - 36,
     );
 
     const sheetBlob = await canvasToPngBlob(sheetCanvas);
     const sheetUrl = URL.createObjectURL(sheetBlob);
+
+    const summary = metrics.lowConfidence
+      ? `AI Passport Cutout (${metrics.confidence}% confidence): Low confidence — try photo with plain background, face clear, good light.`
+      : `Created ${spec.label} passport cutout${whiteBg ? ' on pure white #FFFFFF studio background' : ''} (${metrics.confidence}% AI confidence) plus 4-photo printable layout sheet.`;
 
     return {
       singleBlob,
@@ -871,7 +991,10 @@ export async function generatePassportPhotosBrowser(
       sheetFilename: `${baseName}-${preset}-4photo-sheet.png`,
       presetLabel: spec.label,
       dimensionsLabel: `${spec.widthPx}×${spec.heightPx} px (${spec.mmLabel})`,
-      summary: `Created ${spec.label} passport cutout${whiteBg ? ' on white studio background' : ''} plus a 4-photo printable layout sheet.`,
+      confidence: metrics.confidence,
+      lowConfidence: metrics.lowConfidence,
+      centeringWarning: metrics.centeringWarning || metrics.warning,
+      summary,
     };
   } finally {
     URL.revokeObjectURL(tempUrl);

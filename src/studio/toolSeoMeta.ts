@@ -37,6 +37,16 @@ export const TOOL_KEYWORDS_MAP: Record<string, [string, string, string, string, 
   'passport-photo-maker': ['passport photo maker', '35x45mm photo crop', '2x2 passport picture', 'visa photo printable sheet', 'free id photo maker'],
   'notion-template-generator': ['notion template generator', 'free notion templates', 'export notion markdown', 'weekly hub template', 'notion creator free'],
   'resume-template-maker': ['resume template maker', 'free cv builder', 'markdown resume maker', 'modern resume generator', 'printable resume free'],
+  'pdf-editor-online': ['pdf editor online', 'edit pdf free', 'add text signature pdf', 'highlight delete rotate pdf pages', 'pdf editor no signup'],
+  'ai-content-detector': ['ai content detector', 'ai text checker free', 'check chatgpt essay', 'perplexity burstiness scanner', 'ai detector no signup'],
+  'ai-humanizer': ['ai humanizer', 'humanize ai text free', 'make ai sound human', 'rewrite ai draft', 'ai humanizer no signup'],
+  'resume-builder-pro': ['resume builder pro', 'free resume maker pdf', '3 resume templates', '1 page cv builder', 'resume builder no signup'],
+  'invoice-generator-pro-gst': ['gst invoice generator pro', 'free gst bill maker', 'cgst sgst igst invoice pdf', 'tax invoice template', 'invoice generator no signup'],
+  'ai-image-generator': ['ai image generator', 'free ai art maker', 'text to image online', 'realistic anime 3d art', 'ai generator no signup'],
+  'image-upscaler-pro': ['image upscaler pro', 'upscale photo 2x 4x', 'before after slider upscaler', 'sharpen blurry image', 'upscale jpg no signup'],
+  'thumbnail-maker-pro': ['thumbnail maker pro', '1280x720 thumbnail maker', 'add shapes emoji text thumbnail', 'youtube thumbnail design', 'thumbnail maker no signup'],
+  'hashtag-generator-pro': ['hashtag generator pro', 'instagram youtube tiktok hashtags', '20 niche hashtag categories', 'viral hashtags free', 'hashtag generator no signup'],
+  'youtube-thumbnail-maker-pro': ['youtube thumbnail maker pro', '5 youtube thumbnail templates', 'gaming tech vlog thumbnails', '1280x720 jpg export', 'youtube thumbnail no signup'],
 };
 
 const LOCALE_FREE_WORDS: Record<LangCode, { free: string; online: string; noSignup: string; noWatermark: string }> = {

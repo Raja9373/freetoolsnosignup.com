@@ -46,6 +46,20 @@ import { ToolIcon } from '../components/ToolIcon';
 import { AdSlot } from '../components/AdSlot';
 import { BlogCoverPicture } from '../components/BlogCoverPicture';
 import { UniversalToolRunner } from '../components/UniversalToolRunner';
+import {
+  PdfEditorOnlineTool,
+  AiContentDetectorTool,
+  AiHumanizerTool,
+  ResumeBuilderProTool,
+  InvoiceGeneratorProTool,
+} from '../components/batch1';
+import {
+  AiImageGeneratorTool,
+  ImageUpscalerProTool,
+  ThumbnailMakerProTool,
+  HashtagGeneratorProTool,
+  YoutubeThumbnailMakerProTool,
+} from '../components/batch2';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -174,9 +188,12 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
   const [copied, setCopied] = useState(false);
 
   // Browser AI Image & TTS upgrade states
-  const [bgMode, setBgMode] = useState<BgRemovalMode>('neural');
+  const [bgMode, setBgMode] = useState<BgRemovalMode>('standard');
   const [bgSensitivity, setBgSensitivity] = useState(48);
-  const [bgPreviewChoice, setBgPreviewChoice] = useState<'transparent' | 'white' | 'custom'>('transparent');
+  const [bgConfidence, setBgConfidence] = useState<number | null>(null);
+  const [bgWarning, setBgWarning] = useState<string | null>(null);
+  const [bgProgressLabel, setBgProgressLabel] = useState<string | null>(null);
+  const [bgPreviewChoice, setBgPreviewChoice] = useState<'transparent' | 'white' | 'black' | 'green' | 'custom'>('transparent');
   const [bgPreviewColor, setBgPreviewColor] = useState('#0A1633');
   const [sharpenAmount, setSharpenAmount] = useState(55);
   const [originalCompareUrl, setOriginalCompareUrl] = useState<string | null>(null);
@@ -240,6 +257,9 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
       if (prev) URL.revokeObjectURL(prev.originalUrl);
       return null;
     });
+    setBgConfidence(null);
+    setBgWarning(null);
+    setBgProgressLabel(null);
     setBgPreviewChoice('transparent');
     setCompareSplit(50);
     setTtsLang(lang);
@@ -362,6 +382,9 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
     setOriginalCompareUrl(null);
     setPassportResult(null);
     setPromptResult(null);
+    setBgConfidence(null);
+    setBgWarning(null);
+    setBgProgressLabel(null);
     if (fileInputRef.current) fileInputRef.current.value = '';
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
@@ -382,8 +405,10 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
     });
   };
 
-  const handleProcess = async () => {
+  const handleProcess = async (modeOverride?: BgRemovalMode) => {
     setError(null);
+    setBgWarning(null);
+    setBgProgressLabel(null);
     setIsProcessing(true);
     try {
       if (tool.studio === 'pdf') {
@@ -432,20 +457,27 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
         setOriginalCompareUrl(null);
 
         if (tool.slug === 'background-remover') {
+          const activeMode = modeOverride ?? bgMode;
+          if (modeOverride) setBgMode(modeOverride);
           const res = await aiImg.removeBackgroundBrowser(files[0], {
             sensitivity: bgSensitivity,
-            mode: bgMode,
+            mode: activeMode,
+            onProgress: (stage, pct) => setBgProgressLabel(`${stage} (${pct}%)`),
           });
+          setBgProgressLabel(null);
           setDownloadBlob(res.blob);
           setDownloadFilename(res.filename);
           setPreviewUrl(res.previewUrl);
           setPreviewKind('image');
           setOriginalCompareUrl(res.originalUrl);
+          setBgConfidence(res.confidence);
+          setBgWarning(res.warning || null);
           setOutputText('');
           setMetrics([
-            { label: 'Engine', value: res.modeUsed === 'neural' ? 'WebAssembly AI' : 'Instant Canvas' },
+            { label: 'AI Model', value: res.modeUsed === 'refine' ? 'ISNet HD Refine' : 'ISNet Person AI' },
+            { label: 'Confidence', value: `${res.confidence}%` },
             { label: 'Dimensions', value: `${res.width}×${res.height}` },
-            { label: 'Format', value: 'Transparent PNG' },
+            { label: 'Edge Feather', value: res.modeUsed === 'refine' ? '3px Smooth' : '2px Smooth' },
           ]);
           setSummary(res.summary);
         } else if (tool.slug === 'image-upscaler') {
@@ -500,15 +532,22 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
             preset: passportPreset,
             whiteBackground: passportWhiteBg,
             verticalOffset: passportOffset,
+            sensitivity: bgSensitivity,
+            refineEdges: bgMode === 'refine',
+            onProgress: (stage, pct) => setBgProgressLabel(`${stage} (${pct}%)`),
           });
+          setBgProgressLabel(null);
           setPassportResult(res);
           setPreviewUrl(null);
           setPreviewKind(null);
           setDownloadBlob(res.sheetBlob);
           setDownloadFilename(res.sheetFilename);
+          setBgConfidence(res.confidence);
+          setBgWarning(res.centeringWarning || null);
           setOutputText('');
           setMetrics([
             { label: 'Photo Size', value: res.presetLabel.split(' ')[0] + ' ' + (res.presetLabel.split(' ')[1] || '') },
+            { label: 'AI Confidence', value: `${res.confidence}%` },
             { label: 'Resolution', value: res.dimensionsLabel.split(' ')[0] },
             { label: 'Print Layout', value: '4 Photos / Sheet' },
           ]);
@@ -925,7 +964,27 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
 
       {/* Main Tool Card */}
       <section className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
-        {universalSpec ? (
+        {tool.slug === 'pdf-editor-online' ? (
+          <PdfEditorOnlineTool />
+        ) : tool.slug === 'ai-content-detector' ? (
+          <AiContentDetectorTool />
+        ) : tool.slug === 'ai-humanizer' ? (
+          <AiHumanizerTool />
+        ) : tool.slug === 'resume-builder-pro' ? (
+          <ResumeBuilderProTool />
+        ) : tool.slug === 'invoice-generator-pro-gst' ? (
+          <InvoiceGeneratorProTool />
+        ) : tool.slug === 'ai-image-generator' ? (
+          <AiImageGeneratorTool />
+        ) : tool.slug === 'image-upscaler-pro' ? (
+          <ImageUpscalerProTool />
+        ) : tool.slug === 'thumbnail-maker-pro' ? (
+          <ThumbnailMakerProTool />
+        ) : tool.slug === 'hashtag-generator-pro' ? (
+          <HashtagGeneratorProTool />
+        ) : tool.slug === 'youtube-thumbnail-maker-pro' ? (
+          <YoutubeThumbnailMakerProTool />
+        ) : universalSpec ? (
           <UniversalToolRunner tool={tool} spec={universalSpec} />
         ) : (
         <div className="bg-white rounded-2xl border border-[#0A1633]/12 shadow-sm p-6 sm:p-8 space-y-6">
@@ -1380,18 +1439,18 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
                 {tool.slug === 'background-remover' && (
                   <>
                     <label className="block text-sm">
-                      <span className="font-semibold text-[#0A1633]">Segmentation Engine</span>
+                      <span className="font-semibold text-[#0A1633]">AI Person Segmentation Quality</span>
                       <select
                         value={bgMode}
                         onChange={(e) => setBgMode(e.target.value as BgRemovalMode)}
                         className="mt-1.5 w-full h-10 px-3 rounded-lg border border-[#0A1633]/20 bg-white text-sm"
                       >
-                        <option value="neural">Browser AI Segmentation (Auto + Fallback)</option>
-                        <option value="local">Instant Local Edge Segmentation</option>
+                        <option value="standard">AI Person Segmentation (ISNet Standard + 2px Feather)</option>
+                        <option value="refine">HD Refine Edges (ISNet FP16 + 3px Hair Smoothing)</option>
                       </select>
                     </label>
                     <label className="block text-sm">
-                      <span className="font-semibold text-[#0A1633]">Edge Sensitivity ({bgSensitivity}%)</span>
+                      <span className="font-semibold text-[#0A1633]">Sensitivity / Edge Trim ({bgSensitivity}%)</span>
                       <input
                         type="range"
                         min={15}
@@ -2491,12 +2550,27 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
               <button
                 type="button"
                 disabled={isProcessing}
-                onClick={handleProcess}
+                onClick={() => handleProcess()}
                 className={`inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold text-sm transition-colors cursor-pointer disabled:opacity-60 ${accentBtn}`}
               >
                 {isProcessing && <Loader2 className="w-4 h-4 animate-spin" />}
-                <span>{isProcessing ? t.processingButton : t.processButton}</span>
+                <span>
+                  {isProcessing
+                    ? bgProgressLabel || t.processingButton
+                    : t.processButton}
+                </span>
               </button>
+
+              {tool.slug === 'background-remover' && files.length > 0 && (
+                <button
+                  type="button"
+                  disabled={isProcessing}
+                  onClick={() => handleProcess('refine')}
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm bg-[#7C3AED] hover:bg-[#6D28D9] text-white transition-colors cursor-pointer disabled:opacity-60"
+                >
+                  <span>Refine Edges</span>
+                </button>
+              )}
 
               {downloadBlob && (
                 <button
@@ -2555,6 +2629,22 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           {/* Result Summary, Metrics, Preview & Output */}
           {(summary || metrics.length > 0 || previewUrl || outputText || notionPreview || passportResult || promptResult) && (
             <div className="pt-5 border-t border-[#0A1633]/10 space-y-4">
+              {(bgWarning || (bgConfidence !== null && bgConfidence < 70)) && (
+                <div className="flex items-start gap-2.5 p-4 rounded-xl bg-amber-50 border border-amber-300 text-sm text-amber-900">
+                  <AlertCircle className="w-4 h-4 mt-0.5 shrink-0 text-amber-700" />
+                  <div>
+                    <p className="font-bold">
+                      {tool.slug === 'passport-photo-maker'
+                        ? 'Passport Framing / Quality Notice'
+                        : 'Low confidence, try clearer photo with plain background'}
+                    </p>
+                    <p className="text-xs mt-0.5 text-amber-800">
+                      {bgWarning || 'Try photo with plain background, face clear, good light.'}
+                    </p>
+                  </div>
+                </div>
+              )}
+
               {summary && (
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <p className="text-sm font-semibold text-[#0A1633]">{summary}</p>
@@ -2833,7 +2923,7 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
                 </div>
               )}
 
-              {/* Background Remover Interactive Transparent / White / Color Previewer */}
+              {/* Background Remover Interactive Transparent / White / Black / Green / Color Previewer */}
               {previewUrl && previewKind === 'image' && tool.slug === 'background-remover' && (
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -2861,7 +2951,29 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
                       >
                         White
                       </button>
-                      {(['#0A1633', '#C9A227', '#7C3AED', '#10B981'] as const).map((hex) => (
+                      <button
+                        type="button"
+                        onClick={() => setBgPreviewChoice('black')}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
+                          bgPreviewChoice === 'black'
+                            ? 'bg-[#0A1633] text-white border-[#0A1633]'
+                            : 'bg-white text-[#0A1633] border-[#0A1633]/20'
+                        }`}
+                      >
+                        Black
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setBgPreviewChoice('green')}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
+                          bgPreviewChoice === 'green'
+                            ? 'bg-[#0A1633] text-white border-[#0A1633]'
+                            : 'bg-white text-[#0A1633] border-[#0A1633]/20'
+                        }`}
+                      >
+                        Green
+                      </button>
+                      {(['#0A1633', '#C9A227', '#7C3AED'] as const).map((hex) => (
                         <button
                           key={hex}
                           type="button"
@@ -2902,7 +3014,14 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
                             backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0px',
                           }
                         : {
-                            backgroundColor: bgPreviewChoice === 'white' ? '#FFFFFF' : bgPreviewColor,
+                            backgroundColor:
+                              bgPreviewChoice === 'white'
+                                ? '#FFFFFF'
+                                : bgPreviewChoice === 'black'
+                                  ? '#000000'
+                                  : bgPreviewChoice === 'green'
+                                    ? '#10B981'
+                                    : bgPreviewColor,
                           }
                     }
                   >

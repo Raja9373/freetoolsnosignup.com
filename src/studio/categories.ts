@@ -191,6 +191,10 @@ const AUDIO_SLUGS = new Set([
 const IMAGE_SLUGS = new Set([
   'background-remover',
   'image-upscaler',
+  'image-upscaler-pro',
+  'ai-image-generator',
+  'thumbnail-maker-pro',
+  'youtube-thumbnail-maker-pro',
   'ai-profile-picture-maker',
   'passport-photo-maker',
   'background-changer',
@@ -336,6 +340,8 @@ const DEV_SLUGS = new Set([
 
 const BUSINESS_SLUGS = new Set([
   'invoice-generator-global',
+  'invoice-generator-pro-gst',
+  'resume-builder-pro',
   'salary-slip-generator',
   'quotation-generator',
   'business-name-generator',
