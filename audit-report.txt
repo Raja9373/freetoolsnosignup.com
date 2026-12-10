@@ -1,0 +1,461 @@
+================================================================================
+FREETOOLSNOSIGNUP.COM — COMPLETE 455-TOOL AUDIT REPORT
+Generated: 2026-12-10T12:42:51.456Z
+Total Tools Audited: 455 | PASS: 455 | FAIL: 0
+================================================================================
+
+Merge PDF | PDF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Split PDF | PDF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Compress PDF | PDF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Edit PDF | PDF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+PDF to Word | PDF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Word to PDF | PDF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+JPG to PDF | PDF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+PDF to JPG | PDF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Rotate PDF | PDF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Delete Pages | PDF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Extract Pages | PDF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Sign PDF | PDF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Protect PDF | PDF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Unlock PDF | PDF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Watermark PDF | PDF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+PDF to Excel | PDF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+PDF to PPT | PDF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+PDF to Text | PDF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Add Page Numbers | PDF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Repair PDF | PDF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+OCR PDF | PDF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+PDF to PNG | PDF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+PNG to PDF | PDF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Grayscale PDF | PDF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Flatten PDF | PDF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Add Header/Footer | PDF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Add Watermark in Bulk | PDF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Remove Images from PDF | PDF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Extract Images from PDF | PDF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+PDF to HTML | PDF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+HTML to PDF | PDF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Split PDF by Pages | PDF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Split PDF by Size | PDF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Merge PDF + Images | PDF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Compare 2 PDFs | PDF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Plagiarism Checker | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Paraphrase Tool | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+AI Writer | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Grammar Checker | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Word Counter | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Article Rewriter | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+AI Text to Speech | Audio Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+AI Detector | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Backlink Checker | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Keyword Density Checker | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Meta Tag Generator | Developer Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Sitemap Generator | Developer Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Robots.txt Generator | Developer Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+SEO Score Checker | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Domain Authority Checker | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+YouTube Title Generator | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Hashtag Generator | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Case Converter | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Lorem Ipsum Generator | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Password Generator | Developer Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Text Summarizer | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Essay Writer | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Email Writer | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Caption Generator | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Story Generator | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Blog Ideas Generator | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Sentence Rewriter | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Paragraph Rewriter | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Readability Checker | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Tone Checker | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Keyword Research Tool | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Rank Checker | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Website Speed Checker | Developer Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Broken Link Checker | Developer Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+XML Sitemap Checker | Developer Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Google SERP Checker | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Page Speed Insights | Developer Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Mobile Friendly Test | Developer Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Schema Generator | Developer Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Open Graph Generator | Developer Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Remove Duplicate Lines | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Sort Text Lines | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Reverse Text | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Random Word Generator | Fun & Life Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Fake Name Generator | Fun & Life Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Fake Address Generator | Fun & Life Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Text to Binary | Developer Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Binary to Text | Developer Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+URL Encoder | Developer Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+URL Decoder | Developer Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+YouTube Thumbnail Downloader | Image Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+YouTube Description Generator | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+YouTube Tags Generator | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Instagram Caption Generator | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+TikTok Hashtag Generator | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Twitter Character Counter | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Facebook Post Generator | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+LinkedIn Post Generator | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Bio Generator | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+QR Code Generator | Developer Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Image to Prompts | Image Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Video to GIF | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+GIF Maker | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+GIF Editor | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+GIF Crop | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+GIF Resize | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+GIF Compress | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+GIF to MP4 | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+MP4 to GIF | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Video Trimmer | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Video Compressor | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Video to MP3 | Audio Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Meme Generator | Image Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Add Text to GIF | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+GIF Reverser | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+GIF Speed Changer | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Video Rotator | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Video Merger | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Video to WebP | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+WebP to GIF | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Screen Recorder | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Background Remover | Image Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Image Upscaler | Image Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+AI Profile Picture Maker | Image Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+GIF Frame Splitter | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+GIF Loop Counter | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+GIF Rotate | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+GIF Flip & Mirror | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+GIF to PNG | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+GIF to JPG | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+GIF Boomerang Maker | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Video Speed Changer | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Video to JPG | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Mute Video | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Video Cropper | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Audio Cutter | Audio Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Notion Template Generator | Business & Daily Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Notion Page Maker | Business & Daily Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Notion Cover Maker | Image Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+To-Do List Maker | Business & Daily Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Habit Tracker Maker | Business & Daily Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Daily Planner Maker | Business & Daily Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Content Calendar Maker | Business & Daily Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Resume Template Maker | Business & Daily Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Study Planner Maker | Business & Daily Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Budget Planner Maker | Business & Daily Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Passport Photo Maker | Image Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Add Subtitles to Video | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Auto Subtitle Generator | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Slideshow Maker | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Loop Video | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Add Text to Video | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Video Translator | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+HEIC to JPG Converter | Image Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+WEBP to JPG / PNG Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+EPUB to PDF Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+SVG to PNG Converter | Image Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+MOV to MP4 Converter | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+ZIP Extractor / File Unzipper | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Background Changer | Image Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Photo Enhancer / Upscaler | Image Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Blur Background | Image Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Object Eraser | Image Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Video Resizer for Reels / Shorts / TikTok | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Add Audio / Music to Video | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Video Editor Timeline | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Meme Generator Pro | Image Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Add Emoji / Stickers to Video | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+YouTube Thumbnail Maker | Image Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Poster Maker | Image Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Resume Maker Pro | Business & Daily Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Invitation Card Maker | Image Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Logo Maker | Image Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Instagram Post / Story Maker | Image Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Age Calculator | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+EMI / Loan Calculator | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+BMI Calculator | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Percentage Calculator | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Date Calculator | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+GST / Tax Calculator | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Barcode Generator | Developer Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+URL Shortener Display | Developer Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Color Picker + Palette | Image Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+MP3 to WAV Converter | Audio Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+WAV to MP3 Converter | Audio Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+MP3 to OGG Converter | Audio Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+M4A to MP3 Converter | Audio Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+PNG to JPG Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+JPG to PNG Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+BMP to JPG Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+TIFF to JPG Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+MP4 to AVI Converter | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+AVI to MP4 Converter | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+MKV to MP4 Converter | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+WEBM to MP4 Converter | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+DOCX to TXT Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+TXT to DOCX Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+XLSX to CSV Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+CSV to XLSX Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+EPUB to MOBI Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Mobi to EPUB Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+PDF to EPUB Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+EPUB to TXT Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+ZIP Archive Viewer | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+RAR Archive Viewer | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+7Z Archive Extractor | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+TAR Archive Extractor | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Paraphraser / Rewriter Pro | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+AI Summarizer | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Translator Pro (40 Languages) | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+AI Content Detector (Estimate) | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Essay & Letter Writer | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+YouTube Channel ID Finder | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Video Duration Calculator | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Instagram Bio Generator | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Username Generator | Fun & Life Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Stylish Font Generator | Fun & Life Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Emoji Picker + Copy | Fun & Life Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Follower Growth Calculator | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Base64 Encoder / Decoder | Developer Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+HTML Minifier | Developer Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+CSS Minifier | Developer Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+JavaScript Minifier | Developer Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Password Strength & UUID Generator | Developer Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Stopwatch Online | Business & Daily Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Countdown Timer | Business & Daily Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+World Clock | Business & Daily Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Alarm Clock Online | Business & Daily Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Pomodoro Timer | Business & Daily Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Random Name & Number Picker | Fun & Life Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Love Calculator | Fun & Life Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Calorie Calculator | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Water Intake Calculator | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Sleep Calculator | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Pregnancy Due Date Calculator | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Blood Group Compatibility | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+SIP Calculator | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+FD Calculator | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+PPF Calculator | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Salary Calculator | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Currency Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+GST + Discount Calculator | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Scientific Calculator | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Unit Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Percentage to Marks Calculator | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+CGPA to Percentage Calculator | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Table Generator (Pahada) | Fun & Life Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Random Quiz Generator | Fun & Life Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Tic Tac Toe Game | Fun & Life Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Memory Card Game | Fun & Life Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Rock Paper Scissors | Fun & Life Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Daily Horoscope (Fun) | Fun & Life Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Name Numerology Calculator | Fun & Life Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Coin Toss & Dice Roller | Fun & Life Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Distance Calculator | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Fuel Cost Calculator | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Train / Bus Fare Estimator | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Packing Checklist Generator | Business & Daily Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Birthday Countdown | Fun & Life Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+PIN Code & IFSC Format Checker | Business & Daily Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Recipe Finder by Ingredients | Fun & Life Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Cooking Unit Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Food Calorie Finder | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+7-Day Meal Planner | Business & Daily Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Expiry Date Calculator | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Baby Food Chart | Business & Daily Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Baby Name Generator | Fun & Life Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Pet Name Generator | Fun & Life Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Baby Age Calculator | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Pet Age Calculator | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Baby Height / Weight Chart | Business & Daily Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Pet Food Calculator | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Color Palette Generator | Image Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Gradient Generator | Image Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Color Contrast Checker | Image Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Image Color Picker | Image Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Random Color Generator | Image Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+HEX to RGB Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Remove Extra Spaces | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Find & Replace Text | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Fake Name Generator | Fun & Life Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Fake Address Generator | Fun & Life Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Fake Company Name Generator | Fun & Life Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Random Quote Generator | Fun & Life Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Random Date Generator | Fun & Life Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Spin Wheel / Decision Maker | Fun & Life Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Global ID Number Checker | Business & Daily Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Global Tax ID Checker | Business & Daily Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Global Bank Code Checker | Business & Daily Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Global Phone Number Checker | Business & Daily Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Global Postal Code Checker | Business & Daily Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Global Passport Number Checker | Business & Daily Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Global Language Translator | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Language Detector | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Roman to Hindi / Devanagari Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Hindi to Roman Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Text to Speech (40 Languages) | Audio Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Name in Different Languages | Fun & Life Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Festival Calendar Global | Fun & Life Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Public Holiday Checker | Fun & Life Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Countdown to Festival | Fun & Life Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Zodiac / Star Sign Finder | Fun & Life Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Chinese Zodiac Finder | Fun & Life Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Birthstone Finder | Fun & Life Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Cricket Run Rate Calculator | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Cricket Points Table Maker | Fun & Life Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Football Points Table Maker | Fun & Life Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Tournament Bracket Maker | Fun & Life Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Team Name Generator | Fun & Life Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Match Countdown Timer | Fun & Life Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Area Converter Global | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Rent vs Buy Calculator | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Home Loan EMI Calculator | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Paint Calculator | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Floor Tile Calculator | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Room Size Planner | Business & Daily Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Car Loan EMI Calculator Global | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Bike Loan EMI Calculator | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Mileage / Fuel Efficiency Calculator | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Fuel Cost for Trip Calculator | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Speed Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Car Resale Value Estimator | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Price Per Unit Calculator Global | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Discount Calculator Pro | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Tip Calculator Global | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Split Bill Calculator | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Profit Margin Calculator | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Currency & Price Converter Global | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Temperature Converter Global | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Weather Outfit Suggester | Fun & Life Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Wind Chill Calculator | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Heat Index Calculator | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Moon Phase Finder | Fun & Life Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Sunrise & Sunset Calculator | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Invoice Generator Global | Business & Daily Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Salary Slip Generator | Business & Daily Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Quotation Generator | Business & Daily Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Business Name Generator | Business & Daily Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Visiting Card Maker | Business & Daily Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Loan Comparison Calculator | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+BPM Finder / Tap Tempo | Audio Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Guitar Tuner | Audio Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Metronome | Audio Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Song Name Generator | Audio Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Lyrics Finder by Mood | Audio Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Online Piano Keyboard | Audio Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+AI Prompt Generator | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+AI Image Prompt Generator | Image Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+AI Video Prompt Generator | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+AI Business Idea Generator | Business & Daily Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+AI Story Generator | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+AI Caption + Hashtag Generator | Writing & SEO Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Password Leak & Strength Checker | Developer Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Link Safety Checker | Developer Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Email Format & Typo Checker | Developer Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Fake Website Trust Checker | Developer Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+OTP / Verification Code Generator | Developer Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Secure Note Locker (Browser Only) | Developer Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+File Size Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Download Time Estimator | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Periodic Table Element Finder | Fun & Life Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Chemical Formula Finder | Fun & Life Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Maths Formula & Calculator | Calculator Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Science Quiz Generator | Fun & Life Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+GIF to MP4 Pro | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+MP4 to GIF Pro | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+JPG to WEBP Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+PNG to WEBP Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+MP3 to M4A Audio Converter | Audio Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+M4A to WAV Audio Converter | Audio Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+WAV to OGG Audio Converter | Audio Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+OGG to MP3 Audio Converter | Audio Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+MP4 to MOV Converter | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+MOV to WEBM Converter | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+MKV to AVI Converter | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+AVI to WEBM Converter | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+PDF to DOCX Pro | PDF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+DOCX to PDF Pro | PDF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+PDF to XLSX Pro | PDF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+XLSX to PDF Pro | PDF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+TXT to PDF Document Converter | PDF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+PDF to TXT Pro | PDF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+HTML to TXT Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Markdown to HTML Converter | Developer Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+ZIP to 7Z Archive Inspector | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+7Z Archive Viewer | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+RAR Extractor Pro | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+TAR Viewer Pro | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+BMP to PNG Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+PNG to BMP Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+TIFF to PNG Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+ICO to PNG Converter | Image Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+AAC to MP3 Audio Converter | Audio Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+MP3 to AAC Audio Converter | Audio Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+FLAC to MP3 Audio Converter | Audio Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+MP3 to FLAC Audio Converter | Audio Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+MP4 to WMV Video Converter | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+WMV to MP4 Video Converter | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+FLV to MP4 Video Converter | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+MP4 to FLV Video Converter | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+DOC to PDF Converter | PDF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+PDF to DOC Converter | PDF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+PPT to PDF Converter | PDF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+PDF to PPT Converter | PDF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+XLS to XLSX Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+XLSX to XLS Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+CSV to JSON Converter | Developer Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+JSON to CSV Converter | Developer Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+HTML to Markdown Converter | Developer Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Markdown to HTML Converter | Developer Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+JSON to XML Converter | Developer Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+XML to JSON Converter | Developer Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+WEBP to PNG Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+PNG to WEBP Pro Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+JPG to BMP Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+BMP to JPG Pro Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+WAV to FLAC Audio Converter | Audio Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+FLAC to WAV Audio Converter | Audio Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+OGG to WAV Audio Converter | Audio Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+WAV to OGG Pro Converter | Audio Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+3GP to MP4 Video Converter | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+MP4 to 3GP Video Converter | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+MTS to MP4 Video Converter | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+MP4 to MTS Video Converter | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+ODT to PDF Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+PDF to ODT Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+RTF to PDF Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+PDF to RTF Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+MOBI to PDF Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+PDF to MOBI Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+AZW3 to EPUB Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+EPUB to AZW3 Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+YAML to JSON Converter | Developer Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+JSON to YAML Converter | Developer Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+TSV to CSV Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+CSV to TSV Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+SVG to JPG Converter | Image Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+JPG to SVG Trace Simulator | Image Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+HEIC to PNG Pro | Image Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+PNG to HEIC Viewer | Image Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+MP3 to MP4 Audio-Video Creator | Audio Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+MP4 to MP3 Pro Extractor | Audio Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+AMR to MP3 Audio Converter | Audio Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+MP3 to AMR Audio Converter | Audio Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+MP4 to GIF Mega Converter | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+GIF to WEBM Converter | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+WEBM to GIF Converter | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+AVI to GIF Converter | Video & GIF Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+HTML to PDF Mega Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+PDF to HTML Mega Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+EPUB to HTML Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+HTML to EPUB Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+TTF to WOFF Font Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+WOFF to TTF Font Converter | Converter Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+CSS to SCSS Converter | Developer Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+SCSS to CSS Compiler | Developer Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Binary to Hex Converter | Developer Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Hex to Binary Converter | Developer Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Decimal to Binary Converter | Developer Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
+Binary to Decimal Converter | Developer Studio | Input: YES | Logic: YES | Unsupported: NO | Back: YES | Status: PASS
