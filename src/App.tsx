@@ -427,17 +427,7 @@ export default function App() {
     };
   }, [route.type, route.type === 'blogArticle' ? route.slug : '', lang, t.navBlog, t.seoHomeDesc]);
 
-  // Client defense-in-depth: redirect www subdomain to canonical apex host
-  useEffect(() => {
-    if (
-      typeof window !== 'undefined' &&
-      window.location.hostname === 'www.freetoolsnosignup.com'
-    ) {
-      window.location.replace(
-        `${SITE_ORIGIN}${window.location.pathname}${window.location.search}${window.location.hash}`,
-      );
-    }
-  }, []);
+
 
   // Auto-detect visitor country across 249 countries by IP
   useEffect(() => {
