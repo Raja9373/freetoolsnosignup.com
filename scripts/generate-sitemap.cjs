@@ -98,6 +98,12 @@ const toolSlugs = [
   'json-formatter', 'base64-encoder-decoder', 'html-minifier', 'css-minifier', 'js-minifier', 'password-strength-uuid-generator',
   'meta-tag-generator', 'sitemap-generator', 'robots-txt-generator', 'keyword-density-checker', 'backlink-checker', 'website-speed-checker',
   'stopwatch-online', 'countdown-timer-tool', 'world-clock-tool', 'alarm-clock-tool', 'pomodoro-timer-tool', 'random-name-number-picker',
+  // New 30 Tools Batch (Health, Finance, Education, Games, Travel)
+  'love-calculator', 'calorie-calculator', 'water-intake-calculator', 'sleep-calculator', 'pregnancy-due-date-calculator', 'blood-group-compatibility',
+  'sip-calculator', 'fd-calculator', 'ppf-calculator', 'salary-calculator', 'currency-converter', 'gst-discount-calculator',
+  'scientific-calculator', 'unit-converter', 'percentage-to-marks-calculator', 'cgpa-to-percentage-calculator', 'table-generator-pahada', 'random-quiz-generator',
+  'tic-tac-toe-game', 'memory-game', 'rock-paper-scissors', 'daily-horoscope', 'name-numerology', 'coin-toss-dice-roller',
+  'distance-calculator', 'fuel-cost-calculator', 'train-bus-fare-estimator', 'packing-checklist-generator', 'birthday-countdown', 'pincode-ifsc-checker',
 ];
 
 function readBlogSlugsFromIndex() {
