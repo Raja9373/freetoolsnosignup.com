@@ -93,8 +93,8 @@ export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({
 
   useEffect(() => {
     if (!article || !activeMeta) return;
-    const canonicalUrl = `https://freetoolsnosignup.com${buildLocalizedPath(`/blog/${activeMeta.slug}`, lang)}`;
-    const imageUrl = `https://freetoolsnosignup.com${activeMeta.coverImage}`;
+    const canonicalUrl = `https://www.freetoolsnosignup.com${buildLocalizedPath(`/blog/${activeMeta.slug}`, lang)}`;
+    const imageUrl = `https://www.freetoolsnosignup.com${activeMeta.coverImage}`;
     const schemaPayload = [
       {
         '@context': 'https://schema.org',
@@ -109,7 +109,7 @@ export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({
         publisher: {
           '@type': 'Organization',
           name: 'freetoolsnosignup.com',
-          url: 'https://freetoolsnosignup.com/',
+          url: 'https://www.freetoolsnosignup.com/',
         },
       },
       {

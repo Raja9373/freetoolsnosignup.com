@@ -68,7 +68,7 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
   const [topic, setTopic] = useState('');
   const [tone, setTone] = useState('standard');
   const [caseMode, setCaseMode] = useState('title');
-  const [domain, setDomain] = useState('https://freetoolsnosignup.com');
+  const [domain, setDomain] = useState('https://www.freetoolsnosignup.com');
   const [pageTitle, setPageTitle] = useState('');
   const [metaDesc, setMetaDesc] = useState('');
   const [keywords, setKeywords] = useState('');
@@ -78,11 +78,11 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
   const [includeNumbers, setIncludeNumbers] = useState(true);
   const [includeSymbols, setIncludeSymbols] = useState(true);
   const [disallowPaths, setDisallowPaths] = useState('/admin/\n/private/');
-  const [sitemapUrl, setSitemapUrl] = useState('https://freetoolsnosignup.com/sitemap.xml');
+  const [sitemapUrl, setSitemapUrl] = useState('https://www.freetoolsnosignup.com/sitemap.xml');
   const [sortOrder, setSortOrder] = useState<'az' | 'za' | 'short' | 'long' | 'num' | 'shuffle'>('az');
   const [schemaType, setSchemaType] = useState('Article');
-  const [urlInput, setUrlInput] = useState('https://freetoolsnosignup.com');
-  const [imageUrl, setImageUrl] = useState('https://freetoolsnosignup.com/og-preview.png');
+  const [urlInput, setUrlInput] = useState('https://www.freetoolsnosignup.com');
+  const [imageUrl, setImageUrl] = useState('https://www.freetoolsnosignup.com/og-preview.png');
   const [reverseMode, setReverseMode] = useState<'chars' | 'words' | 'lines'>('chars');
 
   // PDF & Media options
@@ -241,7 +241,7 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
     if (tool.slug === 'youtube-thumbnail-downloader') {
       setUrlInput('');
     } else if (!urlInput) {
-      setUrlInput('https://freetoolsnosignup.com');
+      setUrlInput('https://www.freetoolsnosignup.com');
     }
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
@@ -295,7 +295,7 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
   // Inject HowTo + FAQPage Schema.org JSON-LD for rich snippets on every tool page
   useEffect(() => {
     if (typeof document === 'undefined') return;
-    const canonicalUrl = `https://freetoolsnosignup.com${buildLocalizedPath(`/tool/${tool.slug}`, lang)}`;
+    const canonicalUrl = `https://www.freetoolsnosignup.com${buildLocalizedPath(`/tool/${tool.slug}`, lang)}`;
     const schemaId = 'ftns-tool-schema';
     let scriptEl = document.getElementById(schemaId) as HTMLScriptElement | null;
     if (!scriptEl) {
@@ -1641,7 +1641,7 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
                       placeholder={
                         tool.slug === 'youtube-thumbnail-downloader'
                           ? 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'
-                          : 'https://freetoolsnosignup.com'
+                          : 'https://www.freetoolsnosignup.com'
                       }
                       className="mt-1.5 w-full h-11 px-3.5 rounded-lg border border-[#0A1633]/20 bg-white text-sm"
                     />
@@ -1777,7 +1777,7 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
                     type="text"
                     value={domain}
                     onChange={(e) => setDomain(e.target.value)}
-                    placeholder="https://freetoolsnosignup.com"
+                    placeholder="https://www.freetoolsnosignup.com"
                     className="mt-1.5 w-full h-11 px-3.5 rounded-lg border border-[#0A1633]/20 bg-white text-sm"
                   />
                 </label>
@@ -1992,9 +1992,9 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
                     onChange={(e) => setTextInput(e.target.value)}
                     placeholder={
                       tool.slug === 'sitemap-generator'
-                        ? 'https://freetoolsnosignup.com/\nhttps://freetoolsnosignup.com/pdf-studio'
+                        ? 'https://www.freetoolsnosignup.com/\nhttps://www.freetoolsnosignup.com/pdf-studio'
                         : tool.slug === 'xml-sitemap-checker'
-                        ? '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://freetoolsnosignup.com/</loc></url>\n</urlset>'
+                        ? '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://www.freetoolsnosignup.com/</loc></url>\n</urlset>'
                         : tool.slug === 'binary-to-text'
                         ? '01001000 01100101 01101100 01101100 01101111'
                         : 'Paste or type your content here...'

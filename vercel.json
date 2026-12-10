@@ -5,10 +5,10 @@
       "has": [
         {
           "type": "host",
-          "value": "www.freetoolsnosignup.com"
+          "value": "freetoolsnosignup.com"
         }
       ],
-      "destination": "https://freetoolsnosignup.com/",
+      "destination": "https://www.freetoolsnosignup.com/",
       "permanent": true
     },
     {
@@ -16,10 +16,30 @@
       "has": [
         {
           "type": "host",
-          "value": "www.freetoolsnosignup.com"
+          "value": "freetoolsnosignup.com"
         }
       ],
-      "destination": "https://freetoolsnosignup.com/:path+",
+      "destination": "https://www.freetoolsnosignup.com/:path+",
+      "permanent": true
+    },
+    {
+      "source": "/vn",
+      "destination": "/vi/",
+      "permanent": true
+    },
+    {
+      "source": "/vn/:path*",
+      "destination": "/vi/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/index",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/index.html",
+      "destination": "/",
       "permanent": true
     },
     {
@@ -28,7 +48,7 @@
       "permanent": true
     },
     {
-      "source": "/:cc(us|in|br|mx|ng|pk|bd|ph|eg|vn|jp|kr)",
+      "source": "/:cc(us|in|br|mx|ng|pk|bd|ph|eg|jp|kr)",
       "destination": "/:cc/",
       "permanent": true
     }

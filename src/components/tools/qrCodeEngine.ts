@@ -78,7 +78,7 @@ export function buildQRPayload(options: QRCodeOptions): string {
   switch (options.type) {
     case 'url': {
       let target = (options.url || '').trim();
-      if (!target) return 'https://freetoolsnosignup.com';
+      if (!target) return 'https://www.freetoolsnosignup.com';
       if (!/^https?:\/\//i.test(target)) {
         target = `https://${target}`;
       }
@@ -156,7 +156,7 @@ export function buildQRPayload(options: QRCodeOptions): string {
       return options.customText || '';
 
     default:
-      return 'https://freetoolsnosignup.com';
+      return 'https://www.freetoolsnosignup.com';
   }
 }
 

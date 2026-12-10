@@ -88,7 +88,7 @@ function sendGoneResponse(res, rawPath) {
     <div class="badge">410 Gone</div>
     <h1>This legacy page has been permanently removed</h1>
     <p>The URL <code>${escapeHtml(rawPath)}</code> is no longer available on freetoolsnosignup.com. Visit our homepage to access 142 free browser-based tools with zero signup.</p>
-    <a class="btn" href="https://freetoolsnosignup.com/">Go to freetoolsnosignup.com</a>
+    <a class="btn" href="https://www.freetoolsnosignup.com/">Go to freetoolsnosignup.com</a>
   </div>
 </body>
 </html>`);
@@ -106,7 +106,7 @@ export default function handler(req, res) {
   if ((kind === 'tools' || kind === 'tool') && resolvedSlug && VALID_TOOL_SLUGS.has(resolvedSlug)) {
     res.setHeader('Cache-Control', 'public, max-age=86400');
     res.writeHead(301, {
-      Location: `https://freetoolsnosignup.com${langPrefix}/tool/${resolvedSlug}`,
+      Location: `https://www.freetoolsnosignup.com${langPrefix}/tool/${resolvedSlug}`,
     });
     res.end();
     return;

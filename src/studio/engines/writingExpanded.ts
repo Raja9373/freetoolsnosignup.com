@@ -557,7 +557,7 @@ export async function runExpandedWritingTool(
       try {
         parsed = normalizeHttpUrl(targetUrlRaw);
       } catch {
-        throw new Error('Please enter a valid website URL (e.g. https://freetoolsnosignup.com/pdf-studio).');
+        throw new Error('Please enter a valid website URL (e.g. https://www.freetoolsnosignup.com/pdf-studio).');
       }
       const slugPart = (parsed.hostname + parsed.pathname).toLowerCase().replace(/[^a-z0-9]+/g, ' ');
       const kwTokens = targetKeyword.toLowerCase().split(/\s+/).filter(Boolean);
@@ -812,7 +812,7 @@ export async function runExpandedWritingTool(
         input.metaDesc ||
         'Use 115+ free browser-based PDF, Writing, SEO, and GIF tools worldwide with zero registration.'
       ).trim();
-      const url = (input.domain || 'https://freetoolsnosignup.com/tool/compress-pdf').trim();
+      const url = (input.domain || 'https://www.freetoolsnosignup.com/tool/compress-pdf').trim();
 
       const titlePx = estimateSerpPixels(title);
       const descPx = estimateSerpPixels(desc);
@@ -927,8 +927,8 @@ export async function runExpandedWritingTool(
       const schemaType = input.schemaType || 'Article';
       const title = (input.pageTitle || topic || 'My Webpage Title').trim();
       const desc = (input.metaDesc || 'Helpful online guide and resource.').trim();
-      const url = (input.domain || 'https://freetoolsnosignup.com/').trim();
-      const image = (input.imageUrl || 'https://freetoolsnosignup.com/og-preview.png').trim();
+      const url = (input.domain || 'https://www.freetoolsnosignup.com/').trim();
+      const image = (input.imageUrl || 'https://www.freetoolsnosignup.com/og-preview.png').trim();
       const today = new Date().toISOString().split('T')[0];
 
       let payload: Record<string, unknown>;
@@ -1008,8 +1008,8 @@ export async function runExpandedWritingTool(
     case 'open-graph-generator': {
       const title = (input.pageTitle || 'FreeToolsNoSignup.com — Free Online Tools').trim();
       const desc = (input.metaDesc || '115+ free browser-based PDF, Writing, SEO, and GIF tools with zero registration.').trim();
-      const url = (input.domain || 'https://freetoolsnosignup.com/').trim();
-      const image = (input.imageUrl || 'https://freetoolsnosignup.com/og-cover.png').trim();
+      const url = (input.domain || 'https://www.freetoolsnosignup.com/').trim();
+      const image = (input.imageUrl || 'https://www.freetoolsnosignup.com/og-cover.png').trim();
       const html = [
         `<!-- Open Graph / Facebook / LinkedIn -->`,
         `<meta property="og:type" content="website" />`,
@@ -1322,7 +1322,7 @@ export async function runExpandedWritingTool(
         ...kws.map((k) => `• ${k}`),
         '',
         `🔗 USEFUL LINKS & RESOURCES`,
-        `• Website / Tools: https://freetoolsnosignup.com/`,
+        `• Website / Tools: https://www.freetoolsnosignup.com/`,
         '',
         `Subscribe for more practical tutorials on ${topic}!`,
         '',

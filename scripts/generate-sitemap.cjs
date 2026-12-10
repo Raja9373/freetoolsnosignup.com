@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const domain = 'https://freetoolsnosignup.com';
+const domain = 'https://www.freetoolsnosignup.com';
 const lastmod = new Date().toISOString().split('T')[0];
 
 const languages = [
@@ -13,7 +13,7 @@ const languages = [
 
 const topCountryRoots = [
   'us', 'in', 'br', 'id', 'mx', 'ng', 'pk', 'bd', 'ph', 'eg',
-  'tr', 'th', 'vn', 'de', 'fr', 'es', 'it', 'jp', 'kr', 'ru',
+  'tr', 'th', 'de', 'fr', 'es', 'it', 'jp', 'kr', 'ru',
 ];
 
 function localizedUrl(basePath, lang) {
@@ -71,6 +71,10 @@ const toolSlugs = [
   // Notion Studio (11)
   'notion-template-generator', 'notion-page-maker', 'notion-cover-maker', 'todo-list-maker', 'habit-tracker-maker',
   'daily-planner-maker', 'content-calendar-maker', 'resume-template-maker', 'study-planner-maker', 'budget-planner-maker', 'passport-photo-maker',
+  // New Clideo, FreeConvert, and Remove.bg Tools (16)
+  'add-subtitles-to-video', 'auto-subtitle-generator', 'slideshow-maker', 'loop-video', 'add-text-to-video', 'video-translator',
+  'heic-to-jpg', 'webp-to-jpg-png', 'epub-to-pdf', 'svg-to-png', 'mov-to-mp4', 'zip-extractor',
+  'background-changer', 'photo-enhancer', 'blur-background', 'object-eraser',
 ];
 
 function readBlogSlugsFromIndex() {

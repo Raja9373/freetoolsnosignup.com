@@ -50,7 +50,7 @@ export const QRGeneratorModal: React.FC<QRGeneratorProps> = ({
   const [qrType, setQrType] = useState<QRCodeType>('url');
 
   // Input states
-  const [urlInput, setUrlInput] = useState('https://freetoolsnosignup.com');
+  const [urlInput, setUrlInput] = useState('https://www.freetoolsnosignup.com');
   const [textInput, setTextInput] = useState('Welcome to FreeToolsNoSignup.com! 100% Free & Private Online Utilities.');
   const [wifiConfig, setWifiConfig] = useState<{
     ssid: string;
@@ -235,7 +235,7 @@ export const QRGeneratorModal: React.FC<QRGeneratorProps> = ({
   };
 
   const handleReset = () => {
-    setUrlInput('https://freetoolsnosignup.com');
+    setUrlInput('https://www.freetoolsnosignup.com');
     setTextInput('');
     setFgColor('#0f172a');
     setBgColor('#ffffff');

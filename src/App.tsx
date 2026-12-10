@@ -81,7 +81,7 @@ type RouteMatch =
   | { type: 'blogArticle'; slug: string; urlLang: LangCode | null; basePath: string }
   | { type: 'info'; page: 'about' | 'contact' | 'privacy' | 'terms'; urlLang: LangCode | null; basePath: string };
 
-const SITE_ORIGIN = 'https://freetoolsnosignup.com';
+const SITE_ORIGIN = 'https://www.freetoolsnosignup.com';
 const LANG_REGEX = new RegExp(`^\\/(${ALL_LANG_CODES.join('|')})(?:\\/(.*))?$`);
 
 function stripLangPrefix(rawPath: string): { urlLang: LangCode | null; strippedPath: string } {

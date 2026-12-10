@@ -88,7 +88,7 @@ async function startServer() {
     <div class="badge">${label}</div>
     <h1>${heading}</h1>
     <p>The URL <code>${escapeHtml(reqPath)}</code> is not an active page on freetoolsnosignup.com. Explore 142 free browser-based tools on our homepage.</p>
-    <a class="btn" href="https://freetoolsnosignup.com/">Go to freetoolsnosignup.com</a>
+    <a class="btn" href="https://www.freetoolsnosignup.com/">Go to freetoolsnosignup.com</a>
   </div>
 </body>
 </html>`);
@@ -206,8 +206,12 @@ async function startServer() {
       .toString()
       .split(':')[0]
       .toLowerCase();
-    if (rawHost === 'www.freetoolsnosignup.com') {
-      return res.redirect(301, `https://freetoolsnosignup.com${req.originalUrl}`);
+    if (rawHost === 'freetoolsnosignup.com') {
+      return res.redirect(301, `https://www.freetoolsnosignup.com${req.originalUrl}`);
+    }
+    if (/^\/vn(\/|$)/i.test(req.path)) {
+      const newPath = req.path.replace(/^\/vn/i, '/vi');
+      return res.redirect(301, `https://www.freetoolsnosignup.com${newPath}${req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : ''}`);
     }
 
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -352,7 +356,7 @@ async function startServer() {
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=3600');
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-    res.send(`User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: https://freetoolsnosignup.com/sitemap.xml\n`);
+    res.send(`User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: https://www.freetoolsnosignup.com/sitemap.xml\n`);
   });
 
   app.get('/ads.txt', (_req, res) => {
@@ -371,11 +375,11 @@ async function startServer() {
 > Free Tools. No Signup. No Limits. 142 real browser-based tools across PDF Studio, Writing & SEO Studio, GIF & Video Studio, and Notion Studio in 40 languages serving 249 countries.
 
 ## Studios & Guides
-- [PDF Studio](https://freetoolsnosignup.com/pdf-studio): 35 browser-based PDF utilities.
-- [Writing & SEO Studio](https://freetoolsnosignup.com/writing-studio): 61 writing, text, SEO, image-to-prompt, AI TTS, and social utilities.
-- [GIF & Video Studio](https://freetoolsnosignup.com/gif-studio): 35 GIF, video, audio, background remover, image upscaler, and avatar tools.
-- [Notion Studio](https://freetoolsnosignup.com/notion-studio): 11 Notion templates, planners, covers, trackers, resumes, and passport photo tools.
-- [Blog & How-To Guides](https://freetoolsnosignup.com/blog): 30 step-by-step tutorials and FAQs.
+- [PDF Studio](https://www.freetoolsnosignup.com/pdf-studio): 35 browser-based PDF utilities.
+- [Writing & SEO Studio](https://www.freetoolsnosignup.com/writing-studio): 61 writing, text, SEO, image-to-prompt, AI TTS, and social utilities.
+- [GIF & Video Studio](https://www.freetoolsnosignup.com/gif-studio): 35 GIF, video, audio, background remover, image upscaler, and avatar tools.
+- [Notion Studio](https://www.freetoolsnosignup.com/notion-studio): 11 Notion templates, planners, covers, trackers, resumes, and passport photo tools.
+- [Blog & How-To Guides](https://www.freetoolsnosignup.com/blog): 30 step-by-step tutorials and FAQs.
 
 ## Global Support
 40 languages with full RTL support (Arabic, Urdu, Hebrew, Persian) and 249-country automatic geo detection.
@@ -447,14 +451,14 @@ All files are processed locally in your browser and deleted after processing.
       }
       res.setHeader('Cache-Control', 'public, max-age=3600, must-revalidate');
       if (evaluated.status === 200 && cachedIndexHtml && evaluated.canonicalPath !== '/') {
-        const canonicalFull = `https://freetoolsnosignup.com${evaluated.canonicalPath}`;
+        const canonicalFull = `https://www.freetoolsnosignup.com${evaluated.canonicalPath}`;
         const html = cachedIndexHtml
           .replace(
-            '<link rel="canonical" href="https://freetoolsnosignup.com/" />',
+            '<link rel="canonical" href="https://www.freetoolsnosignup.com/" />',
             `<link rel="canonical" href="${canonicalFull}" />`,
           )
           .replace(
-            '<meta property="og:url" content="https://freetoolsnosignup.com/" />',
+            '<meta property="og:url" content="https://www.freetoolsnosignup.com/" />',
             `<meta property="og:url" content="${canonicalFull}" />`,
           );
         return res.type('html').send(html);

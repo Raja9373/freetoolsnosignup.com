@@ -565,7 +565,7 @@ export async function runWritingTool(slug: string, input: WritingToolInput): Pro
 
     case 'domain-authority-checker': {
       const raw = (input.domain || text || '').trim();
-      if (!raw) throw new Error('Enter a domain name or URL (e.g. https://freetoolsnosignup.com).');
+      if (!raw) throw new Error('Enter a domain name or URL (e.g. https://www.freetoolsnosignup.com).');
       const normalized = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
       let parsed: URL;
       try {

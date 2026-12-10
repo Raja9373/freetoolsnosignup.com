@@ -158,18 +158,7 @@ export const TOP_COUNTRIES: TopCountryConfig[] = [
     heroIntro: 'เครื่องมือทำงานไวสำหรับนักเรียน ครีเอเตอร์ และออฟฟิศในไทย ลดขนาด PDF ลบพื้นหลังภาพ และสร้าง GIF โดยไฟล์ไม่หลุดออกนอกเครื่องของคุณ',
     topTools: ['compress-pdf', 'merge-pdf', 'pdf-to-jpg', 'jpg-to-pdf', 'word-counter', 'paraphrase-tool', 'background-remover', 'video-to-gif', 'tiktok-hashtag-generator', 'qr-code-generator'],
   },
-  {
-    code: 'vn',
-    countryName: 'Vietnam',
-    localCountryName: 'Việt Nam',
-    lang: 'vi',
-    flag: 'VN',
-    seoTitle: 'Công Cụ Trực Tuyến Miễn Phí Việt Nam — PDF, Viết & GIF Không Đăng Ký',
-    seoDescription: '142 công cụ trình duyệt miễn phí tại Việt Nam: nén PDF, ghép PDF, viết nội dung chuẩn SEO, xóa nền ảnh và tạo GIF từ video không cần đăng ký.',
-    heroTitle: 'Công Cụ Online Miễn Phí cho Việt Nam — Không Cần Đăng Ký',
-    heroIntro: 'Giải pháp nhanh gọn cho sinh viên, nhân viên văn phòng và nhà sáng tạo tại Việt Nam. Xử lý tài liệu PDF, tách nền ảnh và nén video an toàn ngay trên trình duyệt.',
-    topTools: ['compress-pdf', 'merge-pdf', 'pdf-to-word', 'jpg-to-pdf', 'seo-score-checker', 'paraphrase-tool', 'background-remover', 'video-to-gif', 'image-upscaler', 'qr-code-generator'],
-  },
+
   {
     code: 'de',
     countryName: 'Germany',
@@ -266,5 +255,5 @@ export const TOP_COUNTRY_BY_CODE: Record<string, TopCountryConfig> = Object.from
  * localized root homepage directly AND are also accessible at /country/<code>.
  */
 export const STANDALONE_COUNTRY_ROOTS = new Set([
-  'us', 'in', 'br', 'mx', 'ng', 'pk', 'bd', 'ph', 'eg', 'vn', 'jp', 'kr',
+  'us', 'in', 'br', 'mx', 'ng', 'pk', 'bd', 'ph', 'eg', 'jp', 'kr',
 ]);
