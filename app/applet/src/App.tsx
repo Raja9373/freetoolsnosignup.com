@@ -116,14 +116,32 @@ function matchRoute(pathname: string): RouteMatch {
   if (strippedPath === '/pdf-studio' || strippedPath === '/pdf-studio.html') {
     return { type: 'studio', studio: 'pdf', urlLang, basePath: '/pdf-studio' };
   }
+  if (strippedPath === '/image-studio' || strippedPath === '/image-studio.html') {
+    return { type: 'studio', studio: 'image', urlLang, basePath: '/image-studio' };
+  }
+  if (strippedPath === '/video-studio' || strippedPath === '/video-studio.html' || strippedPath === '/gif-studio') {
+    return { type: 'studio', studio: 'video', urlLang, basePath: '/video-studio' };
+  }
+  if (strippedPath === '/audio-studio' || strippedPath === '/audio-studio.html') {
+    return { type: 'studio', studio: 'audio', urlLang, basePath: '/audio-studio' };
+  }
   if (strippedPath === '/writing-studio' || strippedPath === '/writing-studio.html') {
     return { type: 'studio', studio: 'writing', urlLang, basePath: '/writing-studio' };
   }
-  if (strippedPath === '/gif-studio' || strippedPath === '/gif-studio.html') {
-    return { type: 'studio', studio: 'gif', urlLang, basePath: '/gif-studio' };
+  if (strippedPath === '/converter-studio' || strippedPath === '/converter-studio.html' || strippedPath === '/notion-studio') {
+    return { type: 'studio', studio: 'converter', urlLang, basePath: '/converter-studio' };
   }
-  if (strippedPath === '/notion-studio' || strippedPath === '/notion-studio.html') {
-    return { type: 'studio', studio: 'notion', urlLang, basePath: '/notion-studio' };
+  if (strippedPath === '/calculator-studio' || strippedPath === '/calculator-studio.html') {
+    return { type: 'studio', studio: 'calculator', urlLang, basePath: '/calculator-studio' };
+  }
+  if (strippedPath === '/dev-studio' || strippedPath === '/dev-studio.html') {
+    return { type: 'studio', studio: 'dev', urlLang, basePath: '/dev-studio' };
+  }
+  if (strippedPath === '/business-studio' || strippedPath === '/business-studio.html') {
+    return { type: 'studio', studio: 'business', urlLang, basePath: '/business-studio' };
+  }
+  if (strippedPath === '/fun-studio' || strippedPath === '/fun-studio.html') {
+    return { type: 'studio', studio: 'fun', urlLang, basePath: '/fun-studio' };
   }
   if (strippedPath === '/blog' || strippedPath === '/blog.html') {
     return { type: 'blogIndex', urlLang, basePath: '/blog' };
@@ -388,11 +406,17 @@ export default function App() {
     (studio: StudioId) => {
       const pathMap: Record<StudioId, string> = {
         pdf: '/pdf-studio',
+        image: '/image-studio',
+        video: '/video-studio',
+        audio: '/audio-studio',
         writing: '/writing-studio',
-        gif: '/gif-studio',
-        notion: '/notion-studio',
+        converter: '/converter-studio',
+        calculator: '/calculator-studio',
+        dev: '/dev-studio',
+        business: '/business-studio',
+        fun: '/fun-studio',
       };
-      navigate(buildLocalizedPath(pathMap[studio], lang));
+      navigate(buildLocalizedPath(pathMap[studio] || '/pdf-studio', lang));
     },
     [navigate, lang],
   );
