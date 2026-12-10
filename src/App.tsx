@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, Suspense, lazy } from 'react';
+import React, { useState, useEffect, useCallback, Suspense, lazy, useRef } from 'react';
 import {
   ALL_LANG_CODES,
   EN_UI,
@@ -276,12 +276,6 @@ function syncJsonLdSchema(payload: object[]) {
   script.textContent = JSON.stringify(payload);
 }
 
-const PageSkeleton: React.FC<{ label?: string }> = ({ label }) => (
-  <main className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 py-16 w-full text-center text-sm text-[#0A1633]/60">
-    {label || 'Loading...'}
-  </main>
-);
-
 export default function App() {
   const [pathname, setPathname] = useState<string>(() =>
     typeof window !== 'undefined' ? window.location.pathname : '/',
@@ -298,7 +292,6 @@ export default function App() {
   const [t, setT] = useState<UIStrings>(() => getUiStrings(lang));
   const [detectedCountryName, setDetectedCountryName] = useState<string | null>(null);
 
-  // Route-scoped metadata resolved dynamically so Blog never loads toolsCatalog and Home/Tool never load blogIndex
   const [resolvedToolState, setResolvedToolState] = useState<{
     slug: string;
     tool: StudioTool | null;
@@ -315,19 +308,23 @@ export default function App() {
 
   const route = matchRoute(pathname);
 
-  // Sync URL language prefix or standalone country default language
+  // Sync URL language prefix ONCE using ref to prevent any infinite loops
+  const hasSyncedLangRef = useRef(false);
   useEffect(() => {
+    if (hasSyncedLangRef.current) return;
     if (route.urlLang && route.urlLang !== lang) {
       setLang(route.urlLang);
+      hasSyncedLangRef.current = true;
     } else if (route.type === 'country' && route.isStandaloneRoot) {
       const countryLang = TOP_COUNTRY_BY_CODE[route.countryCode]?.lang;
       if (countryLang && countryLang !== lang) {
         setLang(countryLang);
+        hasSyncedLangRef.current = true;
       }
     }
-  }, [route.type, route.urlLang, route.type === 'country' ? route.countryCode : '', lang]);
+  }, [route.type, route.urlLang, route.type === 'country' ? route.countryCode : '']);
 
-  // Dynamically load ONLY the user's current language chunk (never bundle all 40 languages upfront)
+  // Dynamically load ONLY the user's current language chunk
   useEffect(() => {
     if (lang === 'en') {
       setT(EN_UI);
@@ -342,7 +339,7 @@ export default function App() {
     };
   }, [lang]);
 
-  // Resolve tool route dynamically (loads toolsCatalog + toolSeoMeta ONLY on /tool/... routes)
+  // Resolve tool route dynamically
   useEffect(() => {
     if (route.type !== 'tool') {
       setResolvedToolState(null);
@@ -393,7 +390,7 @@ export default function App() {
     };
   }, [route.type, route.type === 'tool' ? route.slug : '', lang, t.seoHomeTitle, t.seoHomeDesc]);
 
-  // Resolve blog article route metadata dynamically ONLY on /blog/<slug>
+  // Resolve blog article route metadata dynamically
   useEffect(() => {
     if (route.type !== 'blogArticle') {
       setResolvedBlogMeta(null);
@@ -442,7 +439,7 @@ export default function App() {
     }
   }, []);
 
-  // Auto-detect visitor country across 249 countries by IP -> auto-open in one of 40 languages
+  // Auto-detect visitor country across 249 countries by IP
   useEffect(() => {
     if (
       typeof navigator !== 'undefined' &&
@@ -547,7 +544,6 @@ export default function App() {
       ? TOP_COUNTRY_BY_CODE[route.urlLang]
       : null;
 
-  // Dynamic localized Title, Meta Description, OpenGraph, Canonical, 40-Language Hreflang, and JSON-LD Schema
   useEffect(() => {
     const isNotFound =
       (route.type === 'tool' && activeTool === null) ||
@@ -620,9 +616,9 @@ export default function App() {
         terms: t.footerTerms,
       };
       const descMap = {
-        about: 'Learn about freetoolsnosignup.com — 142 fast, private, browser-based PDF, Writing, SEO, GIF, and Notion tools with zero signup required.',
-        contact: 'Contact freetoolsnosignup.com for support, feedback, bug reports, or business inquiries. Fast response without registration.',
-        privacy: 'Read the freetoolsnosignup.com Privacy Policy. All PDF, image, video, and text tools process files locally in your browser.',
+        about: 'Learn about freetoolsnosignup.com — fast, private, browser-based tools with zero signup required.',
+        contact: 'Contact freetoolsnosignup.com for support, feedback, bug reports, or business inquiries.',
+        privacy: 'Read the freetoolsnosignup.com Privacy Policy. All tools process files locally in your browser.',
         terms: 'Review the Terms of Service for using freetoolsnosignup.com free browser-based online tools and guides.',
       };
       title = `${labelMap[route.page]} | freetoolsnosignup.com`;
@@ -714,11 +710,10 @@ export default function App() {
         onNavigate={navigate}
       />
 
-      {/* AdSense Top Banner Placeholder (728x90) after Header */}
       <AdSlot variant="top-banner" label={t.advertisement} />
 
       {route.type === 'home' && (
-        <Suspense fallback={<PageSkeleton label={t.processingButton} />}>
+        <Suspense fallback={null}>
           <HomePage
             lang={lang}
             t={t}
@@ -731,7 +726,7 @@ export default function App() {
       )}
 
       {route.type === 'country' && activeCountry && (
-        <Suspense fallback={<PageSkeleton label={t.processingButton} />}>
+        <Suspense fallback={null}>
           <CountryLandingPage
             country={activeCountry}
             lang={lang}
@@ -743,7 +738,7 @@ export default function App() {
       )}
 
       {route.type === 'studio' && (
-        <Suspense fallback={<PageSkeleton label={t.processingButton} />}>
+        <Suspense fallback={null}>
           <StudioPage
             studio={route.studio}
             lang={lang}
@@ -753,12 +748,10 @@ export default function App() {
         </Suspense>
       )}
 
-      {route.type === 'tool' && activeTool === undefined && (
-        <PageSkeleton label={t.processingButton} />
-      )}
+      {route.type === 'tool' && activeTool === undefined && null}
 
       {route.type === 'tool' && activeTool && (
-        <Suspense fallback={<PageSkeleton label={t.processingButton} />}>
+        <Suspense fallback={null}>
           <ToolWorkspacePage
             key={activeTool.slug}
             tool={activeTool}
@@ -770,7 +763,7 @@ export default function App() {
       )}
 
       {route.type === 'tool' && activeTool === null && (
-        <Suspense fallback={<PageSkeleton label={t.processingButton} />}>
+        <Suspense fallback={null}>
           <NotFoundPage
             lang={lang}
             t={t}
@@ -781,17 +774,15 @@ export default function App() {
       )}
 
       {route.type === 'blogIndex' && (
-        <Suspense fallback={<PageSkeleton label={t.processingButton} />}>
+        <Suspense fallback={null}>
           <BlogHomePage lang={lang} t={t} onNavigate={navigate} />
         </Suspense>
       )}
 
-      {route.type === 'blogArticle' && activeBlogArticle === undefined && (
-        <PageSkeleton label={t.processingButton} />
-      )}
+      {route.type === 'blogArticle' && activeBlogArticle === undefined && null}
 
       {route.type === 'blogArticle' && activeBlogArticle && (
-        <Suspense fallback={<PageSkeleton label={t.processingButton} />}>
+        <Suspense fallback={null}>
           <BlogArticlePage
             key={route.slug}
             slug={route.slug}
@@ -803,7 +794,7 @@ export default function App() {
       )}
 
       {route.type === 'blogArticle' && activeBlogArticle === null && (
-        <Suspense fallback={<PageSkeleton label={t.processingButton} />}>
+        <Suspense fallback={null}>
           <NotFoundPage
             lang={lang}
             t={t}
@@ -814,12 +805,11 @@ export default function App() {
       )}
 
       {route.type === 'info' && (
-        <Suspense fallback={<PageSkeleton label={t.processingButton} />}>
+        <Suspense fallback={null}>
           <InfoPages page={route.page} lang={lang} t={t} onNavigate={navigate} />
         </Suspense>
       )}
 
-      {/* AdSense Bottom Banner Placeholder before Footer */}
       <AdSlot variant="bottom-banner" label={t.advertisement} />
 
       <SiteFooter lang={lang} t={t} onNavigate={navigate} />

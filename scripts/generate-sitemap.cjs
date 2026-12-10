@@ -113,6 +113,47 @@ const toolSlugs = [
   'fake-name-generator', 'fake-address-generator', 'fake-company-name-generator', 'random-quote-generator', 'random-date-generator', 'spin-wheel-decision-maker',
   'global-id-number-checker', 'global-tax-id-checker', 'global-bank-code-checker', 'global-phone-number-checker', 'global-postal-code-checker', 'global-passport-number-checker',
   'global-language-translator', 'language-detector', 'roman-to-hindi-converter', 'hindi-to-roman-converter', 'text-to-speech-40-langs', 'name-in-different-languages',
+  // New 42 Tools Batch (Festivals, Sports, Home, Vehicle, Shopping, Weather, Business)
+  'festival-calendar-global', 'public-holiday-checker', 'countdown-to-festival', 'zodiac-star-sign-finder', 'chinese-zodiac-finder', 'birthstone-finder',
+  'cricket-run-rate-calculator', 'cricket-points-table-maker', 'football-points-table-maker', 'tournament-bracket-maker', 'team-name-generator', 'match-countdown',
+  'area-converter-global', 'rent-vs-buy-calculator', 'home-loan-emi-calculator', 'paint-calculator', 'floor-tile-calculator', 'room-size-planner',
+  'car-loan-emi-calculator-global', 'bike-loan-emi-calculator', 'mileage-calculator', 'fuel-cost-trip-global', 'speed-converter', 'car-resale-value-estimator',
+  'price-per-unit-calculator-global', 'discount-calculator-pro', 'tip-calculator-global', 'split-bill-calculator', 'profit-margin-calculator', 'currency-price-converter-global',
+  'temperature-converter-global', 'weather-outfit-suggester', 'wind-chill-calculator', 'heat-index-calculator', 'moon-phase-finder', 'sunrise-sunset-calculator',
+  'invoice-generator-global', 'salary-slip-generator', 'quotation-generator', 'business-name-generator', 'visiting-card-maker', 'loan-comparison',
+  // New 120 Tools Batch (Music, AI Prompts, Safety, Science, Mega Matrix 2-5)
+  'bpm-finder-tap-tempo', 'guitar-tuner', 'metronome', 'song-name-generator', 'lyrics-finder-mood', 'piano-online',
+  'ai-prompt-generator', 'ai-image-prompt-generator', 'ai-video-prompt-generator', 'ai-business-idea-generator', 'ai-story-generator', 'ai-caption-hashtag-generator',
+  'password-leak-checker', 'link-safety-checker', 'email-format-checker', 'fake-website-checker', 'otp-code-generator', 'secure-note-locker',
+  'file-size-converter', 'internet-speed-estimator', 'periodic-table-finder', 'chemical-formula-finder', 'maths-formula-finder', 'science-quiz-generator',
+  // Mega Matrix Part 2 (24)
+  'gif-to-mp4-pro', 'mp4-to-gif-pro', 'jpg-to-webp', 'png-to-webp',
+  'mp3-to-m4a', 'm4a-to-wav', 'wav-to-ogg', 'ogg-to-mp3',
+  'mp4-to-mov', 'mov-to-webm', 'mkv-to-avi', 'avi-to-webm',
+  'pdf-to-docx-pro', 'docx-to-pdf-pro', 'pdf-to-xlsx-pro', 'xlsx-to-pdf-pro',
+  'txt-to-pdf', 'pdf-to-txt-pro', 'html-to-txt', 'md-to-html',
+  'zip-to-7z-viewer', '7z-to-zip-viewer', 'rar-extractor-pro', 'tar-viewer-pro',
+  // Mega Matrix Part 3 (24)
+  'bmp-to-png', 'png-to-bmp', 'tiff-to-png', 'ico-to-png',
+  'aac-to-mp3', 'mp3-to-aac', 'flac-to-mp3', 'mp3-to-flac',
+  'mp4-to-wmv', 'wmv-to-mp4', 'flv-to-mp4', 'mp4-to-flv',
+  'doc-to-pdf', 'pdf-to-doc', 'ppt-to-pdf', 'pdf-to-ppt',
+  'xls-to-xlsx', 'xlsx-to-xls', 'csv-to-json', 'json-to-csv',
+  'html-to-markdown', 'markdown-to-html', 'json-to-xml', 'xml-to-json',
+  // Mega Matrix Part 4 (24)
+  'webp-to-png', 'png-to-webp-pro', 'jpg-to-bmp', 'bmp-to-jpg-pro',
+  'wav-to-flac', 'flac-to-wav', 'ogg-to-wav', 'wav-to-ogg-pro',
+  '3gp-to-mp4', 'mp4-to-3gp', 'mts-to-mp4', 'mp4-to-mts',
+  'odt-to-pdf', 'pdf-to-odt', 'rtf-to-pdf', 'pdf-to-rtf',
+  'mobi-to-pdf', 'pdf-to-mobi', 'azw3-to-epub', 'epub-to-azw3',
+  'yaml-to-json', 'json-to-yaml', 'tsv-to-csv', 'csv-to-tsv',
+  // Mega Matrix Part 5 (24)
+  'svg-to-jpg', 'jpg-to-svg-trace', 'heic-to-png-pro', 'png-to-heic-view',
+  'mp3-to-mp4-audio-video', 'mp4-to-mp3-pro', 'amr-to-mp3', 'mp3-to-amr',
+  'mp4-to-gif-mega', 'gif-to-webm', 'webm-to-gif', 'avi-to-gif',
+  'html-to-pdf-mega', 'pdf-to-html-mega', 'epub-to-html', 'html-to-epub',
+  'ttf-to-woff', 'woff-to-ttf', 'css-to-scss', 'scss-to-css',
+  'bin-to-hex', 'hex-to-bin', 'decimal-to-binary', 'binary-to-decimal',
 ];
 
 function readBlogSlugsFromIndex() {

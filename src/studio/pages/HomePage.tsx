@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { FileText, PenLine, Film, LayoutTemplate, ArrowRight, Flame, TrendingUp, Globe } from 'lucide-react';
 import { buildLocalizedPath, type LangCode, type UIStrings } from '../i18n';
 import { getToolsByStudio, getLocalizedToolName, getLocalizedToolDesc, getToolBySlug, type StudioId } from '../toolsCatalog';
@@ -23,6 +23,8 @@ export const HomePage: React.FC<HomePageProps> = ({
   detectedCountryName,
   countryHighlight,
 }) => {
+  const [displayCount, setDisplayCount] = useState<number>(12);
+
   const boxes: {
     id: StudioId;
     path: string;
@@ -90,13 +92,8 @@ export const HomePage: React.FC<HomePageProps> = ({
     },
   ];
 
-  const popularTools = React.useMemo(() => getTopPopularTools(12), []);
-  const highlightTools = React.useMemo(() => {
-    if (!countryHighlight) return [];
-    return countryHighlight.topTools
-      .map((s) => getToolBySlug(s))
-      .filter((item): item is NonNullable<typeof item> => Boolean(item));
-  }, [countryHighlight]);
+  const allPopularTools = React.useMemo(() => getTopPopularTools(48), []);
+  const popularTools = React.useMemo(() => allPopularTools.slice(0, displayCount), [allPopularTools, displayCount]);
 
   const activeCountryLabel = countryHighlight?.countryName || detectedCountryName || null;
 
@@ -130,7 +127,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      {/* 4 SMALL STUDIO BOXES: 2x2 Grid on Mobile & Tablet, 4-in-1 Row on Desktop */}
+      {/* 4 SMALL STUDIO BOXES */}
       <section className="max-w-6xl mx-auto px-3 sm:px-6 py-8 sm:py-12">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6 items-stretch">
           {boxes.map((box) => (
@@ -149,136 +146,105 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <div className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center ${box.accentBg}`}>
                     {box.icon}
                   </div>
-
-                  <h2 className="mt-3.5 sm:mt-4 font-display font-bold text-sm sm:text-lg lg:text-xl text-[#0A1633] leading-snug truncate">
+                  <h2 className="mt-3 sm:mt-4 font-display font-bold text-base sm:text-lg text-[#0A1633] group-hover:text-[#1D4ED8] transition-colors">
                     {box.title}
                   </h2>
-
-                  <p className={`mt-1 text-xs sm:text-sm font-medium ${box.accentText} truncate`}>
+                  <p className="mt-1 text-xs sm:text-sm text-[#0A1633]/70 line-clamp-2">
                     {box.subtitle}
                   </p>
                 </div>
               </div>
-
-              <div className="px-4 sm:px-5 lg:px-6 pb-4 sm:pb-5 lg:pb-6 pt-1 flex items-center justify-between gap-2">
-                <span
-                  className={`inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] sm:text-xs font-semibold tabular-nums whitespace-nowrap ${box.badgeClass}`}
-                >
-                  {t.toolsCountLabel.replace('{count}', String(box.count))}
+              <div className="p-4 sm:p-5 lg:p-6 pt-0 flex items-center justify-between border-t border-[#0A1633]/6 mt-2">
+                <span className={`text-xs font-bold px-2.5 py-1 rounded-full border ${box.badgeClass}`}>
+                  {box.count} Tools
                 </span>
-                <ArrowRight className="w-4 h-4 text-[#0A1633]/45 group-hover:text-[#0A1633] group-hover:translate-x-0.5 transition-all shrink-0" />
+                <span className={`inline-flex items-center text-xs font-bold ${box.accentText} group-hover:translate-x-1 transition-transform`}>
+                  <span>Explore</span>
+                  <ArrowRight className="w-3.5 h-3.5 ml-1" />
+                </span>
               </div>
             </a>
           ))}
         </div>
+      </section>
 
-        {/* Popular Tools This Week (Dynamic Click-Sorted Top 12) */}
-        <div className="mt-10 sm:mt-14">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5">
-            <div>
-              <h2 className="font-display font-extrabold text-lg sm:text-2xl text-[#0A1633] flex items-center gap-2">
-                <Flame className="w-5 h-5 text-[#C9A227] shrink-0" />
-                <span>
-                  {countryHighlight && highlightTools.length > 0
-                    ? t.topCountryToolsHeading.replace('{country}', countryHighlight.countryName)
-                    : t.popularToolsTitle}
-                </span>
-              </h2>
-              <p className="mt-1 text-xs sm:text-sm text-[#0A1633]/65">
-                {t.popularToolsSubtitle}
-              </p>
+      {/* POPULAR TOOLS GRID (LAZY LOADED 12 AT A TIME) */}
+      <section className="max-w-6xl mx-auto px-3 sm:px-6 py-6 sm:py-10">
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-lg bg-[#C9A227]/15 text-[#9A7812] flex items-center justify-center">
+              <Flame className="w-5 h-5" />
             </div>
-            <a
-              href={buildLocalizedPath('/blog', lang)}
-              onClick={(e) => go(e, buildLocalizedPath('/blog', lang))}
-              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#1D4ED8] hover:underline whitespace-nowrap shrink-0"
+            <h3 className="font-display font-bold text-lg sm:text-xl text-[#0A1633]">
+              Most Popular Free Tools
+            </h3>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+          {popularTools.map((tool) => {
+            const toolUrl = buildLocalizedPath(`/tool/${tool.slug}`, lang);
+            const toolName = getLocalizedToolName(tool, lang);
+            const toolDesc = getLocalizedToolDesc(tool, lang);
+            return (
+              <a
+                key={tool.slug}
+                href={toolUrl}
+                onClick={(e) => go(e, toolUrl)}
+                className="group p-4 bg-white rounded-xl border border-[#0A1633]/10 hover:border-[#1D4ED8]/40 shadow-sm hover:shadow-md transition-all flex items-start gap-3.5"
+              >
+                <div className="w-10 h-10 rounded-lg bg-[#0A1633]/5 text-[#0A1633] group-hover:bg-[#1D4ED8]/10 group-hover:text-[#1D4ED8] shrink-0 flex items-center justify-center transition-colors">
+                  <ToolIcon name={tool.icon} className="w-5 h-5" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h4 className="font-display font-semibold text-sm sm:text-base text-[#0A1633] group-hover:text-[#1D4ED8] transition-colors truncate">
+                    {toolName}
+                  </h4>
+                  <p className="mt-0.5 text-xs text-[#0A1633]/65 line-clamp-2">
+                    {toolDesc}
+                  </p>
+                </div>
+                <ArrowRight className="w-4 h-4 text-[#0A1633]/30 group-hover:text-[#1D4ED8] group-hover:translate-x-0.5 transition-all shrink-0 mt-1" />
+              </a>
+            );
+          })}
+        </div>
+
+        {displayCount < allPopularTools.length && (
+          <div className="mt-8 text-center">
+            <button
+              onClick={() => setDisplayCount((prev) => Math.min(allPopularTools.length, prev + 12))}
+              className="px-6 py-3 bg-[#0A1633] text-white hover:bg-[#13254D] font-display font-bold text-sm rounded-xl shadow-md transition-all inline-flex items-center gap-2"
             >
-              <span>{t.navBlog} · 30 Guides</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </a>
+              <span>Load More Tools</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
           </div>
+        )}
+      </section>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-            {(countryHighlight && highlightTools.length > 0 ? highlightTools : popularTools).map((tool) => {
-              const targetUrl = buildLocalizedPath(`/tool/${tool.slug}`, lang);
-              const iconBg =
-                tool.studio === 'pdf'
-                  ? 'bg-[#1D4ED8]/10 text-[#1D4ED8]'
-                  : tool.studio === 'writing'
-                  ? 'bg-[#C9A227]/15 text-[#9A7812]'
-                  : tool.studio === 'notion'
-                  ? 'bg-[#111111] text-white'
-                  : 'bg-[#7C3AED]/10 text-[#7C3AED]';
-              return (
-                <a
-                  key={tool.slug}
-                  href={targetUrl}
-                  onClick={(e) => go(e, targetUrl)}
-                  className="bg-white rounded-xl border border-[#0A1633]/10 hover:border-[#C9A227] p-3.5 sm:p-4 flex items-start gap-3 shadow-2xs hover:shadow-sm transition-all"
-                >
-                  <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${iconBg}`}>
-                    <ToolIcon name={tool.icon} className="w-4 h-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="font-display font-bold text-xs sm:text-sm text-[#0A1633] truncate">
-                      {getLocalizedToolName(tool, lang)}
-                    </div>
-                    <p className="mt-0.5 text-[11px] sm:text-xs text-[#0A1633]/60 line-clamp-1">
-                      {getLocalizedToolDesc(tool, lang)}
-                    </p>
-                  </div>
-                </a>
-              );
-            })}
-          </div>
+      {/* TRENDING SEARCH KEYWORDS */}
+      <section className="max-w-6xl mx-auto px-3 sm:px-6 py-8 sm:py-12 border-t border-[#0A1633]/10 mt-6">
+        <div className="flex items-center gap-2 mb-4">
+          <TrendingUp className="w-4 h-4 text-[#C9A227]" />
+          <h4 className="font-display font-bold text-xs sm:text-sm text-[#0A1633]/70 uppercase tracking-wider">
+            Trending Global Searches
+          </h4>
         </div>
-
-        {/* Trending Searches (10 High-Intent Keyword Links — Clean Rectangular UI) */}
-        <div className="mt-10 pt-8 border-t border-[#0A1633]/10">
-          <h2 className="font-display font-bold text-base sm:text-lg text-[#0A1633] flex items-center gap-2 mb-4">
-            <TrendingUp className="w-4 h-4 text-[#1D4ED8] shrink-0" />
-            <span>{t.trendingSearchesTitle}</span>
-          </h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">
-            {TRENDING_SEARCHES.map((item) => {
-              const targetUrl = buildLocalizedPath(`/tool/${item.slug}`, lang);
-              return (
-                <a
-                  key={item.slug}
-                  href={targetUrl}
-                  onClick={(e) => go(e, targetUrl)}
-                  className="px-3 py-2.5 rounded-lg bg-white border border-[#0A1633]/12 hover:border-[#1D4ED8] hover:text-[#1D4ED8] text-xs sm:text-sm font-medium text-[#0A1633] flex items-center justify-between gap-2 transition-colors"
-                >
-                  <span className="truncate capitalize">{item.keyword}</span>
-                  <ArrowRight className="w-3.5 h-3.5 opacity-45 shrink-0" />
-                </a>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Top 20 Country Landing Pages Directory */}
-        <div className="mt-10 pt-8 border-t border-[#0A1633]/10">
-          <h2 className="font-display font-bold text-base sm:text-lg text-[#0A1633] flex items-center gap-2 mb-4">
-            <Globe className="w-4 h-4 text-[#C9A227] shrink-0" />
-            <span>{t.globalEditionsTitle}</span>
-          </h2>
-          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2.5">
-            {TOP_COUNTRIES.map((c) => {
-              const countryUrl = `/${c.code}/`;
-              return (
-                <a
-                  key={c.code}
-                  href={countryUrl}
-                  onClick={(e) => go(e, countryUrl)}
-                  className="px-3 py-2 rounded-lg bg-white border border-[#0A1633]/10 hover:border-[#C9A227] text-xs font-semibold text-[#0A1633] flex items-center justify-between transition-colors"
-                >
-                  <span className="truncate">{c.countryName}</span>
-                  <span className="text-[10px] text-[#0A1633]/50 uppercase ms-1.5">{c.code}</span>
-                </a>
-              );
-            })}
-          </div>
+        <div className="flex flex-wrap gap-2">
+          {TRENDING_SEARCHES.map((item) => {
+            const targetUrl = buildLocalizedPath(`/tool/${item.slug}`, lang);
+            return (
+              <a
+                key={item.slug}
+                href={targetUrl}
+                onClick={(e) => go(e, targetUrl)}
+                className="text-xs font-medium px-3 py-1.5 rounded-lg bg-white border border-[#0A1633]/10 text-[#0A1633]/80 hover:bg-[#0A1633] hover:text-white transition-colors"
+              >
+                {item.keyword}
+              </a>
+            );
+          })}
         </div>
       </section>
     </main>
