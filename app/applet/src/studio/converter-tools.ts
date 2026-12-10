@@ -1,14 +1,15 @@
 import type { StudioTool } from './toolsCatalog';
+
 export const CONVERTER_TOOLS: StudioTool[] = [
-  {
-    slug: 'notion-template-builder',
-    studio: 'notion',
-    name: 'Notion Template Builder',
-    hiName: 'नोटियन टेम्पलेट निर्माता',
-    shortDesc: 'Build structured Notion pages and blocks effortlessly.',
-    hiShortDesc: 'आसानी से नोटियन पेज और ब्लॉक बनाएँ।',
-    icon: 'LayoutTemplate',
-    inputMode: 'form',
-    keywords: ['notion', 'template', 'builder', 'blocks'],
-  }
+  { slug: 'notion-template-builder', studio: 'notion', name: 'Notion Template Builder', hiName: 'नोटियन टेम्पलेट निर्माता', shortDesc: 'Build structured Notion pages and blocks effortlessly.', hiShortDesc: 'आसानी से नोटियन पेज और ब्लॉक बनाएँ।', icon: 'LayoutTemplate', inputMode: 'form', keywords: ['notion', 'template', 'builder'] },
+  { slug: 'notion-task-board', studio: 'notion', name: 'Notion Task Board Generator', hiName: 'नोटियन टास्क बोर्ड', shortDesc: 'Create Kanban task boards and checklists for Notion.', hiShortDesc: 'नोटियन के लिए कानban टास्क बोर्ड और चेकलिस्ट बनाएँ।', icon: 'Kanban', inputMode: 'form', keywords: ['kanban', 'tasks', 'board'] },
+  { slug: 'notion-content-calendar', studio: 'notion', name: 'Notion Content Calendar Template', hiName: 'नोटियन कंटेंट कैलेंडर', shortDesc: 'Plan and organize blog, video, and social posts.', hiShortDesc: 'ब्लॉग और सोशल मीडिया पोस्ट की योजना बनाएँ।', icon: 'Calendar', inputMode: 'form', keywords: ['calendar', 'content', 'plan'] },
+  { slug: 'notion-habit-tracker', studio: 'notion', name: 'Notion Habit Tracker Builder', hiName: 'नोटियन आदत ट्रैकर', shortDesc: 'Build daily and weekly habit tracking tables.', hiShortDesc: 'दैनिक और साप्ताहिक आदत ट्रैकिंग टेबल बनाएँ।', icon: 'CheckSquare', inputMode: 'form', keywords: ['habits', 'tracker', 'goals'] },
+  { slug: 'notion-meeting-notes', studio: 'notion', name: 'Notion Meeting Notes Template', hiName: 'नोटियन मीटिंग नोट्स', shortDesc: 'Structure meeting agendas, notes, and action items.', hiShortDesc: 'मीटिंग एजेंडा और नोट्स व्यवस्थित करें।', icon: 'FileText', inputMode: 'form', keywords: ['meeting', 'notes', 'agenda'] },
+  { slug: 'notion-budget-planner', studio: 'notion', name: 'Notion Budget Planner Template', hiName: 'नोटियन बजट प्लानर', shortDesc: 'Track income, expenses, and savings goals in Notion.', hiShortDesc: 'आय, व्यय और बचत लक्ष्यों को ट्रैक करें।', icon: 'DollarSign', inputMode: 'form', keywords: ['budget', 'finance', 'planner'] },
+  { slug: 'notion-crm-builder', studio: 'notion', name: 'Notion CRM Template Builder', hiName: 'नोटियन सीआरएम निर्माता', shortDesc: 'Create client and lead tracking databases.', hiShortDesc: 'क्लाइंट और लीड डेटाबेस तैयार करें।', icon: 'Users', inputMode: 'form', keywords: ['crm', 'clients', 'sales'] },
+  { slug: 'notion-project-roadmap', studio: 'notion', name: 'Notion Project Roadmap Template', hiName: 'नोटियन प्रोजेक्ट रोडमैप', shortDesc: 'Map out product milestones, phases, and timelines.', hiShortDesc: 'उत्पाद के मील के पत्थर और समयसीमा तय करें।', icon: 'Map', inputMode: 'form', keywords: ['roadmap', 'project', 'milestones'] },
+  { slug: 'notion-recipe-book', studio: 'notion', name: 'Notion Recipe Book Template', hiName: 'नोटियन रेसिपी बुक', shortDesc: 'Organize cooking recipes, ingredients, and meal plans.', hiShortDesc: 'खाना पकाने की रेसिपी और सामग्री व्यवस्थित करें।', icon: 'Utensils', inputMode: 'form', keywords: ['recipes', 'kitchen', 'food'] },
+  { slug: 'notion-workout-log', studio: 'notion', name: 'Notion Workout Log Template', hiName: 'नोटियन वर्कआउट लॉग', shortDesc: 'Track exercises, sets, reps, and fitness progress.', hiShortDesc: 'व्यायाम, सेट और फिटनेस प्रगति को ट्रैक करें।', icon: 'Dumbbell', inputMode: 'form', keywords: ['workout', 'fitness', 'gym'] },
+  { slug: 'notion-markdown-exporter', studio: 'notion', name: 'Notion Markdown Exporter', hiName: 'नोटियन मार्कडाउन एक्सपोर्टर', shortDesc: 'Convert notes into clean Markdown files for export.', hiShortDesc: 'नोट्स को साफ़ मार्कडाउन फ़ाइल में बदलें।', icon: 'FileCode', inputMode: 'text', keywords: ['markdown', 'export', 'notes'] }
 ];

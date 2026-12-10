@@ -1,8 +1,9 @@
-import React from 'react';
-import { FileText, PenLine, Film, LayoutTemplate, ArrowRight, Globe } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { FileText, PenLine, Film, LayoutTemplate, ArrowRight, Globe, Flame } from 'lucide-react';
 import { buildLocalizedPath, type LangCode, type UIStrings } from '../i18n';
-import { STUDIO_TOOL_COUNTS, type StudioId } from '../toolsCatalog';
+import { STUDIO_TOOL_COUNTS, getToolsByStudio, getLocalizedToolName, getLocalizedToolDesc, type StudioId, type StudioTool } from '../toolsCatalog';
 import { type TopCountryConfig } from '../topCountries';
+import { ToolIcon } from '../components/ToolIcon';
 
 interface HomePageProps {
   lang: LangCode;
@@ -21,6 +22,25 @@ export const HomePage: React.FC<HomePageProps> = ({
   detectedCountryName,
   countryHighlight,
 }) => {
+  const [popularTools, setPopularTools] = useState<StudioTool[]>([]);
+  const [displayCount, setDisplayCount] = useState<number>(12);
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([
+      getToolsByStudio('pdf'),
+      getToolsByStudio('gif'),
+      getToolsByStudio('writing'),
+    ]).then(([pdf, video, writing]) => {
+      if (cancelled) return;
+      const combined = [...pdf.slice(0, 4), ...video.slice(0, 4), ...writing.slice(0, 4)];
+      setPopularTools(combined);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const boxes = [
     {
       id: 'pdf' as StudioId,
@@ -77,6 +97,14 @@ export const HomePage: React.FC<HomePageProps> = ({
   ];
 
   const activeCountryLabel = countryHighlight?.countryName || detectedCountryName || null;
+  const visiblePopular = popularTools.slice(0, displayCount);
+
+  const go = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
+    if (onNavigate) {
+      e.preventDefault();
+      onNavigate(path);
+    }
+  };
 
   return (
     <main className="flex-1">
@@ -138,6 +166,62 @@ export const HomePage: React.FC<HomePageProps> = ({
           ))}
         </div>
       </section>
+
+      {/* Popular Tools (12 items max initially) */}
+      {visiblePopular.length > 0 && (
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+          <div className="flex items-center gap-2 mb-6">
+            <div className="w-8 h-8 rounded-lg bg-[#C9A227]/15 text-[#9A7812] flex items-center justify-center">
+              <Flame className="w-5 h-5" />
+            </div>
+            <h3 className="font-display font-bold text-xl text-[#0A1633]">
+              Most Popular Free Tools
+            </h3>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {visiblePopular.map((tool) => {
+              const toolUrl = buildLocalizedPath(`/tool/${tool.slug}`, lang);
+              const toolName = getLocalizedToolName(tool, lang);
+              const toolDesc = getLocalizedToolDesc(tool, lang);
+              return (
+                <a
+                  key={tool.slug}
+                  href={toolUrl}
+                  onClick={(e) => go(e, toolUrl)}
+                  className="group p-4 bg-white rounded-xl border border-[#0A1633]/10 hover:border-[#1D4ED8]/40 shadow-sm hover:shadow-md transition-all flex items-start gap-3.5"
+                >
+                  <div className="w-10 h-10 rounded-lg bg-[#0A1633]/5 text-[#0A1633] group-hover:bg-[#1D4ED8]/10 group-hover:text-[#1D4ED8] shrink-0 flex items-center justify-center transition-colors">
+                    <ToolIcon name={tool.icon} className="w-5 h-5" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h4 className="font-display font-semibold text-base text-[#0A1633] group-hover:text-[#1D4ED8] transition-colors truncate">
+                      {toolName}
+                    </h4>
+                    <p className="mt-0.5 text-xs text-[#0A1633]/65 line-clamp-2">
+                      {toolDesc}
+                    </p>
+                  </div>
+                  <ArrowRight className="w-4 h-4 text-[#0A1633]/30 group-hover:text-[#1D4ED8] group-hover:translate-x-0.5 transition-all shrink-0 mt-1" />
+                </a>
+              );
+            })}
+          </div>
+
+          {displayCount < popularTools.length && (
+            <div className="mt-8 text-center">
+              <button
+                type="button"
+                onClick={() => setDisplayCount((prev) => prev + 12)}
+                className="px-6 py-3 bg-[#0A1633] text-white hover:bg-[#13254D] font-display font-bold text-sm rounded-xl shadow-md transition-all inline-flex items-center gap-2 cursor-pointer"
+              >
+                <span>Load More Tools</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+        </section>
+      )}
     </main>
   );
 };

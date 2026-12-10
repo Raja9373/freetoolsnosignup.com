@@ -19,12 +19,11 @@ export interface StudioTool {
   keywords: string[];
 }
 
-// Counts for Homepage (imported directly without loading full tool arrays)
 export const STUDIO_TOOL_COUNTS: Record<StudioId, number> = {
   pdf: 37,
-  writing: 100,
-  gif: 75,
-  notion: 12,
+  writing: 61,
+  gif: 51,
+  notion: 11,
 };
 
 export async function getToolsByStudio(studio: StudioId): Promise<StudioTool[]> {
