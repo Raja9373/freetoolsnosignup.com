@@ -336,6 +336,9 @@ const DEV_SLUGS = new Set([
   'website-speed-checker',
   'broken-link-checker',
   'internet-speed-estimator',
+  'password-strength-pro',
+  'ip-lookup',
+  'internet-speed-test',
 ]);
 
 const BUSINESS_SLUGS = new Set([
@@ -345,6 +348,12 @@ const BUSINESS_SLUGS = new Set([
   'salary-slip-generator',
   'quotation-generator',
   'business-name-generator',
+  'business-name-pro',
+  'business-idea-generator-pro',
+  'ai-chat-assistant',
+  'study-helper-pro',
+  'youtube-video-ideas-pro',
+  'instagram-bio-generator-pro',
   'visiting-card-maker',
   'ai-business-idea-generator',
   'stopwatch-online',
@@ -377,9 +386,10 @@ export function classifyToolToCategory(tool: StudioTool): CategoryId {
   }
 
   if (
-    s.includes('gif') ||
-    s.includes('video') ||
-    s === 'screen-recorder' ||
+    s !== 'youtube-video-ideas-pro' &&
+    (s.includes('gif') ||
+      s.includes('video') ||
+      s === 'screen-recorder' ||
     s === 'slideshow-maker' ||
     s === 'add-subtitles-to-video' ||
     s === 'auto-subtitle-generator' ||
@@ -388,8 +398,8 @@ export function classifyToolToCategory(tool: StudioTool): CategoryId {
     s === 'resize-video-reels' ||
     s === 'add-audio-to-video' ||
     s === 'add-emoji-to-video' ||
-    s === 'ai-video-prompt-generator' ||
-    /^(mov|mp4|avi|mkv|webm|wmv|flv|3gp|mts)-to-(mov|mp4|avi|mkv|webm|wmv|flv|3gp|mts|gif|webp)/.test(s)
+      s === 'ai-video-prompt-generator' ||
+      /^(mov|mp4|avi|mkv|webm|wmv|flv|3gp|mts)-to-(mov|mp4|avi|mkv|webm|wmv|flv|3gp|mts|gif|webp)/.test(s))
   ) {
     return 'video';
   }

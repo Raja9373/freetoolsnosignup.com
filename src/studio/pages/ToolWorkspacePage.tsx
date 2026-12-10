@@ -60,6 +60,20 @@ import {
   HashtagGeneratorProTool,
   YoutubeThumbnailMakerProTool,
 } from '../components/batch2';
+import {
+  InstagramBioProTool,
+  PasswordStrengthProTool,
+  IpLookupTool,
+  InternetSpeedTestTool,
+  BusinessNameProTool,
+} from '../components/batch3';
+import {
+  AiChatAssistantTool,
+  StudyHelperProTool,
+  BusinessIdeaProTool,
+  YoutubeVideoIdeasProTool,
+  InstagramCaptionProTool,
+} from '../components/batch4';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -984,6 +998,26 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <HashtagGeneratorProTool />
         ) : tool.slug === 'youtube-thumbnail-maker-pro' ? (
           <YoutubeThumbnailMakerProTool />
+        ) : tool.slug === 'instagram-bio-generator-pro' ? (
+          <InstagramBioProTool />
+        ) : tool.slug === 'password-strength-pro' ? (
+          <PasswordStrengthProTool />
+        ) : tool.slug === 'ip-lookup' ? (
+          <IpLookupTool />
+        ) : tool.slug === 'internet-speed-test' ? (
+          <InternetSpeedTestTool />
+        ) : tool.slug === 'business-name-pro' ? (
+          <BusinessNameProTool />
+        ) : tool.slug === 'ai-chat-assistant' ? (
+          <AiChatAssistantTool />
+        ) : tool.slug === 'study-helper-pro' ? (
+          <StudyHelperProTool />
+        ) : tool.slug === 'business-idea-generator-pro' ? (
+          <BusinessIdeaProTool />
+        ) : tool.slug === 'youtube-video-ideas-pro' ? (
+          <YoutubeVideoIdeasProTool />
+        ) : tool.slug === 'instagram-caption-generator-pro' ? (
+          <InstagramCaptionProTool />
         ) : universalSpec ? (
           <UniversalToolRunner tool={tool} spec={universalSpec} />
         ) : (

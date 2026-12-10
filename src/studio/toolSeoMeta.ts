@@ -47,6 +47,16 @@ export const TOOL_KEYWORDS_MAP: Record<string, [string, string, string, string, 
   'thumbnail-maker-pro': ['thumbnail maker pro', '1280x720 thumbnail maker', 'add shapes emoji text thumbnail', 'youtube thumbnail design', 'thumbnail maker no signup'],
   'hashtag-generator-pro': ['hashtag generator pro', 'instagram youtube tiktok hashtags', '20 niche hashtag categories', 'viral hashtags free', 'hashtag generator no signup'],
   'youtube-thumbnail-maker-pro': ['youtube thumbnail maker pro', '5 youtube thumbnail templates', 'gaming tech vlog thumbnails', '1280x720 jpg export', 'youtube thumbnail no signup'],
+  'instagram-bio-generator-pro': ['instagram bio generator pro', 'instagram bio ideas emojis', 'fitness creator business bio', '150 char bio generator', 'instagram bio no signup'],
+  'password-strength-pro': ['password strength pro', 'password crack time checker', 'password meter 0 to 100', 'strong password generator', 'password checker no signup'],
+  'ip-lookup': ['ip lookup', 'what is my ip address', 'ip geolocation isp timezone', 'ipv4 ipv6 lookup tool', 'ip lookup no signup'],
+  'internet-speed-test': ['internet speed test', 'wifi download upload speed', 'ping latency speedometer', 'browser bandwidth test free', 'speed test no signup'],
+  'business-name-pro': ['business name pro', '20 brandable company names', 'startup name generator domain', 'food tech fashion finance names', 'business name no signup'],
+  'ai-chat-assistant': ['ai chat assistant', 'free ai bot online', 'ask ai anything browser', 'chatgpt alternative free', 'ai chat no signup'],
+  'study-helper-pro': ['study helper pro', 'step by step homework tutor', 'maths science english history ai', 'student study explainer free', 'study helper no signup'],
+  'business-idea-generator-pro': ['business idea generator pro', 'low medium high budget ideas', 'startup ideas profit investment', 'country business ideas', 'business ideas no signup'],
+  'youtube-video-ideas-pro': ['youtube video ideas pro', 'youtube title generator niche', 'viral video thumbnail ideas', 'vidiq alternative free', 'youtube ideas no signup'],
+  'instagram-caption-generator-pro': ['instagram caption generator pro', 'selfie food travel gym captions', 'funny aesthetic ig captions', 'instagram hashtags caption maker', 'ig caption no signup'],
 };
 
 const LOCALE_FREE_WORDS: Record<LangCode, { free: string; online: string; noSignup: string; noWatermark: string }> = {
