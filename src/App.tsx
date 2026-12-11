@@ -26,6 +26,7 @@ import {
 } from './studio/regionalHubs';
 import type { StudioId, StudioTool } from './studio/toolsCatalog';
 import { CATEGORY_BY_ID, type CategoryId } from './studio/categories';
+import { getTier1StudioHubCopy, TIER1_FINANCE_TOOL_SLUGS } from './studio/tier1FinanceSeo';
 import type { BlogArticleMeta } from './studio/blog/blogIndex';
 import { SiteHeader } from './studio/components/SiteHeader';
 import { SiteFooter } from './studio/components/SiteFooter';
@@ -99,9 +100,29 @@ type RouteMatch =
 const SITE_ORIGIN = 'https://www.freetoolsnosignup.com';
 const LANG_REGEX = new RegExp(`^\\/(${ALL_LANG_CODES.join('|')})(?:\\/(.*))?$`);
 
+function isTier1FinancePath(basePath: string): boolean {
+  if (basePath === '/calculator-studio' || basePath === '/business-studio') return true;
+  if (basePath.startsWith('/tool/')) {
+    return TIER1_FINANCE_TOOL_SLUGS.has(basePath.slice('/tool/'.length));
+  }
+  return false;
+}
+
 function stripLangPrefix(rawPath: string): { urlLang: LangCode | null; strippedPath: string } {
   const cleaned = (rawPath.split('?')[0].split('#')[0] || '/').toLowerCase();
   const normalized = cleaned === '/' ? '/' : cleaned.replace(/\/+$/, '');
+
+  const enGbMatch = normalized.match(/^\/en-gb(?:\/(.*))?$/);
+  if (enGbMatch) {
+    const rest = enGbMatch[1] ? `/${enGbMatch[1]}` : '/';
+    return { urlLang: isTier1FinancePath(rest) ? 'uk' : 'en', strippedPath: rest };
+  }
+
+  const usSubMatch = normalized.match(/^\/us\/(.+)$/);
+  if (usSubMatch) {
+    return { urlLang: 'en', strippedPath: `/${usSubMatch[1]}` };
+  }
+
   const prefixMatch = normalized.match(LANG_REGEX);
   if (prefixMatch) {
     const candidate = prefixMatch[1];
@@ -292,6 +313,11 @@ function syncHreflangTags(basePath: string) {
   };
 
   addLink('x-default', defaultUrl);
+  addLink('en-US', defaultUrl);
+  addLink(
+    'en-GB',
+    `${SITE_ORIGIN}${buildLocalizedPath(basePath, isTier1FinancePath(basePath) ? 'uk' : 'en')}`,
+  );
   for (const item of LANGUAGES) {
     addLink(item.code, `${SITE_ORIGIN}${buildLocalizedPath(basePath, item.code)}`);
   }
@@ -524,9 +550,10 @@ export default function App() {
 
   // Sync <html lang> and <html dir>
   useEffect(() => {
-    document.documentElement.lang = lang;
+    const htmlLang = lang === 'uk' && isTier1FinancePath(route.basePath) ? 'en-GB' : lang;
+    document.documentElement.lang = htmlLang;
     document.documentElement.dir = isRtlLang(lang) ? 'rtl' : 'ltr';
-  }, [lang]);
+  }, [lang, route.basePath]);
 
   // Listen for browser back/forward navigation
   useEffect(() => {
@@ -659,9 +686,16 @@ export default function App() {
       appName = `freetoolsnosignup.com — ${activeCountry.countryName}`;
     } else if (route.type === 'studio') {
       const catInfo = CATEGORY_BY_ID[route.studio];
-      title = `${catInfo.title} — ${t.freeBadge} | freetoolsnosignup.com`;
-      description = `${catInfo.subtitle}. Free browser-based tools with zero signup on freetoolsnosignup.com.`;
-      appName = `${catInfo.title} — freetoolsnosignup.com`;
+      if (route.studio === 'calculator' || route.studio === 'business') {
+        const hubCopy = getTier1StudioHubCopy(route.studio, lang);
+        title = hubCopy.seoTitle;
+        description = hubCopy.metaDescription;
+        appName = hubCopy.h1;
+      } else {
+        title = `${catInfo.title} — ${t.freeBadge} | freetoolsnosignup.com`;
+        description = `${catInfo.subtitle}. Free browser-based tools with zero signup on freetoolsnosignup.com.`;
+        appName = `${catInfo.title} — freetoolsnosignup.com`;
+      }
     } else if (route.type === 'tool' && resolvedToolState?.tool) {
       title = resolvedToolState.seoTitle;
       description = resolvedToolState.seoDescription;
@@ -732,8 +766,12 @@ export default function App() {
       },
     };
 
-    // On tool & regionalHub routes, those pages render rich SoftwareApplication + FAQPage JSON-LD
-    if (route.type === 'tool' || route.type === 'regionalHub') {
+    // On tool, regionalHub, and Tier-1 finance/business studio routes, those pages render rich CollectionPage / SoftwareApplication / FAQPage JSON-LD
+    const hasCustomRichSchema =
+      route.type === 'tool' ||
+      route.type === 'regionalHub' ||
+      (route.type === 'studio' && (route.studio === 'calculator' || route.studio === 'business'));
+    if (hasCustomRichSchema) {
       syncJsonLdSchema([websiteSchema]);
     } else {
       syncJsonLdSchema([

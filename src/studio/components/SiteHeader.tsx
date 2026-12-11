@@ -195,8 +195,48 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
           )}
         </div>
 
-        {/* Zone 3: Top Menu Blog Link + Language Switcher */}
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        {/* Zone 3: Top Menu Studio & Blog Links + Language Switcher */}
+        <nav aria-label="Primary" className="flex items-center gap-2 sm:gap-4 shrink-0">
+          <a
+            href={buildLocalizedPath('/calculator-studio', lang)}
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate(buildLocalizedPath('/calculator-studio', lang));
+            }}
+            className="hidden md:inline-flex items-center text-sm font-semibold text-[#0A1633]/85 hover:text-[#1D4ED8] transition-colors whitespace-nowrap shrink-0"
+          >
+            {lang === 'de'
+              ? 'Rechner'
+              : lang === 'fr'
+              ? 'Calculatrices'
+              : lang === 'ja'
+              ? '計算ツール'
+              : lang === 'es'
+              ? 'Calculadoras'
+              : lang === 'pt'
+              ? 'Calculadoras'
+              : 'Calculators'}
+          </a>
+          <a
+            href={buildLocalizedPath('/business-studio', lang)}
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate(buildLocalizedPath('/business-studio', lang));
+            }}
+            className="hidden md:inline-flex items-center text-sm font-semibold text-[#0A1633]/85 hover:text-[#7C3AED] transition-colors whitespace-nowrap shrink-0"
+          >
+            {lang === 'de'
+              ? 'Business'
+              : lang === 'fr'
+              ? 'Factures & Paie'
+              : lang === 'ja'
+              ? '請求書・給与'
+              : lang === 'es'
+              ? 'Negocios'
+              : lang === 'pt'
+              ? 'Negócios'
+              : 'Business'}
+          </a>
           <a
             href={buildLocalizedPath('/blog', lang)}
             onClick={(e) => {
@@ -226,7 +266,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
               ))}
             </select>
           </div>
-        </div>
+        </nav>
       </div>
     </header>
   );

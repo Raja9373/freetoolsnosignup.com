@@ -11,6 +11,7 @@ import { getToolSeoMeta } from './src/studio/toolSeoMeta';
 import { BLOG_ARTICLES, getBlogArticleBySlug, getBlogSeoMeta } from './src/studio/blog/blogIndex';
 import { TOP_COUNTRY_BY_CODE, STANDALONE_COUNTRY_ROOTS } from './src/studio/topCountries';
 import { REGIONAL_HUBS, getRegionalHubByPath } from './src/studio/regionalHubs';
+import { getTier1StudioHubCopy, TIER1_FINANCE_TOOL_SLUGS } from './src/studio/tier1FinanceSeo';
 
 dotenv.config();
 
@@ -160,6 +161,31 @@ async function startServer() {
       return { status: 200, canonicalPath: `/${bareTop}/` };
     }
 
+    const isTier1FinanceRoute = (p: string): boolean => {
+      if (p === '/calculator-studio' || p === '/business-studio') return true;
+      if (p.startsWith('/tool/')) {
+        return TIER1_FINANCE_TOOL_SLUGS.has(p.slice('/tool/'.length));
+      }
+      return false;
+    };
+
+    const enGbMatch = normalized.match(/^\/en-gb(?:\/(.*))?$/);
+    if (enGbMatch) {
+      const rest = enGbMatch[1] ? `/${enGbMatch[1]}` : '/';
+      return {
+        status: 301,
+        location: isTier1FinanceRoute(rest) ? `/uk${rest}` : rest,
+      };
+    }
+
+    const usSubMatch = normalized.match(/^\/us\/(.+)$/);
+    if (usSubMatch) {
+      return {
+        status: 301,
+        location: `/${usSubMatch[1]}`,
+      };
+    }
+
     let urlLang: LangCode | null = null;
     let strippedPath = normalized || '/';
     const langMatch = normalized.match(LANG_PREFIX_RE);
@@ -178,6 +204,18 @@ async function startServer() {
 
     const studioClean = strippedPath.replace(/\.html$/, '');
     if (VALID_STUDIO_PATHS.has(studioClean)) {
+      if (studioClean === '/calculator-studio' || studioClean === '/business-studio') {
+        const hubCopy = getTier1StudioHubCopy(
+          studioClean === '/calculator-studio' ? 'calculator' : 'business',
+          activeLang,
+        );
+        return {
+          status: 200,
+          canonicalPath: toCanonical(studioClean),
+          title: hubCopy.seoTitle,
+          description: hubCopy.metaDescription,
+        };
+      }
       return { status: 200, canonicalPath: toCanonical(studioClean) };
     }
     if (strippedPath === '/blog' || strippedPath === '/blog.html') {
@@ -474,6 +512,8 @@ All files are processed locally in your browser and never uploaded to third-part
     const isRootNoSlash = /^\/[a-z]{2}$/.test(p);
     const isLegacyOrToolCheck =
       isRootNoSlash ||
+      /^\/en-gb(\/|$)/.test(p) ||
+      /^\/us\/.+/.test(p) ||
       /^\/(?:[a-z]{2}\/)?(?:tools|t)\//.test(p) ||
       /^\/(?:[a-z]{2}\/)?tool\//.test(p) ||
       LEGACY_GONE_PATHS.has(p.replace(/\/+$/, ''));

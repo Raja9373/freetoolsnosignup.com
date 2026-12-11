@@ -7,6 +7,7 @@ import {
   type PriorityLangCode,
 } from './highCtrSeo';
 import { getNativeHighRpmToolOverride } from './regionalHubs';
+import { getTier1ToolSeoOverride } from './tier1FinanceSeo';
 
 const LEAKED_KEYWORD_RE = /\bkeyword-(?!research\b|density\b|planner\b|generator\b|finder\b|tracker\b|checker\b|tool\b)[a-z0-9]{8}\b(?!-)/gi;
 
@@ -157,7 +158,17 @@ export function getToolSeoMeta(
   const localName = sanitizeSeoKeyword(getTranslatedToolName(tool, lang));
   const shortDesc = sanitizeSeoKeyword(lang === 'hi' ? tool.hiShortDesc : tool.shortDesc);
 
-  // 0. Exact native-speaker high-RPM overrides for Top 6 international markets (FR, DE, ES, JA, RU, PT)
+  // 0a. Tier-1 Finance & Business localized SEO overrides (US/EN, UK, DE, FR, JA)
+  const tier1Override = getTier1ToolSeoOverride(tool.slug, lang);
+  if (tier1Override) {
+    return {
+      title: tier1Override.title,
+      h1: tier1Override.h1,
+      description: tier1Override.description,
+    };
+  }
+
+  // 0b. Exact native-speaker high-RPM overrides for Top 6 international markets (FR, DE, ES, JA, RU, PT)
   const nativeMarketOverride = getNativeHighRpmToolOverride(tool.slug, lang);
   if (nativeMarketOverride) {
     return {

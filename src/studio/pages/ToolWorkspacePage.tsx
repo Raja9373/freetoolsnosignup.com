@@ -75,6 +75,14 @@ import {
   YoutubeVideoIdeasProTool,
   InstagramCaptionProTool,
 } from '../components/batch4';
+import {
+  Tier1LoanEmiTool,
+  Tier1InvestmentSipTool,
+  Tier1IncomeTaxTool,
+  Tier1InvoiceGeneratorTool,
+  Tier1SalarySlipTool,
+  Tier1TaxIdCheckerTool,
+} from '../components/Tier1FinanceTools';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -1042,6 +1050,22 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <YoutubeVideoIdeasProTool />
         ) : tool.slug === 'instagram-caption-generator-pro' ? (
           <InstagramCaptionProTool />
+        ) : tool.slug === 'emi-loan-calculator' ||
+          tool.slug === 'home-loan-emi-calculator' ||
+          tool.slug === 'car-loan-emi-calculator-global' ? (
+          <Tier1LoanEmiTool lang={lang} />
+        ) : tool.slug === 'sip-calculator' ? (
+          <Tier1InvestmentSipTool lang={lang} />
+        ) : tool.slug === 'salary-calculator' ? (
+          <Tier1IncomeTaxTool lang={lang} mode="salary" />
+        ) : tool.slug === 'gst-tax-calculator' ? (
+          <Tier1IncomeTaxTool lang={lang} mode="vat" />
+        ) : tool.slug === 'invoice-generator-global' ? (
+          <Tier1InvoiceGeneratorTool lang={lang} />
+        ) : tool.slug === 'salary-slip-generator' ? (
+          <Tier1SalarySlipTool lang={lang} />
+        ) : tool.slug === 'global-tax-id-checker' ? (
+          <Tier1TaxIdCheckerTool lang={lang} />
         ) : universalSpec ? (
           <UniversalToolRunner tool={tool} spec={universalSpec} />
         ) : (
@@ -3300,6 +3324,26 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <p className="pt-4 border-t border-[#0A1633]/10 text-sm sm:text-base text-[#0A1633]/80 leading-relaxed">
             {seoContent.introParagraph}
           </p>
+
+          {seoContent.editorialGuide && (
+            <article className="pt-6 border-t border-[#0A1633]/10 space-y-5">
+              <h2 className="font-display font-extrabold text-xl sm:text-2xl text-[#0A1633] leading-snug">
+                {seoContent.editorialGuide.title}
+              </h2>
+              <div className="space-y-4">
+                {seoContent.editorialGuide.sections.map((sec, idx) => (
+                  <div key={idx} className="space-y-1.5">
+                    <h3 className="font-display font-bold text-base sm:text-lg text-[#0A1633]">
+                      {sec.heading}
+                    </h3>
+                    <p className="text-sm sm:text-base text-[#0A1633]/80 leading-relaxed">
+                      {sec.body}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </article>
+          )}
         </section>
 
         {/* Non-blocking Middle Ad Box (300x250) */}

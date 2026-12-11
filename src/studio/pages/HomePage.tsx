@@ -109,6 +109,42 @@ export const HomePage: React.FC<HomePageProps> = ({
               <span>{t.geoCountryBanner.replace('{country}', activeCountryLabel)}</span>
             </p>
           )}
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <a
+              href={buildLocalizedPath('/calculator-studio', lang)}
+              onClick={(e) => go(e, buildLocalizedPath('/calculator-studio', lang))}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#C9A227] hover:bg-[#E5C158] text-[#0A1633] font-display font-bold text-xs sm:text-sm transition-colors"
+            >
+              <Calculator className="w-4 h-4 shrink-0" />
+              <span>
+                {lang === 'de'
+                  ? 'Finanz- & Gehaltsrechner Studio'
+                  : lang === 'fr'
+                  ? 'Studio Calculatrices Finance & Salaire'
+                  : lang === 'ja'
+                  ? 'ローン・手取り計算スタジオ'
+                  : 'Calculator Studio (Loan, SIP & Tax)'}
+              </span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </a>
+            <a
+              href={buildLocalizedPath('/business-studio', lang)}
+              onClick={(e) => go(e, buildLocalizedPath('/business-studio', lang))}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/18 border border-white/25 text-white font-display font-bold text-xs sm:text-sm transition-colors"
+            >
+              <Briefcase className="w-4 h-4 text-[#E5C158] shrink-0" />
+              <span>
+                {lang === 'de'
+                  ? 'Rechnung & Gehaltsabrechnung Studio'
+                  : lang === 'fr'
+                  ? 'Studio Facture, Fiche de Paie & TVA'
+                  : lang === 'ja'
+                  ? '請求書・給与明細・T番号スタジオ'
+                  : 'Business Studio (Invoice, Paystub & VAT)'}
+              </span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </a>
+          </div>
         </div>
       </section>
 

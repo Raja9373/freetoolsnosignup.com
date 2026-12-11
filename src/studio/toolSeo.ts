@@ -4,6 +4,7 @@ import { getTranslatedToolName } from './toolNames';
 import { getToolKeywords } from './toolSeoMeta';
 import { getLocalizedPaaFaqs } from './highCtrSeo';
 import { getNativeHighRpmToolOverride } from './regionalHubs';
+import { getTier1ToolSeoOverride, type EditorialGuideSection } from './tier1FinanceSeo';
 
 export { getToolSeoMeta, getToolKeywords, TOOL_KEYWORDS_MAP } from './toolSeoMeta';
 export { getTranslatedToolName } from './toolNames';
@@ -23,6 +24,10 @@ export interface ToolFaqItem {
 
 export interface ToolSeoContentBundle {
   introParagraph: string;
+  editorialGuide?: {
+    title: string;
+    sections: EditorialGuideSection[];
+  };
   features: string[];
   whyUseReasons: string[];
   howToSteps: HowToStepItem[];
@@ -121,13 +126,19 @@ export async function loadHowToLocale(lang: LangCode): Promise<HowToLocaleString
 export function getToolSeoContent(tool: StudioTool, lang: LangCode): ToolSeoContentBundle {
   const name = getTranslatedToolName(tool, lang);
   const [kw1, kw2, kw3, kw4, kw5] = getToolKeywords(tool, lang);
+  const tier1Override = getTier1ToolSeoOverride(tool.slug, lang);
   const nativeOverride = getNativeHighRpmToolOverride(tool.slug, lang);
 
   const introParagraph =
+    tier1Override?.editorialIntro ||
     nativeOverride?.editorialIntro ||
     (lang === 'hi'
       ? `${name} (${kw1}) एक तेज़ और सुरक्षित ऑनलाइन टूल है जो सीधे आपके ब्राउज़र में काम करता है। अगर आप ${kw2} या ${kw3} बिना किसी सॉफ्टवेयर इंस्टॉल किए करना चाहते हैं, तो यह टूल आपकी फ़ाइलों को सेकंडों में प्रोसेस करता है। यहाँ ${kw4} और ${kw5} की पूरी सुविधा मिलती है—न कोई ईमेल लॉगिन, न ही कोई वॉटरमार्क। चाहे आप मोबाइल पर काम कर रहे हों या डेस्कटॉप पर, आपका डेटा हमेशा आपके डिवाइस पर ही सुरक्षित रहता है।`
       : `Need a fast, dependable ${kw1} experience right in your browser? Our ${name} utility makes it effortless to ${kw2} without downloading heavy desktop software or creating an account. Designed for speed, clarity, and privacy, this ${kw3} processes everything locally on your device so confidential files never leave your screen. Whether you want to ${kw4} on desktop or mobile, you get instant, accurate results with ${kw5}—clean output, zero daily quotas, and zero watermarks.`);
+
+  const editorialGuide = tier1Override
+    ? { title: tier1Override.guideTitle, sections: tier1Override.guideSections }
+    : undefined;
 
   const isTextOrForm = tool.inputMode === 'text' || tool.inputMode === 'form';
   const stepPack = HOW_TO_CACHE[lang] || HOW_TO_EN;
@@ -204,7 +215,9 @@ export function getToolSeoContent(tool: StudioTool, lang: LangCode): ToolSeoCont
   let faqs: ToolFaqItem[];
   const localizedPaa = getLocalizedPaaFaqs(tool.slug, name, lang, !isTextOrForm);
 
-  if (nativeOverride?.faqs?.length) {
+  if (tier1Override?.faqs?.length) {
+    faqs = tier1Override.faqs;
+  } else if (nativeOverride?.faqs?.length) {
     faqs = nativeOverride.faqs;
   } else if (localizedPaa && localizedPaa.length >= 4) {
     faqs = localizedPaa;
@@ -284,6 +297,7 @@ export function getToolSeoContent(tool: StudioTool, lang: LangCode): ToolSeoCont
 
   return {
     introParagraph,
+    editorialGuide,
     features: studioFeatures[tool.studio] || studioFeatures.pdf,
     whyUseReasons,
     howToSteps,

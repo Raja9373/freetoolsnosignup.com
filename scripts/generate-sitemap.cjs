@@ -107,12 +107,31 @@ const regionalHubAlternates = [
   ),
 ];
 
+const tier1FinanceToolSlugs = [
+  'emi-loan-calculator',
+  'home-loan-emi-calculator',
+  'car-loan-emi-calculator-global',
+  'sip-calculator',
+  'salary-calculator',
+  'gst-tax-calculator',
+  'invoice-generator-global',
+  'salary-slip-generator',
+  'global-tax-id-checker',
+];
+
+const tier1FinancePaths = new Set([
+  '/calculator-studio',
+  '/business-studio',
+  ...tier1FinanceToolSlugs.map((slug) => `/tool/${slug}`),
+]);
+
 const topHighRpmToolSlugs = new Set([
   'seo-score-checker', 'google-serp-checker', 'keyword-research-tool',
   'backlink-checker', 'rank-checker', 'website-speed-checker', 'domain-authority-checker',
   'gif-maker', 'gif-to-mp4', 'gif-compress', 'screen-recorder', 'video-to-mp3',
   'delete-pages', 'sign-pdf', 'ocr-pdf', 'pdf-to-word', 'merge-pdf', 'split-pdf', 'compare-2-pdfs',
-  'invoice-generator-global', 'resume-builder-pro',
+  ...tier1FinanceToolSlugs,
+  'resume-builder-pro',
   'ai-detector', 'plagiarism-checker', 'paraphrase-tool', 'essay-writer',
   'resume-template-maker', 'todo-list-maker', 'daily-planner-maker', 'budget-planner-maker',
 ]);
@@ -232,7 +251,12 @@ for (const item of entries) {
     }
   } else if (item.alternateLangs) {
     const langSet = new Set(item.alternateLangs);
+    const isTier1Finance = tier1FinancePaths.has(item.basePath);
     sitemapXml += `    <xhtml:link rel="alternate" hreflang="x-default" href="${localizedUrl(item.basePath, 'en')}" />\n`;
+    if (langSet.has('en')) {
+      sitemapXml += `    <xhtml:link rel="alternate" hreflang="en-US" href="${localizedUrl(item.basePath, 'en')}" />\n`;
+      sitemapXml += `    <xhtml:link rel="alternate" hreflang="en-GB" href="${localizedUrl(item.basePath, isTier1Finance && langSet.has('uk') ? 'uk' : 'en')}" />\n`;
+    }
     for (const altLang of item.alternateLangs) {
       sitemapXml += `    <xhtml:link rel="alternate" hreflang="${altLang}" href="${localizedUrl(item.basePath, altLang)}" />\n`;
     }
