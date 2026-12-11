@@ -10,6 +10,7 @@ import { STUDIO_TOOLS, getToolBySlug } from './src/studio/toolsCatalog';
 import { getToolSeoMeta } from './src/studio/toolSeoMeta';
 import { BLOG_ARTICLES, getBlogArticleBySlug, getBlogSeoMeta } from './src/studio/blog/blogIndex';
 import { TOP_COUNTRY_BY_CODE, STANDALONE_COUNTRY_ROOTS } from './src/studio/topCountries';
+import { REGIONAL_HUBS, getRegionalHubByPath } from './src/studio/regionalHubs';
 
 dotenv.config();
 
@@ -113,7 +114,14 @@ async function startServer() {
   ]);
 
   type EvaluatedSpaRoute =
-    | { status: 200; canonicalPath: string; robots?: string; title?: string; description?: string }
+    | {
+        status: 200;
+        canonicalPath: string;
+        robots?: string;
+        title?: string;
+        description?: string;
+        isRegionalHub?: boolean;
+      }
     | { status: 301; location: string }
     | { status: 404 | 410 };
 
@@ -135,6 +143,17 @@ async function startServer() {
     }
 
     const normalized = rawClean === '/' ? '/' : rawClean.replace(/\/+$/, '');
+
+    const regionalHub = getRegionalHubByPath(normalized);
+    if (regionalHub) {
+      return {
+        status: 200,
+        canonicalPath: regionalHub.path,
+        title: regionalHub.seoTitle,
+        description: regionalHub.metaDescription,
+        isRegionalHub: true,
+      };
+    }
 
     const bareTop = normalized.replace(/^\//, '');
     if (STANDALONE_COUNTRY_ROOTS.has(bareTop) && TOP_COUNTRY_BY_CODE[bareTop]) {
@@ -517,10 +536,23 @@ All files are processed locally in your browser and never uploaded to third-part
       }
       if (cachedIndexHtml) {
         const canonicalFull = `https://www.freetoolsnosignup.com${evaluated.canonicalPath}`;
+        const regionalHreflangBlock = evaluated.isRegionalHub
+          ? [
+              `    <link rel="alternate" hreflang="x-default" href="https://www.freetoolsnosignup.com/" />`,
+              ...REGIONAL_HUBS.flatMap((hub) =>
+                hub.hreflangs.map(
+                  (code) =>
+                    `    <link rel="alternate" hreflang="${code}" href="https://www.freetoolsnosignup.com${hub.path}" />`,
+                ),
+              ),
+            ].join('\n')
+          : '';
         let html = cachedIndexHtml
           .replace(
             '<link rel="canonical" href="https://www.freetoolsnosignup.com/" />',
-            `<link rel="canonical" href="${canonicalFull}" />`,
+            regionalHreflangBlock
+              ? `<link rel="canonical" href="${canonicalFull}" />\n${regionalHreflangBlock}`
+              : `<link rel="canonical" href="${canonicalFull}" />`,
           )
           .replace(
             '<meta property="og:url" content="https://www.freetoolsnosignup.com/" />',

@@ -17,6 +17,13 @@ import {
   STANDALONE_COUNTRY_ROOTS,
   type TopCountryConfig,
 } from './studio/topCountries';
+import {
+  REGIONAL_HUBS,
+  REGIONAL_HREFLANG_MAP,
+  getRegionalHubByLang,
+  getRegionalHubByPath,
+  type RegionalHubConfig,
+} from './studio/regionalHubs';
 import type { StudioId, StudioTool } from './studio/toolsCatalog';
 import { CATEGORY_BY_ID, type CategoryId } from './studio/categories';
 import type { BlogArticleMeta } from './studio/blog/blogIndex';
@@ -49,6 +56,12 @@ const CountryLandingPage = lazy(() =>
   })),
 );
 
+const RegionalHubPage = lazy(() =>
+  import('./studio/pages/RegionalHubPage').then((m) => ({
+    default: m.RegionalHubPage,
+  })),
+);
+
 const InfoPages = lazy(() =>
   import('./studio/pages/InfoPages').then((m) => ({
     default: m.InfoPages,
@@ -75,6 +88,7 @@ const NotFoundPage = lazy(() =>
 
 type RouteMatch =
   | { type: 'home'; urlLang: LangCode | null; basePath: '/' }
+  | { type: 'regionalHub'; hub: RegionalHubConfig; urlLang: LangCode; basePath: string }
   | { type: 'country'; countryCode: string; urlLang: LangCode | null; basePath: string; isStandaloneRoot: boolean }
   | { type: 'studio'; studio: CategoryId; urlLang: LangCode | null; basePath: string }
   | { type: 'tool'; slug: string; urlLang: LangCode | null; basePath: string; isBareSlug?: boolean }
@@ -102,6 +116,16 @@ function stripLangPrefix(rawPath: string): { urlLang: LangCode | null; strippedP
 function matchRoute(pathname: string): RouteMatch {
   const cleaned = (pathname.split('?')[0].split('#')[0] || '/').toLowerCase();
   const normalized = cleaned === '/' ? '/' : cleaned.replace(/\/+$/, '');
+
+  const regionalHub = getRegionalHubByPath(normalized);
+  if (regionalHub) {
+    return {
+      type: 'regionalHub',
+      hub: regionalHub,
+      urlLang: regionalHub.lang,
+      basePath: regionalHub.path,
+    };
+  }
 
   const bareTopSegment = normalized.replace(/^\//, '');
   if (STANDALONE_COUNTRY_ROOTS.has(bareTopSegment) && TOP_COUNTRY_BY_CODE[bareTopSegment]) {
@@ -270,6 +294,29 @@ function syncHreflangTags(basePath: string) {
   addLink('x-default', defaultUrl);
   for (const item of LANGUAGES) {
     addLink(item.code, `${SITE_ORIGIN}${buildLocalizedPath(basePath, item.code)}`);
+  }
+  for (const [regionalCode, targetLang] of Object.entries(REGIONAL_HREFLANG_MAP)) {
+    addLink(regionalCode, `${SITE_ORIGIN}${buildLocalizedPath(basePath, targetLang)}`);
+  }
+}
+
+function syncRegionalHubHreflangTags() {
+  document.querySelectorAll('link[rel="alternate"][hreflang]').forEach((node) => node.remove());
+
+  const addLink = (hreflang: string, href: string) => {
+    const link = document.createElement('link');
+    link.setAttribute('rel', 'alternate');
+    link.setAttribute('hreflang', hreflang);
+    link.setAttribute('href', href);
+    document.head.appendChild(link);
+  };
+
+  addLink('x-default', `${SITE_ORIGIN}/`);
+  for (const hub of REGIONAL_HUBS) {
+    const hubUrl = `${SITE_ORIGIN}${hub.path}`;
+    for (const code of hub.hreflangs) {
+      addLink(code, hubUrl);
+    }
   }
 }
 
@@ -521,6 +568,11 @@ export default function App() {
       } catch {
         // Ignore cookie errors
       }
+      if (route.type === 'regionalHub') {
+        const nextHub = getRegionalHubByLang(nextLang);
+        navigate(nextHub ? nextHub.path : buildLocalizedPath('/', nextLang));
+        return;
+      }
       if (route.type === 'country') {
         navigate(buildLocalizedPath(`/country/${route.countryCode}`, nextLang));
         return;
@@ -581,7 +633,9 @@ export default function App() {
     const currentBasePath = route.basePath;
 
     const canonicalPath =
-      route.type === 'country'
+      route.type === 'regionalHub'
+        ? route.hub.path
+        : route.type === 'country'
         ? `/${route.countryCode}/`
         : buildLocalizedPath(currentBasePath, lang);
     const canonicalUrl = `${SITE_ORIGIN}${canonicalPath}`;
@@ -591,7 +645,11 @@ export default function App() {
     let appName = 'freetoolsnosignup.com — 475+ Free Browser Tools (No Signup)';
     let ogType = 'website';
 
-    if (route.type === 'home' && homeCountryHighlight) {
+    if (route.type === 'regionalHub') {
+      title = route.hub.seoTitle;
+      description = route.hub.metaDescription;
+      appName = route.hub.h1;
+    } else if (route.type === 'home' && homeCountryHighlight) {
       title = homeCountryHighlight.seoTitle;
       description = homeCountryHighlight.seoDescription;
       appName = `freetoolsnosignup.com — ${homeCountryHighlight.countryName}`;
@@ -653,6 +711,8 @@ export default function App() {
     setCanonicalLink(canonicalUrl);
     if (route.type === 'info' || isThinCountryRoute) {
       document.querySelectorAll('link[rel="alternate"][hreflang]').forEach((node) => node.remove());
+    } else if (route.type === 'regionalHub') {
+      syncRegionalHubHreflangTags();
     } else if (route.type === 'country') {
       syncHreflangTags('/');
     } else {
@@ -672,8 +732,8 @@ export default function App() {
       },
     };
 
-    // On tool routes, ToolWorkspacePage renders the rich SoftwareApplication + HowTo + FAQPage JSON-LD
-    if (route.type === 'tool') {
+    // On tool & regionalHub routes, those pages render rich SoftwareApplication + FAQPage JSON-LD
+    if (route.type === 'tool' || route.type === 'regionalHub') {
       syncJsonLdSchema([websiteSchema]);
     } else {
       syncJsonLdSchema([
@@ -748,6 +808,17 @@ export default function App() {
             onNavigate={navigate}
             detectedCountryName={detectedCountryName}
             countryHighlight={homeCountryHighlight}
+          />
+        </Suspense>
+      )}
+
+      {route.type === 'regionalHub' && (
+        <Suspense fallback={null}>
+          <RegionalHubPage
+            hub={route.hub}
+            lang={lang}
+            t={t}
+            onNavigate={navigate}
           />
         </Suspense>
       )}

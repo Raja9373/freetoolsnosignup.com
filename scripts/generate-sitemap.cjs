@@ -81,17 +81,45 @@ const priorityLanguages = [
   'it', 'tr', 'vi', 'uk', 'cs', 'ko', 'hi', 'id', 'th',
 ];
 
-const top21ToolSlugs = new Set([
+const regionalHreflangExtras = [
+  ['fr-FR', 'fr'],
+  ['de-DE', 'de'],
+  ['es-ES', 'es'],
+  ['es-MX', 'es'],
+  ['ja-JP', 'ja'],
+  ['ru-RU', 'ru'],
+  ['pt-BR', 'pt'],
+];
+
+const regionalHubs = [
+  { path: '/fr/outils-gratuits-sans-inscription', hreflangs: ['fr', 'fr-FR'] },
+  { path: '/de/kostenlose-online-tools-ohne-anmeldung', hreflangs: ['de', 'de-DE'] },
+  { path: '/es/herramientas-gratis-sin-registro', hreflangs: ['es', 'es-ES', 'es-MX'] },
+  { path: '/ja/muryou-online-tools-touroku-fuyou', hreflangs: ['ja', 'ja-JP'] },
+  { path: '/ru/besplatnye-onlayn-instrumenty-bez-registracii', hreflangs: ['ru', 'ru-RU'] },
+  { path: '/pt/ferramentas-gratis-sem-cadastro', hreflangs: ['pt', 'pt-BR'] },
+];
+
+const regionalHubAlternates = [
+  { hreflang: 'x-default', href: `${domain}/` },
+  ...regionalHubs.flatMap((hub) =>
+    hub.hreflangs.map((code) => ({ hreflang: code, href: `${domain}${hub.path}` })),
+  ),
+];
+
+const topHighRpmToolSlugs = new Set([
   'seo-score-checker', 'google-serp-checker', 'keyword-research-tool',
-  'backlink-checker', 'website-speed-checker', 'domain-authority-checker',
+  'backlink-checker', 'rank-checker', 'website-speed-checker', 'domain-authority-checker',
   'gif-maker', 'gif-to-mp4', 'gif-compress', 'screen-recorder', 'video-to-mp3',
-  'delete-pages', 'sign-pdf', 'ocr-pdf', 'pdf-to-word', 'compare-2-pdfs',
-  'ai-detector', 'paraphrase-tool', 'essay-writer', 'resume-template-maker', 'todo-list-maker',
+  'delete-pages', 'sign-pdf', 'ocr-pdf', 'pdf-to-word', 'merge-pdf', 'split-pdf', 'compare-2-pdfs',
+  'invoice-generator-global', 'resume-builder-pro',
+  'ai-detector', 'plagiarism-checker', 'paraphrase-tool', 'essay-writer',
+  'resume-template-maker', 'todo-list-maker', 'daily-planner-maker', 'budget-planner-maker',
 ]);
 
 const entries = [];
 
-// 1. Homepage (all 40 languages = 40 URLs with full 40-language alternates)
+// 1. Homepage (all 40 languages = 40 URLs with full 40-language + regional alternates)
 for (const lang of languages) {
   entries.push({
     loc: localizedUrl('/', lang),
@@ -99,6 +127,18 @@ for (const lang of languages) {
     priority: lang === 'en' ? '1.0' : '0.9',
     changefreq: 'daily',
     alternateLangs: languages,
+  });
+}
+
+// 1b. Dedicated High-RPM International Landing Hubs (FR, DE, ES, JA, RU, PT) with reciprocal regional hreflang
+for (const hub of regionalHubs) {
+  entries.push({
+    loc: `${domain}${hub.path}`,
+    basePath: hub.path,
+    priority: '0.96',
+    changefreq: 'weekly',
+    alternateLangs: null,
+    customAlternates: regionalHubAlternates,
   });
 }
 
@@ -129,14 +169,14 @@ for (const studio of studioPaths) {
 // 4. All unique tools from toolsCatalog.ts x 19 priority languages
 for (const slug of toolSlugs) {
   const basePath = `/tool/${slug}`;
-  const isTop21 = top21ToolSlugs.has(slug);
+  const isHighRpm = topHighRpmToolSlugs.has(slug);
   for (const lang of priorityLanguages) {
     entries.push({
       loc: localizedUrl(basePath, lang),
       basePath,
-      priority: isTop21 ? (lang === 'en' ? '0.95' : '0.9') : (lang === 'en' ? '0.85' : '0.8'),
+      priority: isHighRpm ? (lang === 'en' ? '0.95' : '0.9') : (lang === 'en' ? '0.85' : '0.8'),
       changefreq: 'weekly',
-      alternateLangs: isTop21 ? priorityLanguages : null,
+      alternateLangs: isHighRpm ? priorityLanguages : null,
     });
   }
 }
@@ -186,10 +226,20 @@ for (const item of entries) {
   sitemapXml += `    <lastmod>${lastmod}</lastmod>\n`;
   sitemapXml += `    <changefreq>${item.changefreq}</changefreq>\n`;
   sitemapXml += `    <priority>${item.priority}</priority>\n`;
-  if (item.alternateLangs) {
+  if (item.customAlternates) {
+    for (const alt of item.customAlternates) {
+      sitemapXml += `    <xhtml:link rel="alternate" hreflang="${alt.hreflang}" href="${alt.href}" />\n`;
+    }
+  } else if (item.alternateLangs) {
+    const langSet = new Set(item.alternateLangs);
     sitemapXml += `    <xhtml:link rel="alternate" hreflang="x-default" href="${localizedUrl(item.basePath, 'en')}" />\n`;
     for (const altLang of item.alternateLangs) {
       sitemapXml += `    <xhtml:link rel="alternate" hreflang="${altLang}" href="${localizedUrl(item.basePath, altLang)}" />\n`;
+    }
+    for (const [regionalCode, baseLang] of regionalHreflangExtras) {
+      if (langSet.has(baseLang)) {
+        sitemapXml += `    <xhtml:link rel="alternate" hreflang="${regionalCode}" href="${localizedUrl(item.basePath, baseLang)}" />\n`;
+      }
     }
   }
   sitemapXml += `  </url>\n`;
@@ -203,5 +253,5 @@ const sitemapIndexXml = `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex x
 
 fs.writeFileSync(path.join(__dirname, '../public/sitemap-index.xml'), sitemapIndexXml, 'utf-8');
 
-console.log(`Generated sitemap.xml with ${entries.length} URLs (${toolSlugs.length} unique tools x ${priorityLanguages.length} langs + ${blogSlugs.length} blog articles x ${priorityLanguages.length} langs + ${studioPaths.length} studios x ${priorityLanguages.length} langs + ${languages.length} home URLs + ${topCountryRoots.length} country roots + ${infoPages.length} info URLs).`);
+console.log(`Generated sitemap.xml with ${entries.length} URLs (${regionalHubs.length} regional hubs + ${toolSlugs.length} unique tools x ${priorityLanguages.length} langs + ${blogSlugs.length} blog articles x ${priorityLanguages.length} langs + ${studioPaths.length} studios x ${priorityLanguages.length} langs + ${languages.length} home URLs + ${topCountryRoots.length} country roots + ${infoPages.length} info URLs).`);
 

@@ -6,6 +6,7 @@ import {
   PRIORITY_LOCALE_CTR,
   type PriorityLangCode,
 } from './highCtrSeo';
+import { getNativeHighRpmToolOverride } from './regionalHubs';
 
 const LEAKED_KEYWORD_RE = /\bkeyword-(?!research\b|density\b|planner\b|generator\b|finder\b|tracker\b|checker\b|tool\b)[a-z0-9]{8}\b(?!-)/gi;
 
@@ -155,6 +156,16 @@ export function getToolSeoMeta(
 ): { title: string; h1: string; description: string } {
   const localName = sanitizeSeoKeyword(getTranslatedToolName(tool, lang));
   const shortDesc = sanitizeSeoKeyword(lang === 'hi' ? tool.hiShortDesc : tool.shortDesc);
+
+  // 0. Exact native-speaker high-RPM overrides for Top 6 international markets (FR, DE, ES, JA, RU, PT)
+  const nativeMarketOverride = getNativeHighRpmToolOverride(tool.slug, lang);
+  if (nativeMarketOverride) {
+    return {
+      title: nativeMarketOverride.title,
+      h1: nativeMarketOverride.h1,
+      description: nativeMarketOverride.description,
+    };
+  }
 
   // 1. High-CTR hand-crafted overrides for all Top 21 GSC winning tools (English + 18 priority languages)
   const highCtr = getHighCtrToolMeta(tool.slug, lang, localName, shortDesc);

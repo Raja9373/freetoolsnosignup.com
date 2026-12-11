@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowLeft, ArrowRight, Globe, Flame, FileText, PenLine, Film, LayoutTemplate } from 'lucide-react';
 import { buildLocalizedPath, type LangCode, type UIStrings } from '../i18n';
 import { TOP_COUNTRIES, type TopCountryConfig } from '../topCountries';
+import { getRegionalHubByCountry } from '../regionalHubs';
 import { getToolBySlug, getLocalizedToolName, getLocalizedToolDesc, type StudioId } from '../toolsCatalog';
 import { ToolIcon } from '../components/ToolIcon';
 
@@ -23,6 +24,7 @@ export const CountryLandingPage: React.FC<CountryLandingPageProps> = ({
   const popularTools = country.topTools
     .map((slug) => getToolBySlug(slug))
     .filter((item): item is NonNullable<typeof item> => Boolean(item));
+  const regionalHub = getRegionalHubByCountry(country.code);
 
   const studios: { id: StudioId; icon: React.ReactNode; rule: string; accent: string }[] = [
     { id: 'pdf', icon: <FileText className="w-5 h-5" />, rule: 'bg-[#1D4ED8]', accent: 'text-[#1D4ED8] bg-[#1D4ED8]/10' },
@@ -64,6 +66,34 @@ export const CountryLandingPage: React.FC<CountryLandingPageProps> = ({
       </section>
 
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-10">
+        {regionalHub && (
+          <a
+            href={regionalHub.path}
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate(regionalHub.path);
+            }}
+            className="group flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-[#0A1633] via-[#13254D] to-[#1D2F5E] border border-[#C9A227]/45 p-5 sm:p-6 text-white shadow-sm hover:shadow-md transition-all"
+          >
+            <div className="min-w-0">
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#E5C158]">
+                <Globe className="w-3.5 h-3.5 shrink-0" />
+                <span>{regionalHub.heroBadge}</span>
+              </div>
+              <h2 className="mt-1.5 font-display font-extrabold text-base sm:text-xl text-white leading-snug">
+                {regionalHub.ctaBannerTitle}
+              </h2>
+              <p className="mt-1 text-xs sm:text-sm text-white/80 max-w-2xl leading-relaxed">
+                {regionalHub.ctaBannerDesc}
+              </p>
+            </div>
+            <span className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#C9A227] group-hover:bg-[#E5C158] text-[#0A1633] font-display font-bold text-xs sm:text-sm whitespace-nowrap shrink-0 transition-colors">
+              <span>{regionalHub.ctaBannerBtn}</span>
+              <ArrowRight className="w-4 h-4" />
+            </span>
+          </a>
+        )}
+
         {/* 4 Compact Studios Strip */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
           {studios.map((st) => (
