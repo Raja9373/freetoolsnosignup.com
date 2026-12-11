@@ -28,30 +28,27 @@
         } catch (e) {}
       })();
     </script>
-    <title>freetoolsnosignup.com — Free Tools. No Signup. No Limits.</title>
+    <title>freetoolsnosignup.com — 475+ Free Online Tools (No Signup, No Limits)</title>
     <meta
       name="description"
-      content="Free online PDF Studio (35 tools), Writing & SEO Studio (61 tools), GIF & Video Studio (35 tools), and Notion Studio (11 tools). 142 browser-based tools in 40 languages. 100% free, no signup."
+      content="475+ free browser-based PDF, SEO, Writing, GIF, Video, Image, Audio, Converter, Calculator, and Business tools in 40 languages. 100% free, no signup, no watermark."
     />
-
-    <!-- Google Search Console Verification Placeholder (replace content value with your verification code) -->
-    <meta name="google-site-verification" content="REPLACE_WITH_YOUR_GSC_VERIFICATION_CODE" />
 
     <!-- OpenGraph & Twitter Cards -->
     <meta property="og:site_name" content="freetoolsnosignup.com" />
-    <meta property="og:title" content="freetoolsnosignup.com — Free Tools. No Signup. No Limits." />
+    <meta property="og:title" content="freetoolsnosignup.com — 475+ Free Online Tools (No Signup)" />
     <meta
       property="og:description"
-      content="142 real browser-based tools across PDF Studio, Writing & SEO Studio, GIF & Video Studio, and Notion Studio in 40 languages. 100% Free — No Signup Needed."
+      content="475+ real browser-based tools across PDF, SEO, Writing, GIF, Video, Image, Audio, Converter, Calculator, and Business studios in 40 languages. 100% Free — No Signup Needed."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://www.freetoolsnosignup.com/" />
     <meta property="og:image" content="https://www.freetoolsnosignup.com/og-image.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="freetoolsnosignup.com — Free Tools. No Signup. No Limits." />
+    <meta name="twitter:title" content="freetoolsnosignup.com — 475+ Free Online Tools (No Signup)" />
     <meta
       name="twitter:description"
-      content="142 real browser-based tools across PDF Studio, Writing & SEO Studio, GIF & Video Studio, and Notion Studio in 40 languages. 100% Free — No Signup Needed."
+      content="475+ real browser-based tools across PDF, SEO, Writing, GIF, Video, Image, Audio, Converter, Calculator, and Business studios in 40 languages. 100% Free — No Signup Needed."
     />
 
     <!-- Canonical & Global 40-Language Hreflang Alternates -->
@@ -62,11 +59,20 @@
           var p = (window.location.pathname || '/').toLowerCase();
           if (p !== '/') {
             var noEndSlash = p.replace(/\/+$/, '') || '/';
-            var isLangOrCountryRoot = /^\/(hi|es|pt|fr|de|ar|id|ja|ru|bn|ta|te|mr|ur|pa|vi|th|ko|tr|it|nl|pl|uk|ro|cs|hu|el|he|fa|sw|ha|am|ne|si|km|lo|my|ms|tl|us|in|br|mx|ng|pk|bd|ph|eg|vn|jp|kr)$/.test(noEndSlash);
+            var countryMatch = noEndSlash.match(/^\/(?:[a-z]{2}\/)?country\/([a-z]{2})$/);
             var clean = noEndSlash.replace(/\.html$/, '');
-            if (clean === '/en' || clean === '/index') clean = '/';
-            else if (clean.indexOf('/en/') === 0) clean = clean.slice(3);
-            if (isLangOrCountryRoot) clean = noEndSlash + '/';
+            if (countryMatch) {
+              clean = '/' + countryMatch[1] + '/';
+              var rm = document.createElement('meta');
+              rm.setAttribute('name', 'robots');
+              rm.setAttribute('content', 'noindex, follow');
+              document.head.appendChild(rm);
+            } else {
+              var isLangOrCountryRoot = /^\/(hi|es|pt|fr|de|ar|id|ja|ru|bn|ta|te|mr|ur|pa|vi|th|ko|tr|it|nl|pl|uk|ro|cs|hu|el|he|fa|sw|ha|am|ne|si|km|lo|my|ms|tl|us|in|br|mx|ng|pk|bd|ph|eg|vn|jp|kr)$/.test(noEndSlash);
+              if (clean === '/en' || clean === '/index') clean = '/';
+              else if (clean.indexOf('/en/') === 0) clean = clean.slice(3);
+              if (isLangOrCountryRoot) clean = noEndSlash + '/';
+            }
             var canonicalUrl = 'https://www.freetoolsnosignup.com' + clean;
             var link = document.querySelector('link[rel="canonical"]');
             if (link) link.setAttribute('href', canonicalUrl);
@@ -157,11 +163,11 @@
         {
           "@context": "https://schema.org",
           "@type": "SoftwareApplication",
-          "name": "freetoolsnosignup.com — 4-in-1 Online Tools Studio",
+          "name": "freetoolsnosignup.com — 475+ Free Online Tools",
           "applicationCategory": "UtilitiesApplication",
           "operatingSystem": "All",
           "url": "https://www.freetoolsnosignup.com/",
-          "description": "Free online PDF Studio, Writing & SEO Studio, GIF & Video Studio, and Notion Studio with 142 browser-based tools in 40 languages. No signup required.",
+          "description": "Free online PDF, SEO, Writing, GIF, Video, Image, Audio, Converter, Calculator, and Business tools with 475+ browser-based utilities in 40 languages. No signup required.",
           "offers": {
             "@type": "Offer",
             "price": "0",

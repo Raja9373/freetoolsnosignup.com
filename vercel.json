@@ -1,5 +1,17 @@
 {
-  "redirects": [],
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "freetoolsnosignup.com"
+        }
+      ],
+      "destination": "https://www.freetoolsnosignup.com/:path*",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/manifest.json",

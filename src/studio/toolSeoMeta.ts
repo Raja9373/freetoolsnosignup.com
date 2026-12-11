@@ -1,11 +1,24 @@
 import type { LangCode } from './i18n';
 import type { StudioTool } from './toolsCatalog';
 import { getTranslatedToolName } from './toolNames';
+import {
+  getHighCtrToolMeta,
+  PRIORITY_LOCALE_CTR,
+  type PriorityLangCode,
+} from './highCtrSeo';
+
+const LEAKED_KEYWORD_RE = /\bkeyword-(?!research\b|density\b|planner\b|generator\b|finder\b|tracker\b|checker\b|tool\b)[a-z0-9]{8}\b(?!-)/gi;
+
+export function sanitizeSeoKeyword(value: string): string {
+  return value.replace(LEAKED_KEYWORD_RE, '').replace(/\s{2,}/g, ' ').trim();
+}
 
 export const TOOL_KEYWORDS_MAP: Record<string, [string, string, string, string, string]> = {
   'compress-pdf': ['compress pdf', 'reduce pdf size', 'pdf compressor online', 'shrink pdf free', 'compress pdf without signup'],
   'merge-pdf': ['merge pdf', 'combine pdf files', 'join pdf online free', 'pdf merger tool', 'merge pdf without signup'],
   'split-pdf': ['split pdf', 'separate pdf pages', 'extract pages from pdf', 'pdf splitter free', 'divide pdf online'],
+  'delete-pages': ['delete pages from pdf', 'remove pdf pages free', 'delete pdf pages online', 'remove blank pages pdf', 'delete pages pdf no signup'],
+  'compare-2-pdfs': ['compare two pdfs', 'pdf diff checker online', 'compare pdf files free', 'side by side pdf compare', 'pdf comparison no signup'],
   'pdf-to-word': ['pdf to word', 'convert pdf to docx', 'pdf to editable word', 'pdf converter free', 'pdf to word no signup'],
   'word-to-pdf': ['word to pdf', 'convert docx to pdf', 'doc to pdf free', 'word pdf converter', 'make pdf from word'],
   'jpg-to-pdf': ['jpg to pdf', 'convert image to pdf', 'photo to pdf free', 'combine jpg into pdf', 'picture to pdf online'],
@@ -17,18 +30,26 @@ export const TOOL_KEYWORDS_MAP: Record<string, [string, string, string, string, 
   'ocr-pdf': ['ocr pdf', 'extract text from scanned pdf', 'searchable pdf ocr', 'free pdf ocr', 'pdf text recognition'],
   'plagiarism-checker': ['plagiarism checker', 'check plagiarism free', 'duplicate content checker', 'essay plagiarism test', 'originality checker online'],
   'paraphrase-tool': ['paraphrase tool', 'reword text free', 'sentence rewriter online', 'article paraphraser', 'rewrite text without signup'],
+  'essay-writer': ['ai essay writer', 'free essay generator', 'paragraph generator online', 'student essay writer', 'essay writer no signup'],
   'ai-writer': ['ai writer', 'free essay generator', 'ai content writer', 'blog post writer', 'ai text generator no signup'],
   'grammar-checker': ['grammar checker', 'fix grammar mistakes', 'spelling check online', 'punctuation corrector', 'proofread text free'],
   'word-counter': ['word counter', 'character count online', 'count words free', 'reading time calculator', 'essay word count'],
   'ai-detector': ['ai detector', 'check ai generated text', 'ai content detector', 'human vs ai checker', 'detect chatgpt text'],
   'text-to-speech': ['text to speech', 'ai voice generator', 'read text aloud free', 'tts mp3 download', 'speech synthesizer online'],
   'seo-score-checker': ['seo score checker', 'on page seo audit', 'website seo analyzer', 'free seo test', 'check seo score'],
+  'google-serp-checker': ['google serp checker', 'keyword rank tracker', 'serp snippet preview', 'google title width checker', 'serp checker no signup'],
   'keyword-research-tool': ['keyword research tool', 'free keyword ideas', 'long tail keywords', 'seo keyword generator', 'search volume terms'],
+  'backlink-checker': ['backlink checker', 'referring domains analyzer', 'check website backlinks free', 'dofollow nofollow checker', 'backlink audit no signup'],
+  'website-speed-checker': ['website speed test', 'core web vitals checker', 'page load speed checker', 'site latency test free', 'speed checker no signup'],
+  'domain-authority-checker': ['domain authority checker', 'check da score free', 'domain trust checker', 'website da analyzer', 'domain authority no signup'],
   'meta-tag-generator': ['meta tag generator', 'seo meta description', 'html title tags', 'og meta creator', 'meta tags online free'],
   'qr-code-generator': ['qr code generator', 'create qr code free', 'url qr maker', 'download png qr', 'qr generator no signup'],
   'video-to-gif': ['video to gif', 'convert mp4 to gif', 'make gif from video', 'gif converter free', 'video to gif no watermark'],
   'gif-maker': ['gif maker', 'create animated gif', 'images to gif free', 'online gif creator', 'make gif without signup'],
+  'gif-to-mp4': ['gif to mp4', 'convert gif to mp4 free', 'animated gif to video', 'gif to mp4 high quality', 'gif to mp4 no signup'],
   'gif-compress': ['compress gif', 'reduce gif size', 'optimize animated gif', 'shrink gif file', 'gif optimizer free'],
+  'screen-recorder': ['online screen recorder', 'record screen with audio free', 'browser screen capture', 'screen recorder no download', 'screen recorder no signup'],
+  'video-to-mp3': ['mp4 to mp3', 'video to mp3 converter', 'extract audio from video free', 'mp4 audio extractor', 'video to mp3 no signup'],
   'meme-generator': ['meme generator', 'make memes online', 'custom meme maker', 'add text to meme', 'meme creator no watermark'],
   'background-remover': ['background remover', 'remove bg free', 'transparent png maker', 'cutout image background', 'remove background no signup'],
   'image-upscaler': ['image upscaler', 'upscale photo 2x', 'enhance image quality', 'enlarge picture free', 'ai image sharper'],
@@ -37,6 +58,7 @@ export const TOOL_KEYWORDS_MAP: Record<string, [string, string, string, string, 
   'passport-photo-maker': ['passport photo maker', '35x45mm photo crop', '2x2 passport picture', 'visa photo printable sheet', 'free id photo maker'],
   'notion-template-generator': ['notion template generator', 'free notion templates', 'export notion markdown', 'weekly hub template', 'notion creator free'],
   'resume-template-maker': ['resume template maker', 'free cv builder', 'markdown resume maker', 'modern resume generator', 'printable resume free'],
+  'todo-list-maker': ['online to-do list maker', 'daily schedule planner free', 'task checklist builder', 'printable todo list', 'to-do list no login'],
   'pdf-editor-online': ['pdf editor online', 'edit pdf free', 'add text signature pdf', 'highlight delete rotate pdf pages', 'pdf editor no signup'],
   'ai-content-detector': ['ai content detector', 'ai text checker free', 'check chatgpt essay', 'perplexity burstiness scanner', 'ai detector no signup'],
   'ai-humanizer': ['ai humanizer', 'humanize ai text free', 'make ai sound human', 'rewrite ai draft', 'ai humanizer no signup'],
@@ -60,59 +82,62 @@ export const TOOL_KEYWORDS_MAP: Record<string, [string, string, string, string, 
 };
 
 const LOCALE_FREE_WORDS: Record<LangCode, { free: string; online: string; noSignup: string; noWatermark: string }> = {
-  en: { free: 'free', online: 'online', noSignup: 'without signup', noWatermark: 'no watermark' },
+  en: { free: 'Free', online: 'Online', noSignup: 'No Signup', noWatermark: 'No Watermark' },
   hi: { free: 'मुफ़्त', online: 'ऑनलाइन', noSignup: 'बिना साइनअप', noWatermark: 'बिना वॉटरमार्क' },
-  es: { free: 'gratis', online: 'online', noSignup: 'sin registro', noWatermark: 'sin marca de agua' },
-  pt: { free: 'grátis', online: 'online', noSignup: 'sem cadastro', noWatermark: 'sem marca d’água' },
-  fr: { free: 'gratuit', online: 'en ligne', noSignup: 'sans inscription', noWatermark: 'sans filigrane' },
-  de: { free: 'kostenlos', online: 'online', noSignup: 'ohne Anmeldung', noWatermark: 'ohne Wasserzeichen' },
-  ar: { free: 'مجاناً', online: 'أونلاين', noSignup: 'بدون تسجيل', noWatermark: 'بدون علامة مائية' },
-  id: { free: 'gratis', online: 'online', noSignup: 'tanpa daftar', noWatermark: 'tanpa watermark' },
+  es: { free: 'Gratis', online: 'Online', noSignup: 'Sin Registro', noWatermark: 'Sin Marca de Agua' },
+  pt: { free: 'Grátis', online: 'Online', noSignup: 'Sem Cadastro', noWatermark: 'Sem Marca d’Água' },
+  fr: { free: 'Gratuit', online: 'en Ligne', noSignup: 'Sans Inscription', noWatermark: 'Sans Filigrane' },
+  de: { free: 'Kostenlos', online: 'Online', noSignup: 'Ohne Anmeldung', noWatermark: 'Ohne Wasserzeichen' },
+  ar: { free: 'مجاني', online: 'أونلاين', noSignup: 'بدون تسجيل', noWatermark: 'بدون علامة مائية' },
+  id: { free: 'Gratis', online: 'Online', noSignup: 'Tanpa Daftar', noWatermark: 'Tanpa Watermark' },
   ja: { free: '無料', online: 'オンライン', noSignup: '登録不要', noWatermark: '透かしなし' },
-  ru: { free: 'бесплатно', online: 'онлайн', noSignup: 'без регистрации', noWatermark: 'без водяных знаков' },
+  ru: { free: 'Бесплатно', online: 'Онлайн', noSignup: 'Без Регистрации', noWatermark: 'Без Водяных Знаков' },
   bn: { free: 'ফ্রি', online: 'অনলাইন', noSignup: 'সাইনআপ ছাড়া', noWatermark: 'ওয়াটারমার্ক ছাড়া' },
   ta: { free: 'இலவசம்', online: 'ஆன்லைன்', noSignup: 'பதிவு இல்லை', noWatermark: 'வாட்டர்மார்க் இல்லை' },
   te: { free: 'ఉచితం', online: 'ఆన్‌లైన్', noSignup: 'సైన్అప్ లేదు', noWatermark: 'వాటర్‌మార్క్ లేదు' },
   mr: { free: 'मोफत', online: 'ऑनलाइन', noSignup: 'साइनअपशिवाय', noWatermark: 'वॉटरमार्कशिवाय' },
   ur: { free: 'مفت', online: 'آن لائن', noSignup: 'بغیر سائن اپ', noWatermark: 'بغیر واٹر مارک' },
   pa: { free: 'ਮੁਫ਼ਤ', online: 'ਔਨਲਾਈਨ', noSignup: 'ਬਿਨਾਂ ਸਾਈਨਅਪ', noWatermark: 'ਬਿਨਾਂ ਵਾਟਰਮਾਰਕ' },
-  vi: { free: 'miễn phí', online: 'trực tuyến', noSignup: 'không đăng ký', noWatermark: 'không logo mờ' },
-  th: { free: 'ฟรี', online: 'ออนไลน์', noSignup: 'ไม่ต้องสมัคร', noWatermark: 'ไม่มีลายน้ำ' },
+  vi: { free: 'Miễn Phí', online: 'Trực Tuyến', noSignup: 'Không Cần Đăng Ký', noWatermark: 'Không Logo Mờ' },
+  th: { free: 'ฟรี', online: 'ออนไลน์', noSignup: 'ไม่ต้องสมัครสมาชิก', noWatermark: 'ไม่มีลายน้ำ' },
   ko: { free: '무료', online: '온라인', noSignup: '회원가입 없음', noWatermark: '워터마크 없음' },
-  tr: { free: 'ücretsiz', online: 'online', noSignup: 'üyeliksiz', noWatermark: 'filigransız' },
-  it: { free: 'gratis', online: 'online', noSignup: 'senza registrazione', noWatermark: 'senza filigrana' },
-  nl: { free: 'gratis', online: 'online', noSignup: 'zonder registratie', noWatermark: 'zonder watermerk' },
-  pl: { free: 'za darmo', online: 'online', noSignup: 'bez rejestracji', noWatermark: 'bez znaków wodnych' },
-  uk: { free: 'безкоштовно', online: 'онлайн', noSignup: 'без реєстрації', noWatermark: 'без водяних знаків' },
-  ro: { free: 'gratuit', online: 'online', noSignup: 'fără cont', noWatermark: 'fără filigran' },
-  cs: { free: 'zdarma', online: 'online', noSignup: 'bez registrace', noWatermark: 'bez vodoznaku' },
-  hu: { free: 'ingyen', online: 'online', noSignup: 'regisztráció nélkül', noWatermark: 'vízjel nélkül' },
-  el: { free: 'δωρεάν', online: 'online', noSignup: 'χωρίς εγγραφή', noWatermark: 'χωρίς υδατογράφημα' },
+  tr: { free: 'Ücretsiz', online: 'Online', noSignup: 'Üyeliksiz', noWatermark: 'Filigransız' },
+  it: { free: 'Gratis', online: 'Online', noSignup: 'Senza Registrazione', noWatermark: 'Senza Filigrana' },
+  nl: { free: 'Gratis', online: 'Online', noSignup: 'Zonder Registratie', noWatermark: 'Zonder Watermerk' },
+  pl: { free: 'Darmowy', online: 'Online', noSignup: 'Bez Rejestracji', noWatermark: 'Bez Znaku Wodnego' },
+  uk: { free: 'Безкоштовно', online: 'Онлайн', noSignup: 'Без Реєстрації', noWatermark: 'Без Водяних Знаків' },
+  ro: { free: 'Gratuit', online: 'Online', noSignup: 'Fără Cont', noWatermark: 'Fără Filigran' },
+  cs: { free: 'Zdarma', online: 'Online', noSignup: 'Bez Registrace', noWatermark: 'Bez Vodoznaku' },
+  hu: { free: 'Ingyen', online: 'Online', noSignup: 'Regisztráció Nélkül', noWatermark: 'Vízjel Nélkül' },
+  el: { free: 'Δωρεάν', online: 'Online', noSignup: 'Χωρίς Εγγραφή', noWatermark: 'Χωρίς Υδατογράφημα' },
   he: { free: 'חינם', online: 'אונליין', noSignup: 'ללא הרשמה', noWatermark: 'ללא סימן מים' },
   fa: { free: 'رایگان', online: 'آنلاین', noSignup: 'بدون ثبت‌نام', noWatermark: 'بدون واترمارک' },
-  sw: { free: 'bure', online: 'mtandaoni', noSignup: 'bila usajili', noWatermark: 'bila alama' },
-  ha: { free: 'kyauta', online: 'online', noSignup: 'ba rijista', noWatermark: 'ba alamar ruwa' },
+  sw: { free: 'Bure', online: 'Mtandaoni', noSignup: 'Bila Usajili', noWatermark: 'Bila Alama' },
+  ha: { free: 'Kyauta', online: 'Online', noSignup: 'Ba Rijista', noWatermark: 'Ba Alamar Ruwa' },
   am: { free: 'ነጻ', online: 'በመስመር ላይ', noSignup: 'ያለ ምዝገባ', noWatermark: 'ያለ ውሃ ምልክት' },
   ne: { free: 'निःशुल्क', online: 'अनलाइन', noSignup: 'साइनअप बिना', noWatermark: 'वाटरमार्क बिना' },
   si: { free: 'නොමිලේ', online: 'ඔන්ලයින්', noSignup: 'ලියාපදිංචිය නැත', noWatermark: 'ජල සලකුණු නැත' },
   km: { free: 'ឥតគិតថ្លៃ', online: 'អនឡាញ', noSignup: 'មិនបាច់ចុះឈ្មោះ', noWatermark: 'គ្មានស្លាកទឹក' },
   lo: { free: 'ຟຣີ', online: 'ອອນລາຍ', noSignup: 'ບໍ່ຕ້ອງສະໝັກ', noWatermark: 'ບໍ່ມີລາຍນ້ຳ' },
   my: { free: 'အခမဲ့', online: 'အွန်လိုင်း', noSignup: 'အကောင့်မလို', noWatermark: 'ရေစာမပါ' },
-  ms: { free: 'percuma', online: 'dalam talian', noSignup: 'tanpa daftar', noWatermark: 'tiada tera air' },
-  tl: { free: 'libre', online: 'online', noSignup: 'walang signup', noWatermark: 'walang watermark' },
+  ms: { free: 'Percuma', online: 'Dalam Talian', noSignup: 'Tanpa Daftar', noWatermark: 'Tiada Tera Air' },
+  tl: { free: 'Libre', online: 'Online', noSignup: 'Walang Signup', noWatermark: 'Walang Watermark' },
 };
 
 export function getToolKeywords(tool: StudioTool, lang: LangCode): string[] {
   const tokens = LOCALE_FREE_WORDS[lang] || LOCALE_FREE_WORDS.en;
-  const localName = getTranslatedToolName(tool, lang);
+  const localName = sanitizeSeoKeyword(getTranslatedToolName(tool, lang));
   if (lang === 'en') {
-    if (TOOL_KEYWORDS_MAP[tool.slug]) return TOOL_KEYWORDS_MAP[tool.slug];
+    if (TOOL_KEYWORDS_MAP[tool.slug]) {
+      return TOOL_KEYWORDS_MAP[tool.slug].map(sanitizeSeoKeyword);
+    }
+    const base = sanitizeSeoKeyword(tool.name.toLowerCase());
     return [
-      tool.name.toLowerCase(),
-      `${tool.name.toLowerCase()} online`,
-      `${tool.name.toLowerCase()} free`,
-      `best ${tool.name.toLowerCase()} tool`,
-      `${tool.name.toLowerCase()} without signup`,
+      base,
+      `${base} online`,
+      `${base} free`,
+      `best ${base} tool`,
+      `${base} without signup`,
     ];
   }
   return [
@@ -127,36 +152,68 @@ export function getToolKeywords(tool: StudioTool, lang: LangCode): string[] {
 export function getToolSeoMeta(
   tool: StudioTool,
   lang: LangCode,
-): { title: string; description: string } {
-  const localName = getTranslatedToolName(tool, lang);
-  const tokens = LOCALE_FREE_WORDS[lang] || LOCALE_FREE_WORDS.en;
-  const primaryKw = getToolKeywords(tool, lang)[0] || localName;
+): { title: string; h1: string; description: string } {
+  const localName = sanitizeSeoKeyword(getTranslatedToolName(tool, lang));
+  const shortDesc = sanitizeSeoKeyword(lang === 'hi' ? tool.hiShortDesc : tool.shortDesc);
 
+  // 1. High-CTR hand-crafted overrides for all Top 21 GSC winning tools (English + 18 priority languages)
+  const highCtr = getHighCtrToolMeta(tool.slug, lang, localName, shortDesc);
+  if (highCtr) {
+    return highCtr;
+  }
+
+  // 2. Specialized compress-pdf overrides
   if (tool.slug === 'compress-pdf') {
     if (lang === 'en') {
       return {
-        title: 'Compress PDF Online Free - Reduce PDF Size Without Signup',
-        description: 'Compress PDF online free without signup and no watermark. Reduce PDF file size in seconds directly in your browser. Files stay private.',
+        title: 'Compress PDF Online Free — Reduce PDF Size (No Signup)',
+        h1: 'Compress PDF Online Free — Reduce PDF Size',
+        description:
+          'Compress PDF online free with no signup and no watermark. Reduce PDF file size in seconds directly in your browser while keeping files 100% private.',
       };
     }
     if (lang === 'hi') {
       return {
-        title: 'PDF Compress Karo Online Free - Bina Signup Ke | पीडीएफ छोटा करें',
-        description: 'बिना साइनअप और बिना वॉटरमार्क के ऑनलाइन मुफ़्त पीडीएफ फ़ाइल का आकार कम करें। प्रोसेसिंग के बाद फ़ाइलें तुरंत हट जाती हैं।',
+        title: 'PDF Compress Online Free — बिना साइनअप पीडीएफ छोटा करें',
+        h1: 'ऑनलाइन मुफ़्त पीडीएफ कंप्रेस करें',
+        description:
+          'बिना साइनअप और बिना वॉटरमार्क के ऑनलाइन मुफ़्त पीडीएफ फ़ाइल का आकार कम करें। 100% प्राइवेट ब्राउज़र प्रोसेसिंग।',
       };
     }
     if (lang === 'es') {
       return {
-        title: 'Comprimir PDF Online Gratis - Reducir Tamaño Sin Registro',
-        description: 'Comprimir PDF online gratis sin registro y sin marca de agua directamente en tu navegador. Rápido, privado y sin límites.',
+        title: 'Comprimir PDF Online Gratis — Reducir Tamaño (Sin Registro)',
+        h1: 'Comprimir PDF Online Gratis',
+        description:
+          'Comprimir PDF online gratis sin registro y sin marca de agua directamente en tu navegador. Rápido, privado y sin límites.',
       };
     }
   }
 
+  // 3. Clean high-CTR localized template for all remaining 454 tools across all 40 languages
+  const tokens = LOCALE_FREE_WORDS[lang] || LOCALE_FREE_WORDS.en;
+  const priorityCtr = PRIORITY_LOCALE_CTR[lang as PriorityLangCode];
+
+  if (lang === 'en') {
+    const cleanH1 = `Free ${localName} Online`;
+    const cleanTitle = `Free ${localName} Online (${tokens.noSignup})`;
+    return {
+      title: cleanTitle.slice(0, 74),
+      h1: cleanH1,
+      description: `Use ${localName} online free with no signup or watermarks. ${shortDesc} Fast, private 100% browser-based tool.`.slice(0, 160),
+    };
+  }
+
+  const localizedTitle = `${localName} ${tokens.online} ${tokens.free} (${tokens.noSignup})`;
+  const localizedH1 = `${localName} ${tokens.online} ${tokens.free}`;
+  const localizedDesc = priorityCtr
+    ? `${localizedTitle}. ${priorityCtr.descSuffix}`
+    : `${localName} ${tokens.online} ${tokens.free} (${tokens.noSignup}, ${tokens.noWatermark}). ${shortDesc}`;
+
   return {
-    title: `${localName} ${tokens.online} ${tokens.free} - ${primaryKw} | No Signup`.slice(0, 78),
-    description: `${localName} ${tokens.online} ${tokens.free} (${tokens.noSignup}, ${tokens.noWatermark}). ${
-      lang === 'hi' ? tool.hiShortDesc : tool.shortDesc
-    } Safe browser-only processing.`,
+    title: localizedTitle.slice(0, 76),
+    h1: localizedH1,
+    description: localizedDesc.slice(0, 160),
   };
 }
+

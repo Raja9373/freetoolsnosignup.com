@@ -2,6 +2,7 @@ import type { LangCode } from './i18n';
 import type { StudioTool } from './toolsCatalog';
 import { getTranslatedToolName } from './toolNames';
 import { getToolKeywords } from './toolSeoMeta';
+import { getLocalizedPaaFaqs } from './highCtrSeo';
 
 export { getToolSeoMeta, getToolKeywords, TOOL_KEYWORDS_MAP } from './toolSeoMeta';
 export { getTranslatedToolName } from './toolNames';
@@ -198,8 +199,11 @@ export function getToolSeoContent(tool: StudioTool, lang: LangCode): ToolSeoCont
   ];
 
   let faqs: ToolFaqItem[];
+  const localizedPaa = getLocalizedPaaFaqs(tool.slug, name, lang, !isTextOrForm);
 
-  if (tool.slug === 'compress-pdf') {
+  if (localizedPaa && localizedPaa.length >= 4) {
+    faqs = localizedPaa;
+  } else if (tool.slug === 'compress-pdf') {
     faqs = [
       {
         question: 'How to compress PDF to 100KB?',

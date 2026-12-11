@@ -6,8 +6,9 @@ import dotenv from 'dotenv';
 import { checkRateLimit, validateSubmission, sendContactEmail } from './src/server/emailService';
 import { ALL_LANG_CODES, type LangCode } from './src/studio/i18n';
 import { COUNTRY_MAP, getCountryDefaultLocale, getCountryName } from './src/studio/geoCountries';
-import { STUDIO_TOOLS } from './src/studio/toolsCatalog';
-import { BLOG_ARTICLES } from './src/studio/blog/blogIndex';
+import { STUDIO_TOOLS, getToolBySlug } from './src/studio/toolsCatalog';
+import { getToolSeoMeta } from './src/studio/toolSeoMeta';
+import { BLOG_ARTICLES, getBlogArticleBySlug, getBlogSeoMeta } from './src/studio/blog/blogIndex';
 import { TOP_COUNTRY_BY_CODE, STANDALONE_COUNTRY_ROOTS } from './src/studio/topCountries';
 
 dotenv.config();
@@ -87,17 +88,43 @@ async function startServer() {
   <div class="card">
     <div class="badge">${label}</div>
     <h1>${heading}</h1>
-    <p>The URL <code>${escapeHtml(reqPath)}</code> is not an active page on freetoolsnosignup.com. Explore 142 free browser-based tools on our homepage.</p>
+    <p>The URL <code>${escapeHtml(reqPath)}</code> is not an active page on freetoolsnosignup.com. Explore 475+ free browser-based tools on our homepage.</p>
     <a class="btn" href="https://www.freetoolsnosignup.com/">Go to freetoolsnosignup.com</a>
   </div>
 </body>
 </html>`);
   };
 
-  const evaluateSpaRoute = (
-    rawPathname: string,
-  ): { status: 200; canonicalPath: string } | { status: 301; location: string } | { status: 404 | 410 } => {
+  const LEAKED_KEYWORD_PATH_RE =
+    /(?:^|\/|=)keyword-(?!research\b|density\b|planner\b|generator\b|finder\b|tracker\b|checker\b|tool\b)[a-z0-9]{8}(?:$|\/|\.html|&)/i;
+  const VALID_STUDIO_PATHS = new Set([
+    '/pdf-studio',
+    '/image-studio',
+    '/video-studio',
+    '/gif-studio',
+    '/audio-studio',
+    '/writing-studio',
+    '/converter-studio',
+    '/calculator-studio',
+    '/dev-studio',
+    '/business-studio',
+    '/notion-studio',
+    '/fun-studio',
+  ]);
+
+  type EvaluatedSpaRoute =
+    | { status: 200; canonicalPath: string; robots?: string; title?: string; description?: string }
+    | { status: 301; location: string }
+    | { status: 404 | 410 };
+
+  const evaluateSpaRoute = (rawPathname: string): EvaluatedSpaRoute => {
     const rawClean = (rawPathname.split('?')[0].split('#')[0] || '/').toLowerCase();
+
+    // Immediately return 410 Gone for leaked spam keyword-xxxxxxxx paths (never matches valid tool slugs)
+    if (LEAKED_KEYWORD_PATH_RE.test(rawClean)) {
+      return { status: 410 };
+    }
+
     const rootNoSlashMatch = rawClean.match(/^\/([a-z]{2})$/);
     if (
       rootNoSlashMatch &&
@@ -114,13 +141,14 @@ async function startServer() {
       return { status: 200, canonicalPath: `/${bareTop}/` };
     }
 
-    let urlLang: string | null = null;
+    let urlLang: LangCode | null = null;
     let strippedPath = normalized || '/';
     const langMatch = normalized.match(LANG_PREFIX_RE);
     if (langMatch && VALID_LANG_SET.has(langMatch[1])) {
-      urlLang = langMatch[1];
+      urlLang = langMatch[1] as LangCode;
       strippedPath = langMatch[2] ? `/${langMatch[2]}` : '/';
     }
+    const activeLang: LangCode = urlLang || 'en';
     const langPrefix = urlLang && urlLang !== 'en' ? `/${urlLang}` : '';
     const toCanonical = (base: string) =>
       base === '/' ? (langPrefix ? `${langPrefix}/` : '/') : `${langPrefix}${base}`;
@@ -128,17 +156,10 @@ async function startServer() {
     if (strippedPath === '/' || strippedPath === '/index.html') {
       return { status: 200, canonicalPath: toCanonical('/') };
     }
-    if (strippedPath === '/pdf-studio' || strippedPath === '/pdf-studio.html') {
-      return { status: 200, canonicalPath: toCanonical('/pdf-studio') };
-    }
-    if (strippedPath === '/writing-studio' || strippedPath === '/writing-studio.html') {
-      return { status: 200, canonicalPath: toCanonical('/writing-studio') };
-    }
-    if (strippedPath === '/gif-studio' || strippedPath === '/gif-studio.html') {
-      return { status: 200, canonicalPath: toCanonical('/gif-studio') };
-    }
-    if (strippedPath === '/notion-studio' || strippedPath === '/notion-studio.html') {
-      return { status: 200, canonicalPath: toCanonical('/notion-studio') };
+
+    const studioClean = strippedPath.replace(/\.html$/, '');
+    if (VALID_STUDIO_PATHS.has(studioClean)) {
+      return { status: 200, canonicalPath: toCanonical(studioClean) };
     }
     if (strippedPath === '/blog' || strippedPath === '/blog.html') {
       return { status: 200, canonicalPath: toCanonical('/blog') };
@@ -156,16 +177,27 @@ async function startServer() {
       return { status: 200, canonicalPath: '/terms' };
     }
 
+    // Thin /country/[code] & /[lang]/country/[code] routes -> noindex, follow + canonical to /[code]/
     const countryMatch = strippedPath.match(/^\/country\/([a-z]{2})$/);
     if (countryMatch && TOP_COUNTRY_BY_CODE[countryMatch[1]]) {
-      return { status: 200, canonicalPath: `/${countryMatch[1]}/` };
+      return {
+        status: 200,
+        canonicalPath: `/${countryMatch[1]}/`,
+        robots: 'noindex, follow',
+      };
     }
 
     const blogMatch = strippedPath.match(/^\/blog\/([a-z0-9-]+)(?:\.html)?$/);
     if (blogMatch) {
-      return VALID_BLOG_SLUGS.has(blogMatch[1])
-        ? { status: 200, canonicalPath: toCanonical(`/blog/${blogMatch[1]}`) }
-        : { status: 404 };
+      if (!VALID_BLOG_SLUGS.has(blogMatch[1])) return { status: 404 };
+      const article = getBlogArticleBySlug(blogMatch[1]);
+      const meta = article ? getBlogSeoMeta(article, activeLang) : undefined;
+      return {
+        status: 200,
+        canonicalPath: toCanonical(`/blog/${blogMatch[1]}`),
+        title: meta?.title,
+        description: meta?.description,
+      };
     }
 
     const legacyToolMatch = strippedPath.match(/^\/(?:tools|t)\/([a-z0-9-]+)(?:\.html)?$/);
@@ -183,9 +215,15 @@ async function startServer() {
       if (resolved !== toolMatch[1] && VALID_TOOL_SLUGS.has(resolved)) {
         return { status: 301, location: `${langPrefix}/tool/${resolved}` };
       }
-      return VALID_TOOL_SLUGS.has(resolved)
-        ? { status: 200, canonicalPath: toCanonical(`/tool/${resolved}`) }
-        : { status: 410 };
+      if (!VALID_TOOL_SLUGS.has(resolved)) return { status: 410 };
+      const toolObj = getToolBySlug(resolved);
+      const toolMeta = toolObj ? getToolSeoMeta(toolObj, activeLang) : undefined;
+      return {
+        status: 200,
+        canonicalPath: toCanonical(`/tool/${resolved}`),
+        title: toolMeta?.title,
+        description: toolMeta?.description,
+      };
     }
 
     if (LEGACY_GONE_PATHS.has(strippedPath)) {
@@ -195,7 +233,14 @@ async function startServer() {
     const bareSlug = strippedPath.replace(/^\//, '').replace(/\.html$/, '');
     const resolvedBare = TOOL_SLUG_ALIASES[bareSlug] || bareSlug;
     if (VALID_TOOL_SLUGS.has(resolvedBare)) {
-      return { status: 200, canonicalPath: toCanonical(`/tool/${resolvedBare}`) };
+      const toolObj = getToolBySlug(resolvedBare);
+      const toolMeta = toolObj ? getToolSeoMeta(toolObj, activeLang) : undefined;
+      return {
+        status: 200,
+        canonicalPath: toCanonical(`/tool/${resolvedBare}`),
+        title: toolMeta?.title,
+        description: toolMeta?.description,
+      };
     }
 
     return { status: 404 };
@@ -372,27 +417,41 @@ async function startServer() {
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     res.send(`# freetoolsnosignup.com
 
-> Free Tools. No Signup. No Limits. 142 real browser-based tools across PDF Studio, Writing & SEO Studio, GIF & Video Studio, and Notion Studio in 40 languages serving 249 countries.
+> Free Tools. No Signup. No Limits. 475+ real browser-based tools across PDF, Image, Video & GIF, Audio, Writing & SEO, Converter, Calculator, Developer, Business, and Fun Studios in 40 languages serving 249 countries.
 
 ## Studios & Guides
-- [PDF Studio](https://www.freetoolsnosignup.com/pdf-studio): 35 browser-based PDF utilities.
-- [Writing & SEO Studio](https://www.freetoolsnosignup.com/writing-studio): 61 writing, text, SEO, image-to-prompt, AI TTS, and social utilities.
-- [GIF & Video Studio](https://www.freetoolsnosignup.com/gif-studio): 35 GIF, video, audio, background remover, image upscaler, and avatar tools.
-- [Notion Studio](https://www.freetoolsnosignup.com/notion-studio): 11 Notion templates, planners, covers, trackers, resumes, and passport photo tools.
-- [Blog & How-To Guides](https://www.freetoolsnosignup.com/blog): 30 step-by-step tutorials and FAQs.
+- [PDF Studio](https://www.freetoolsnosignup.com/pdf-studio): Browser-based PDF utilities.
+- [Writing & SEO Studio](https://www.freetoolsnosignup.com/writing-studio): Writing, AI detection, paraphrasing, SEO audit, and SERP utilities.
+- [Video & GIF Studio](https://www.freetoolsnosignup.com/video-studio): GIF maker, GIF compression, screen recorder, and video converters.
+- [Image Studio](https://www.freetoolsnosignup.com/image-studio): Background remover, image upscaler, thumbnail maker, and image converters.
+- [Business & Notion Studio](https://www.freetoolsnosignup.com/business-studio): Resume maker, GST invoice generator, planners, and Notion templates.
+- [Blog & How-To Guides](https://www.freetoolsnosignup.com/blog): Step-by-step tutorials and FAQs.
 
 ## Global Support
 40 languages with full RTL support (Arabic, Urdu, Hebrew, Persian) and 249-country automatic geo detection.
 
 ## Privacy
-All files are processed locally in your browser and deleted after processing.
+All files are processed locally in your browser and never uploaded to third-party servers.
 `);
   });
 
-  // Enforce 301 for valid legacy /tools|t/, /lang root slashes, and 410 Gone for removed legacy URLs
+  // Enforce 301 for valid legacy /tools|t/, /lang root slashes, 410 Gone for removed/leaked URLs, and X-Robots-Tag on thin /country/ routes
   app.use((req, res, next) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') return next();
     const p = req.path.toLowerCase();
+
+    if (LEAKED_KEYWORD_PATH_RE.test(p)) {
+      return sendGoneOrNotFound(res, 410, req.path);
+    }
+
+    if (LEAKED_KEYWORD_PATH_RE.test(req.originalUrl || '')) {
+      res.setHeader('X-Robots-Tag', 'noindex, follow');
+    }
+
+    if (/^\/(?:[a-z]{2}\/)?country\/[a-z]{2}\/?$/.test(p)) {
+      res.setHeader('X-Robots-Tag', 'noindex, follow');
+    }
+
     const isRootNoSlash = /^\/[a-z]{2}$/.test(p);
     const isLegacyOrToolCheck =
       isRootNoSlash ||
@@ -446,13 +505,19 @@ All files are processed locally in your browser and deleted after processing.
       if (evaluated.status === 301) {
         return res.redirect(301, evaluated.location);
       }
-      if (evaluated.status === 410 || evaluated.status === 404) {
+      if (evaluated.status !== 200) {
         return sendGoneOrNotFound(res, evaluated.status, req.path);
       }
       res.setHeader('Cache-Control', 'public, max-age=3600, must-revalidate');
-      if (evaluated.status === 200 && cachedIndexHtml && evaluated.canonicalPath !== '/') {
+      const robotsDirective =
+        evaluated.robots ||
+        (LEAKED_KEYWORD_PATH_RE.test(req.originalUrl || '') ? 'noindex, follow' : undefined);
+      if (robotsDirective) {
+        res.setHeader('X-Robots-Tag', robotsDirective);
+      }
+      if (cachedIndexHtml) {
         const canonicalFull = `https://www.freetoolsnosignup.com${evaluated.canonicalPath}`;
-        const html = cachedIndexHtml
+        let html = cachedIndexHtml
           .replace(
             '<link rel="canonical" href="https://www.freetoolsnosignup.com/" />',
             `<link rel="canonical" href="${canonicalFull}" />`,
@@ -461,6 +526,41 @@ All files are processed locally in your browser and deleted after processing.
             '<meta property="og:url" content="https://www.freetoolsnosignup.com/" />',
             `<meta property="og:url" content="${canonicalFull}" />`,
           );
+        if (robotsDirective) {
+          html = html.replace(
+            '<meta name="viewport"',
+            `<meta name="robots" content="${robotsDirective}" />\n    <meta name="viewport"`,
+          );
+        }
+        if (evaluated.title) {
+          const safeTitle = escapeHtml(evaluated.title);
+          html = html
+            .replace(/<title>[\s\S]*?<\/title>/, `<title>${safeTitle}</title>`)
+            .replace(
+              /<meta property="og:title" content="[^"]*" \/>/,
+              `<meta property="og:title" content="${safeTitle}" />`,
+            )
+            .replace(
+              /<meta name="twitter:title" content="[^"]*" \/>/,
+              `<meta name="twitter:title" content="${safeTitle}" />`,
+            );
+        }
+        if (evaluated.description) {
+          const safeDesc = escapeHtml(evaluated.description);
+          html = html
+            .replace(
+              /<meta\s+name="description"\s+content="[^"]*"\s*\/>/,
+              `<meta name="description" content="${safeDesc}" />`,
+            )
+            .replace(
+              /<meta\s+property="og:description"\s+content="[^"]*"\s*\/>/,
+              `<meta property="og:description" content="${safeDesc}" />`,
+            )
+            .replace(
+              /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/,
+              `<meta name="twitter:description" content="${safeDesc}" />`,
+            );
+        }
         return res.type('html').send(html);
       }
       res.sendFile(distIndexPath);

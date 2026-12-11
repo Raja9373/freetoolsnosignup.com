@@ -550,7 +550,7 @@ export default function App() {
     if (isNotFound) {
       const notFoundTitle = '404 Page Not Found | freetoolsnosignup.com';
       const notFoundDesc =
-        'This page has moved or no longer exists. Browse 142 free browser-based PDF, Writing, SEO, GIF, and Notion tools on freetoolsnosignup.com.';
+        'This page has moved or no longer exists. Browse 475+ free browser-based PDF, Writing, SEO, GIF, Video, Image, and Business tools on freetoolsnosignup.com.';
       document.title = notFoundTitle;
       setMetaTag('meta[name="robots"]', 'name', 'robots', 'noindex, nofollow');
       setMetaTag('meta[name="description"]', 'name', 'description', notFoundDesc);
@@ -564,19 +564,31 @@ export default function App() {
       return;
     }
 
-    setMetaTag('meta[name="robots"]', 'name', 'robots', 'index, follow');
+    const isThinCountryRoute = route.type === 'country' && !route.isStandaloneRoot;
+    const hasLeakedKeywordQuery =
+      typeof window !== 'undefined' &&
+      /\bkeyword-(?!research\b|density\b|planner\b|generator\b|finder\b|tracker\b|checker\b|tool\b)[a-z0-9]{8}\b(?!-)/i.test(
+        window.location.search || '',
+      );
+
+    setMetaTag(
+      'meta[name="robots"]',
+      'name',
+      'robots',
+      isThinCountryRoute || hasLeakedKeywordQuery ? 'noindex, follow' : 'index, follow',
+    );
 
     const currentBasePath = route.basePath;
 
     const canonicalPath =
-      route.type === 'country' && route.isStandaloneRoot
+      route.type === 'country'
         ? `/${route.countryCode}/`
         : buildLocalizedPath(currentBasePath, lang);
     const canonicalUrl = `${SITE_ORIGIN}${canonicalPath}`;
 
     let title = t.seoHomeTitle;
     let description = t.seoHomeDesc;
-    let appName = 'freetoolsnosignup.com — 4-in-1 Online Tools Studio';
+    let appName = 'freetoolsnosignup.com — 475+ Free Browser Tools (No Signup)';
     let ogType = 'website';
 
     if (route.type === 'home' && homeCountryHighlight) {
@@ -597,9 +609,9 @@ export default function App() {
       description = resolvedToolState.seoDescription;
       appName = `${resolvedToolState.displayName} — freetoolsnosignup.com`;
     } else if (route.type === 'blogIndex') {
-      title = `${t.navBlog} — Free Online Tool Guides & How-To Tutorials | freetoolsnosignup.com`;
+      title = `${t.navBlog} — Free Online Tool Guides & How-To Tutorials (No Signup)`;
       description =
-        'Read 30 step-by-step free guides for compressing PDFs, checking plagiarism, writing SEO content, creating GIFs, and trimming video online without signup.';
+        'Read step-by-step free guides for compressing PDFs, checking SEO scores, converting MP4 to MP3, compressing GIFs, and signing PDFs online without signup.';
       appName = `freetoolsnosignup.com ${t.navBlog}`;
     } else if (route.type === 'blogArticle' && resolvedBlogMeta?.article) {
       title = resolvedBlogMeta.seoTitle;
@@ -614,7 +626,7 @@ export default function App() {
         terms: t.footerTerms,
       };
       const descMap = {
-        about: 'Learn about freetoolsnosignup.com — fast, private, browser-based tools with zero signup required.',
+        about: 'Learn about freetoolsnosignup.com — 475+ fast, private, browser-based tools with zero signup required.',
         contact: 'Contact freetoolsnosignup.com for support, feedback, bug reports, or business inquiries.',
         privacy: 'Read the freetoolsnosignup.com Privacy Policy. All tools process files locally in your browser.',
         terms: 'Review the Terms of Service for using freetoolsnosignup.com free browser-based online tools and guides.',
@@ -639,41 +651,50 @@ export default function App() {
     setMetaTag('meta[name="twitter:description"]', 'name', 'twitter:description', description);
     setMetaTag('meta[name="twitter:image"]', 'name', 'twitter:image', ogImage);
     setCanonicalLink(canonicalUrl);
-    if (route.type === 'info') {
+    if (route.type === 'info' || isThinCountryRoute) {
       document.querySelectorAll('link[rel="alternate"][hreflang]').forEach((node) => node.remove());
+    } else if (route.type === 'country') {
+      syncHreflangTags('/');
     } else {
-      syncHreflangTags(route.type === 'country' ? `/country/${route.countryCode}` : currentBasePath);
+      syncHreflangTags(currentBasePath);
     }
 
-    syncJsonLdSchema([
-      {
-        '@context': 'https://schema.org',
-        '@type': 'WebSite',
-        name: 'freetoolsnosignup.com',
-        url: `${SITE_ORIGIN}${buildLocalizedPath('/', lang)}`,
-        inLanguage: lang,
-        potentialAction: {
-          '@type': 'SearchAction',
-          target: `${SITE_ORIGIN}/?q={search_term_string}`,
-          'query-input': 'required name=search_term_string',
-        },
+    const websiteSchema = {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: 'freetoolsnosignup.com',
+      url: `${SITE_ORIGIN}${buildLocalizedPath('/', lang)}`,
+      inLanguage: lang,
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: `${SITE_ORIGIN}/?q={search_term_string}`,
+        'query-input': 'required name=search_term_string',
       },
-      {
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        name: appName,
-        applicationCategory: 'UtilitiesApplication',
-        operatingSystem: 'All',
-        inLanguage: lang,
-        url: canonicalUrl,
-        description,
-        offers: {
-          '@type': 'Offer',
-          price: '0',
-          priceCurrency: 'USD',
+    };
+
+    // On tool routes, ToolWorkspacePage renders the rich SoftwareApplication + HowTo + FAQPage JSON-LD
+    if (route.type === 'tool') {
+      syncJsonLdSchema([websiteSchema]);
+    } else {
+      syncJsonLdSchema([
+        websiteSchema,
+        {
+          '@context': 'https://schema.org',
+          '@type': 'SoftwareApplication',
+          name: appName,
+          applicationCategory: 'UtilitiesApplication',
+          operatingSystem: 'All',
+          inLanguage: lang,
+          url: canonicalUrl,
+          description,
+          offers: {
+            '@type': 'Offer',
+            price: '0',
+            priceCurrency: 'USD',
+          },
         },
-      },
-    ]);
+      ]);
+    }
   }, [
     route,
     activeTool,

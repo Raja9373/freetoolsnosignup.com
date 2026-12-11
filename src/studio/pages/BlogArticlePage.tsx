@@ -71,12 +71,27 @@ export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({
       .then((mod) => {
         if (cancelled) return;
         const mainTool = mod.getToolBySlug(activeMeta.mainToolSlug);
-        const list = [
-          mainTool,
-          ...activeMeta.relatedToolSlugs.map((s) => mod.getToolBySlug(s)),
-        ].filter((item): item is StudioTool => Boolean(item));
+        const directRelated = activeMeta.relatedToolSlugs
+          .map((s) => mod.getToolBySlug(s))
+          .filter((item): item is StudioTool => Boolean(item));
+        const sameStudioPool = mod.getToolsByStudio(activeMeta.category);
+
+        const combined: StudioTool[] = [];
+        const seen = new Set<string>();
+        for (const candidate of [
+          ...(mainTool ? [mainTool] : []),
+          ...directRelated,
+          ...sameStudioPool,
+        ]) {
+          if (!seen.has(candidate.slug)) {
+            seen.add(candidate.slug);
+            combined.push(candidate);
+          }
+          if (combined.length >= 6) break;
+        }
+
         setRelatedState({
-          items: list,
+          items: combined,
           getName: mod.getLocalizedToolName,
           getDesc: mod.getLocalizedToolDesc,
         });
@@ -288,6 +303,39 @@ export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({
               sizes="(max-width: 640px) 600px, 1200px"
               className="w-full h-full object-cover"
             />
+          </div>
+
+          {/* Prominent Top CTA Box Linking Directly to Matching Interactive Tool */}
+          <div className="px-6 sm:px-10 pt-6 sm:pt-8">
+            <div className="rounded-2xl bg-[#0A1633] text-white border border-[#C9A227]/45 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+              <div className="flex items-start gap-3.5 min-w-0">
+                <div className="w-11 h-11 rounded-xl bg-white/10 text-[#E5C158] flex items-center justify-center shrink-0">
+                  <ToolIcon name={mainToolFromRelated?.icon || 'Sparkles'} className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#E5C158]">
+                    {t.freeBadge}
+                  </div>
+                  <div className="mt-0.5 font-display font-bold text-base sm:text-lg text-white leading-snug">
+                    {blogUi.readyToRunTitle.replace('{tool}', mainToolDisplayName)}
+                  </div>
+                  <p className="mt-1 text-xs sm:text-sm text-white/75 leading-relaxed">
+                    {blogUi.readyToRunDesc.replace('{tool}', mainToolDisplayName)}
+                  </p>
+                </div>
+              </div>
+              <a
+                href={mainToolPath}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate(mainToolPath);
+                }}
+                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-3 rounded-xl bg-[#C9A227] hover:bg-[#D9B53B] text-[#0A1633] font-extrabold text-sm shadow-xs transition-colors shrink-0 whitespace-nowrap"
+              >
+                <span>{blogUi.tryToolFreeBtn.replace('{tool}', mainToolDisplayName)}</span>
+                <ArrowRight className="w-4 h-4 shrink-0" />
+              </a>
+            </div>
           </div>
 
           {!article ? (

@@ -33,6 +33,7 @@ import {
 } from '../toolsCatalog';
 import { getToolSeoContent, loadHowToLocale } from '../toolSeo';
 import { getToolSeoMeta } from '../toolSeoMeta';
+import { getPaaHeadingStrings } from '../highCtrSeo';
 import type { BlogArticleMeta } from '../blog/blogIndex';
 import type { NotionPreviewBlock, NotionTodoItem } from '../engines/notionEngine';
 import type {
@@ -330,8 +331,9 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
   const localToolName = getLocalizedToolName(tool, lang);
   const seoContent = React.useMemo(() => getToolSeoContent(tool, lang), [tool, lang, howToLocaleRev]);
   const seoMeta = React.useMemo(() => getToolSeoMeta(tool, lang), [tool, lang, howToLocaleRev]);
+  const paaHeader = React.useMemo(() => getPaaHeadingStrings(lang, localToolName), [lang, localToolName]);
 
-  // Inject HowTo + FAQPage Schema.org JSON-LD for rich snippets on every tool page
+  // Inject SoftwareApplication + HowTo + FAQPage Schema.org JSON-LD for rich snippets on every tool page
   useEffect(() => {
     if (typeof document === 'undefined') return;
     const canonicalUrl = `https://www.freetoolsnosignup.com${buildLocalizedPath(`/tool/${tool.slug}`, lang)}`;
@@ -345,6 +347,28 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
     }
 
     const payload = [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'SoftwareApplication',
+        name: seoMeta.h1,
+        alternateName: localToolName,
+        applicationCategory: 'UtilitiesApplication',
+        operatingSystem: 'All',
+        url: canonicalUrl,
+        inLanguage: lang,
+        isAccessibleForFree: true,
+        description: seoMeta.description,
+        offers: {
+          '@type': 'Offer',
+          price: '0',
+          priceCurrency: 'USD',
+        },
+        publisher: {
+          '@type': 'Organization',
+          name: 'freetoolsnosignup.com',
+          url: 'https://www.freetoolsnosignup.com/',
+        },
+      },
       {
         '@context': 'https://schema.org',
         '@type': 'HowTo',
@@ -377,7 +401,7 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
       const existing = document.getElementById(schemaId);
       if (existing) existing.remove();
     };
-  }, [tool.slug, lang, localToolName, seoMeta.description, seoContent, t.howToUseHeading]);
+  }, [tool.slug, lang, localToolName, seoMeta.h1, seoMeta.description, seoContent, t.howToUseHeading]);
 
   const handleReset = () => {
     revokePreview();
@@ -965,8 +989,8 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
               <ToolIcon name={tool.icon} className="w-6 h-6" />
             </div>
             <div>
-              <h1 className="font-display font-extrabold text-2xl sm:text-3xl text-white">
-                {getLocalizedToolName(tool, lang)}
+              <h1 className="font-display font-extrabold text-2xl sm:text-3xl text-white leading-tight">
+                {seoMeta.h1}
               </h1>
               <p className="mt-1.5 text-sm sm:text-base text-white/75">
                 {getLocalizedToolDesc(tool, lang)}
@@ -3335,12 +3359,26 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
             </div>
           )}
 
-          {/* 6 Real Google-style Q&A FAQs */}
-          <div className="bg-white rounded-2xl border border-[#0A1633]/12 p-6 sm:p-8">
-            <h2 className="font-display font-extrabold text-xl text-[#0A1633] flex items-center gap-2 mb-5">
-              <HelpCircle className="w-5 h-5 text-[#C9A227] shrink-0" />
-              <span>{t.faqHeading.replace('{tool}', localToolName)}</span>
-            </h2>
+          {/* Structured "People Also Ask" FAQ Block */}
+          <section
+            aria-labelledby="people-also-ask-heading"
+            className="bg-white rounded-2xl border border-[#0A1633]/12 p-6 sm:p-8"
+          >
+            <div className="mb-5">
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#9A7812] mb-1">
+                <HelpCircle className="w-4 h-4 text-[#C9A227] shrink-0" />
+                <span>{paaHeader.heading}</span>
+              </div>
+              <h2
+                id="people-also-ask-heading"
+                className="font-display font-extrabold text-xl text-[#0A1633]"
+              >
+                {t.faqHeading.replace('{tool}', localToolName)}
+              </h2>
+              <p className="mt-1 text-xs sm:text-sm text-[#0A1633]/65">
+                {paaHeader.subheading}
+              </p>
+            </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {seoContent.faqs.map((faq, idx) => (
                 <div
@@ -3356,7 +3394,7 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
                 </div>
               ))}
             </div>
-          </div>
+          </section>
         </div>
 
         {/* RELATED TOOLS: 3 Same Studio + 3 Other Studios */}
