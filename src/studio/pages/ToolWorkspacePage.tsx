@@ -93,6 +93,41 @@ import {
   PhotoEditorTool,
   WatermarkRemoverTool,
 } from '../components/image10';
+import {
+  MergePdfTool,
+  SplitPdfTool,
+  CompressPdfTool,
+  PdfToWordTool,
+  WordToPdfTool,
+  PdfToJpgTool,
+  JpgToPdfTool,
+  UnlockPdfTool,
+  ProtectPdfTool,
+} from '../components/pdf10';
+import {
+  VideoCompressorTool,
+  VideoTrimmerTool,
+  VideoConverterTool,
+  VideoToMp3Tool,
+  VideoResizerTool,
+  AddSubtitlesVideoTool,
+  VideoMergerTool,
+  VideoGifMakerTool,
+  VideoSpeedChangerTool,
+  VideoWatermarkRemoverTool,
+} from '../components/video10';
+import {
+  Mp3CutterTool,
+  AudioConverterTool,
+  AudioMergerTool,
+  VoiceRecorderTool,
+  TextToSpeechTool,
+} from '../components/audio5';
+import {
+  ParaphraseTool,
+  GrammarCheckerTool,
+  PlagiarismCheckerTool,
+} from '../components/writing5';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -1020,9 +1055,87 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
 
       {/* Main Tool Card */}
       <section className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
-        {tool.slug === 'pdf-editor-online' ? (
+        {tool.slug === 'pdf-editor-online' || tool.slug === 'edit-pdf' ? (
           <PdfEditorOnlineTool />
-        ) : tool.slug === 'ai-content-detector' ? (
+        ) : tool.slug === 'merge-pdf' ? (
+          <MergePdfTool />
+        ) : tool.slug === 'split-pdf' ? (
+          <SplitPdfTool />
+        ) : tool.slug === 'compress-pdf' ? (
+          <CompressPdfTool />
+        ) : tool.slug === 'pdf-to-word' ? (
+          <PdfToWordTool />
+        ) : tool.slug === 'word-to-pdf' ? (
+          <WordToPdfTool />
+        ) : tool.slug === 'pdf-to-jpg' ? (
+          <PdfToJpgTool />
+        ) : tool.slug === 'jpg-to-pdf' ? (
+          <JpgToPdfTool />
+        ) : tool.slug === 'unlock-pdf' ? (
+          <UnlockPdfTool />
+        ) : tool.slug === 'protect-pdf' ? (
+          <ProtectPdfTool />
+        ) : tool.slug === 'video-compressor' ? (
+          <VideoCompressorTool />
+        ) : tool.slug === 'video-trimmer' ? (
+          <VideoTrimmerTool />
+        ) : tool.slug === 'mov-to-mp4' || tool.slug === 'webm-to-mp4' ? (
+          <VideoConverterTool defaultFormat="mp4" />
+        ) : tool.slug === 'mp4-to-mov' ? (
+          <VideoConverterTool defaultFormat="mov" />
+        ) : tool.slug === 'mov-to-webm' ? (
+          <VideoConverterTool defaultFormat="webm" />
+        ) : tool.slug === 'video-to-mp3' ? (
+          <VideoToMp3Tool />
+        ) : tool.slug === 'resize-video-reels' ? (
+          <VideoResizerTool />
+        ) : tool.slug === 'add-subtitles-to-video' ? (
+          <AddSubtitlesVideoTool />
+        ) : tool.slug === 'video-merger' ? (
+          <VideoMergerTool />
+        ) : tool.slug === 'gif-maker' || tool.slug === 'video-to-gif' || tool.slug === 'mp4-to-gif' ? (
+          <VideoGifMakerTool />
+        ) : tool.slug === 'video-speed-changer' ? (
+          <VideoSpeedChangerTool />
+        ) : tool.slug === 'video-cropper' ? (
+          <VideoWatermarkRemoverTool />
+        ) : tool.slug === 'audio-cutter' ? (
+          <Mp3CutterTool />
+        ) : tool.slug === 'mp3-to-wav' ||
+          tool.slug === 'm4a-to-wav' ||
+          tool.slug === 'flac-to-wav' ||
+          tool.slug === 'ogg-to-wav' ? (
+          <AudioConverterTool defaultFormat="wav" />
+        ) : tool.slug === 'wav-to-mp3' ||
+          tool.slug === 'ogg-to-mp3' ||
+          tool.slug === 'm4a-to-mp3' ||
+          tool.slug === 'aac-to-mp3' ||
+          tool.slug === 'flac-to-mp3' ||
+          tool.slug === 'amr-to-mp3' ? (
+          <AudioConverterTool defaultFormat="mp3" />
+        ) : tool.slug === 'mp3-to-ogg' ||
+          tool.slug === 'wav-to-ogg' ||
+          tool.slug === 'wav-to-ogg-pro' ? (
+          <AudioConverterTool defaultFormat="ogg" />
+        ) : tool.slug === 'audio-merger' ? (
+          <AudioMergerTool />
+        ) : tool.slug === 'voice-recorder' ? (
+          <VoiceRecorderTool />
+        ) : tool.slug === 'text-to-speech' || tool.slug === 'text-to-speech-40-langs' ? (
+          <TextToSpeechTool />
+        ) : tool.slug === 'paraphrase-tool' ||
+          tool.slug === 'paraphraser-rewriter' ||
+          tool.slug === 'sentence-rewriter' ||
+          tool.slug === 'paragraph-rewriter' ||
+          tool.slug === 'article-rewriter' ? (
+          <ParaphraseTool />
+        ) : tool.slug === 'grammar-checker' ? (
+          <GrammarCheckerTool />
+        ) : tool.slug === 'plagiarism-checker' ? (
+          <PlagiarismCheckerTool />
+        ) : tool.slug === 'ai-content-detector' ||
+          tool.slug === 'ai-detector' ||
+          tool.slug === 'ai-detector-estimate' ? (
           <AiContentDetectorTool />
         ) : tool.slug === 'ai-humanizer' ? (
           <AiHumanizerTool />

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as pdfjsLib from 'pdfjs-dist';
+import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { PDFDocument, StandardFonts, degrees, rgb } from 'pdf-lib';
 import {
   Download,
@@ -19,12 +20,7 @@ import {
 } from 'lucide-react';
 
 if (typeof window !== 'undefined' && pdfjsLib?.GlobalWorkerOptions) {
-  try {
-    const version = pdfjsLib.version || '4.0.379';
-    pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${version}/build/pdf.worker.min.mjs`;
-  } catch {
-    // Worker handled automatically
-  }
+  pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 }
 
 type EditorToolMode = 'text' | 'signature' | 'image' | 'highlight';

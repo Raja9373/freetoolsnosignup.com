@@ -19,6 +19,7 @@ export default defineConfig(() => {
     },
     optimizeDeps: {
       include: ['react', 'react-dom', 'lucide-react'],
+      exclude: ['@ffmpeg/ffmpeg', '@ffmpeg/util'],
     },
     build: {
       target: 'es2020',

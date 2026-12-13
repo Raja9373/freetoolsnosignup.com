@@ -2690,6 +2690,30 @@ export const AUXILIARY_TOOLS: StudioTool[] = [
     accept: 'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp',
     keywords: ['watermark remover', 'remove watermark from photo', 'inpaint brush eraser'],
   },
+  {
+    slug: 'audio-merger',
+    studio: 'gif',
+    name: 'Audio Merger',
+    hiName: 'ऑडियो मर्जर',
+    shortDesc: 'Join two or more MP3, WAV, or OGG audio files into one seamless playable MP3 track in your browser.',
+    hiShortDesc: 'दो या अधिक MP3, WAV या OGG ऑडियो फ़ाइलों को एक MP3 ट्रैक में जोड़ें।',
+    icon: 'FileAudio',
+    inputMode: 'files',
+    multiple: true,
+    accept: 'audio/*,.mp3,.wav,.ogg,.m4a,.flac,.aac',
+    keywords: ['audio merger', 'merge mp3 online free', 'join audio files no signup'],
+  },
+  {
+    slug: 'voice-recorder',
+    studio: 'gif',
+    name: 'Voice Recorder',
+    hiName: 'वॉइस रिकॉर्डर',
+    shortDesc: 'Record crisp voice memos directly from your microphone in the browser and download as a real MP3 file.',
+    hiShortDesc: 'ब्राउज़र में सीधे माइक से वॉइस रिकॉर्ड करें और असली MP3 डाउनलोड करें।',
+    icon: 'Mic',
+    inputMode: 'recorder',
+    keywords: ['voice recorder online', 'record mp3 in browser free', 'microphone recorder no signup'],
+  },
 ];
 
 const AUXILIARY_TOOL_MAP = new Map<string, StudioTool>(

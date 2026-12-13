@@ -176,6 +176,8 @@ export const CATEGORY_BY_ID: Record<CategoryId, CategoryMeta> = Object.fromEntri
 
 const AUDIO_SLUGS = new Set([
   'audio-cutter',
+  'audio-merger',
+  'voice-recorder',
   'video-to-mp3',
   'text-to-speech',
   'text-to-speech-40-langs',

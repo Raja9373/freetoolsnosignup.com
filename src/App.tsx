@@ -242,6 +242,8 @@ function matchRoute(pathname: string): RouteMatch {
     'crop-image': 'image-cropper',
     'remove-watermark': 'watermark-remover',
     'qr-generator': 'qr-code-generator',
+    'mp3-cutter': 'audio-cutter',
+    'audio-converter': 'wav-to-mp3',
   };
 
   const toolMatch = strippedPath.match(/^\/(?:tool|tools|t)\/([a-z0-9-]+)(?:\.html)?$/);

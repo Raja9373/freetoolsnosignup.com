@@ -1,0 +1,10 @@
+export { VideoCompressorTool } from './VideoCompressorTool';
+export { VideoTrimmerTool } from './VideoTrimmerTool';
+export { VideoConverterTool } from './VideoConverterTool';
+export { VideoToMp3Tool } from './VideoToMp3Tool';
+export { VideoResizerTool } from './VideoResizerTool';
+export { AddSubtitlesVideoTool } from './AddSubtitlesVideoTool';
+export { VideoMergerTool } from './VideoMergerTool';
+export { VideoGifMakerTool } from './VideoGifMakerTool';
+export { VideoSpeedChangerTool } from './VideoSpeedChangerTool';
+export { VideoWatermarkRemoverTool } from './VideoWatermarkRemoverTool';

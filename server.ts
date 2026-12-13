@@ -49,6 +49,8 @@ async function startServer() {
     'crop-image': 'image-cropper',
     'remove-watermark': 'watermark-remover',
     'qr-generator': 'qr-code-generator',
+    'mp3-cutter': 'audio-cutter',
+    'audio-converter': 'wav-to-mp3',
   };
   const LEGACY_GONE_PATHS = new Set([
     '/notion-builder',
@@ -396,6 +398,65 @@ async function startServer() {
       service: 'freetoolsnosignup.com',
       timestamp: new Date().toISOString(),
     });
+  });
+
+  app.post('/api/tts-mp3', async (req, res) => {
+    try {
+      const rawText = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
+      const rawLang = typeof req.body?.lang === 'string' ? req.body.lang.trim() : 'en';
+      if (!rawText) {
+        return res.status(400).json({ error: 'Text is required.' });
+      }
+      const safeText = rawText.slice(0, 1200);
+      const safeLang = /^[a-zA-Z]{2,3}(?:-[a-zA-Z]{2,4})?$/.test(rawLang) ? rawLang : 'en';
+
+      // Split text cleanly into <= 180 character chunks for TTS streaming
+      const chunks: string[] = [];
+      let remaining = safeText;
+      while (remaining.length > 0 && chunks.length < 8) {
+        if (remaining.length <= 180) {
+          chunks.push(remaining);
+          break;
+        }
+        let splitAt = remaining.lastIndexOf(' ', 180);
+        if (splitAt < 40) splitAt = 180;
+        chunks.push(remaining.slice(0, splitAt).trim());
+        remaining = remaining.slice(splitAt).trim();
+      }
+
+      const buffers: Buffer[] = [];
+      for (const chunk of chunks) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 5000);
+        try {
+          const upstreamUrl = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(safeLang)}&q=${encodeURIComponent(chunk)}`;
+          const upstream = await fetch(upstreamUrl, {
+            signal: controller.signal,
+            headers: {
+              'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+            },
+          });
+          if (!upstream.ok) {
+            throw new Error(`Upstream TTS status ${upstream.status}`);
+          }
+          const arr = new Uint8Array(await upstream.arrayBuffer());
+          if (arr.byteLength < 256) {
+            throw new Error('Upstream TTS returned empty audio');
+          }
+          buffers.push(Buffer.from(arr));
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      const merged = Buffer.concat(buffers);
+      res.setHeader('Content-Type', 'audio/mpeg');
+      res.setHeader('Content-Length', String(merged.byteLength));
+      res.setHeader('Cache-Control', 'no-store');
+      return res.status(200).send(merged);
+    } catch {
+      return res.status(502).json({ error: 'Upstream TTS unavailable; use client fallback.' });
+    }
   });
 
   app.post('/api/contact', async (req, res) => {
