@@ -128,6 +128,18 @@ import {
   GrammarCheckerTool,
   PlagiarismCheckerTool,
 } from '../components/writing5';
+import {
+  UnitConverterTool,
+  CurrencyConverterTool,
+  TemperatureConverterTool,
+  LengthConverterTool,
+  WeightConverterTool,
+  TimeConverterTool,
+  DateCalculatorTool,
+  AgeCalculatorTool,
+  BmiCalculatorTool,
+  EmiCalculatorTool,
+} from '../components/converter10';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -1189,10 +1201,30 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <YoutubeVideoIdeasProTool />
         ) : tool.slug === 'instagram-caption-generator-pro' ? (
           <InstagramCaptionProTool />
+        ) : tool.slug === 'unit-converter' ? (
+          <UnitConverterTool />
+        ) : tool.slug === 'currency-converter' ||
+          tool.slug === 'currency-price-converter-global' ? (
+          <CurrencyConverterTool />
+        ) : tool.slug === 'temperature-converter-global' ? (
+          <TemperatureConverterTool />
+        ) : tool.slug === 'length-converter' ? (
+          <LengthConverterTool />
+        ) : tool.slug === 'weight-converter' ? (
+          <WeightConverterTool />
+        ) : tool.slug === 'time-converter' ? (
+          <TimeConverterTool />
+        ) : tool.slug === 'date-calculator' ? (
+          <DateCalculatorTool />
+        ) : tool.slug === 'age-calculator' ? (
+          <AgeCalculatorTool />
+        ) : tool.slug === 'bmi-calculator' ? (
+          <BmiCalculatorTool />
         ) : tool.slug === 'emi-loan-calculator' ||
           tool.slug === 'home-loan-emi-calculator' ||
-          tool.slug === 'car-loan-emi-calculator-global' ? (
-          <Tier1LoanEmiTool lang={lang} />
+          tool.slug === 'car-loan-emi-calculator-global' ||
+          tool.slug === 'bike-loan-emi-calculator' ? (
+          <EmiCalculatorTool />
         ) : tool.slug === 'sip-calculator' ? (
           <Tier1InvestmentSipTool lang={lang} />
         ) : tool.slug === 'salary-calculator' ? (

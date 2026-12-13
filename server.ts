@@ -51,6 +51,9 @@ async function startServer() {
     'qr-generator': 'qr-code-generator',
     'mp3-cutter': 'audio-cutter',
     'audio-converter': 'wav-to-mp3',
+    'temperature-converter': 'temperature-converter-global',
+    'timezone-converter': 'time-converter',
+    'emi-calculator': 'emi-loan-calculator',
   };
   const LEGACY_GONE_PATHS = new Set([
     '/notion-builder',
@@ -456,6 +459,63 @@ async function startServer() {
       return res.status(200).send(merged);
     } catch {
       return res.status(502).json({ error: 'Upstream TTS unavailable; use client fallback.' });
+    }
+  });
+
+  const exchangeRateCache = new Map<string, { payload: Record<string, unknown>; expiresAt: number }>();
+
+  app.get('/api/exchange-rates', async (req, res) => {
+    try {
+      const rawBase = typeof req.query.base === 'string' ? req.query.base.trim().toUpperCase() : 'USD';
+      const base = /^[A-Z]{3}$/.test(rawBase) ? rawBase : 'USD';
+
+      const cached = exchangeRateCache.get(base);
+      if (cached && cached.expiresAt > Date.now()) {
+        res.setHeader('Cache-Control', 'public, max-age=600');
+        return res.status(200).json(cached.payload);
+      }
+
+      const endpoints = [
+        `https://open.er-api.com/v6/latest/${encodeURIComponent(base)}`,
+        `https://api.exchangerate-api.com/v4/latest/${encodeURIComponent(base)}`,
+      ];
+
+      let lastErr: unknown = null;
+      for (const url of endpoints) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 5000);
+        try {
+          const upstream = await fetch(url, { signal: controller.signal });
+          if (!upstream.ok) throw new Error(`HTTP ${upstream.status}`);
+          const data = (await upstream.json()) as {
+            base_code?: string;
+            base?: string;
+            rates?: Record<string, number>;
+            time_last_update_utc?: string;
+            date?: string;
+          };
+          if (data && data.rates && Object.keys(data.rates).length > 10) {
+            const payload = {
+              base: data.base_code || data.base || base,
+              rates: data.rates,
+              updatedUtc: data.time_last_update_utc || data.date || new Date().toUTCString(),
+              provider: 'ExchangeRate-API (Live)',
+            };
+            exchangeRateCache.set(base, { payload, expiresAt: Date.now() + 10 * 60 * 1000 });
+            res.setHeader('Cache-Control', 'public, max-age=600');
+            return res.status(200).json(payload);
+          }
+        } catch (err) {
+          lastErr = err;
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      console.error('Exchange rate upstream error:', lastErr);
+      return res.status(502).json({ error: 'Live exchange rate service is temporarily unreachable.' });
+    } catch {
+      return res.status(502).json({ error: 'Unable to fetch exchange rates right now.' });
     }
   });
 

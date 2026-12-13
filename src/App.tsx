@@ -244,6 +244,9 @@ function matchRoute(pathname: string): RouteMatch {
     'qr-generator': 'qr-code-generator',
     'mp3-cutter': 'audio-cutter',
     'audio-converter': 'wav-to-mp3',
+    'temperature-converter': 'temperature-converter-global',
+    'timezone-converter': 'time-converter',
+    'emi-calculator': 'emi-loan-calculator',
   };
 
   const toolMatch = strippedPath.match(/^\/(?:tool|tools|t)\/([a-z0-9-]+)(?:\.html)?$/);
