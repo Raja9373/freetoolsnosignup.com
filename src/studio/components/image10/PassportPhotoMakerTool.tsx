@@ -44,6 +44,13 @@ export const PassportPhotoMakerTool: React.FC = () => {
     offset: number,
     refine: boolean,
   ) => {
+    setResult((prev) => {
+      if (prev) {
+        URL.revokeObjectURL(prev.singleUrl);
+        URL.revokeObjectURL(prev.sheetUrl);
+      }
+      return null;
+    });
     setError(null);
     setIsWorking(true);
     setProgressLabel('Segmenting subject & aligning head framing...');
@@ -56,15 +63,10 @@ export const PassportPhotoMakerTool: React.FC = () => {
         featherPx: 2,
         onProgress: (stage, pct) => setProgressLabel(`${stage} (${pct}%)`),
       });
-      setResult((prev) => {
-        if (prev) {
-          URL.revokeObjectURL(prev.singleUrl);
-          URL.revokeObjectURL(prev.sheetUrl);
-        }
-        return res;
-      });
+      setResult(res);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Passport photo processing failed.');
+      const msg = err instanceof Error ? err.message : 'Segmentation Failed - Try Again';
+      setError(msg.includes('Segmentation Failed') ? msg : `Segmentation Failed - Try Again (${msg})`);
     } finally {
       setIsWorking(false);
       setProgressLabel(null);
@@ -247,11 +249,17 @@ export const PassportPhotoMakerTool: React.FC = () => {
           )}
 
           {/* Metrics */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="p-3 rounded-xl bg-[#FAF8F3] border border-[#0A1633]/10">
               <div className="text-xs text-[#0A1633]/60">Print Dimensions</div>
               <div className="mt-1 font-display font-bold text-sm sm:text-base text-[#0A1633] tabular-nums">
                 {result.dimensionsLabel}
+              </div>
+            </div>
+            <div className="p-3 rounded-xl bg-[#FAF8F3] border border-[#0A1633]/10">
+              <div className="text-xs text-[#0A1633]/60">Mask Applied</div>
+              <div className="mt-1 font-display font-bold text-lg text-[#059669] tabular-nums">
+                {result.maskApplied ? 'YES' : 'NO'} ({result.removedBgPercent}% bg)
               </div>
             </div>
             <div className="p-3 rounded-xl bg-[#FAF8F3] border border-[#0A1633]/10">

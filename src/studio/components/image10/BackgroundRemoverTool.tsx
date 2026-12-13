@@ -15,9 +15,12 @@ import {
 } from '../../engines/browserAiImageEngine';
 
 type PreviewBackdrop = 'transparent' | 'white' | 'navy' | 'emerald' | 'custom';
+type PreviewViewMode = 'cutout' | 'split' | 'original';
 
 export const BackgroundRemoverTool: React.FC = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const activeResultRef = useRef<BgRemovalResult | null>(null);
+  const activeRunIdRef = useRef(0);
 
   const [sourceFile, setSourceFile] = useState<File | null>(null);
   const [mode, setMode] = useState<BgRemovalMode>('standard');
@@ -25,21 +28,26 @@ export const BackgroundRemoverTool: React.FC = () => {
   const [sensitivity, setSensitivity] = useState<number>(48);
   const [backdrop, setBackdrop] = useState<PreviewBackdrop>('transparent');
   const [customColor, setCustomColor] = useState('#0A1633');
-  const [compareSplit, setCompareSplit] = useState<number>(100);
+  const [viewMode, setViewMode] = useState<PreviewViewMode>('cutout');
+  const [compareSplit, setCompareSplit] = useState<number>(50);
 
   const [isProcessing, setIsProcessing] = useState(false);
   const [progressLabel, setProgressLabel] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<BgRemovalResult | null>(null);
 
+  const revokeUrls = (res: BgRemovalResult | null) => {
+    if (!res) return;
+    URL.revokeObjectURL(res.previewUrl);
+    URL.revokeObjectURL(res.originalUrl);
+  };
+
   useEffect(() => {
     return () => {
-      if (result) {
-        URL.revokeObjectURL(result.previewUrl);
-        URL.revokeObjectURL(result.originalUrl);
-      }
+      revokeUrls(activeResultRef.current);
+      activeResultRef.current = null;
     };
-  }, [result]);
+  }, []);
 
   const processFile = async (
     file: File,
@@ -47,29 +55,50 @@ export const BackgroundRemoverTool: React.FC = () => {
     runFeather: 2 | 3,
     runSens: number,
   ) => {
+    const runId = ++activeRunIdRef.current;
+    // Clear any stale cutout / confidence immediately before segmentation runs
+    revokeUrls(activeResultRef.current);
+    activeResultRef.current = null;
+    setResult(null);
     setError(null);
     setIsProcessing(true);
-    setProgressLabel('Initializing AI segmentation...');
+    setProgressLabel('Step 1/4: Loading image...');
+
     try {
       const res = await removeBackgroundBrowser(file, {
         mode: runMode,
         featherPx: runFeather,
         sensitivity: runSens,
-        onProgress: (stage, pct) => setProgressLabel(`${stage} (${pct}%)`),
+        onProgress: (stage, pct) => {
+          if (activeRunIdRef.current === runId) {
+            setProgressLabel(`${stage} (${pct}%)`);
+          }
+        },
       });
-      setResult((prev) => {
-        if (prev) {
-          URL.revokeObjectURL(prev.previewUrl);
-          URL.revokeObjectURL(prev.originalUrl);
-        }
-        return res;
-      });
-      setCompareSplit(100);
+
+      if (activeRunIdRef.current !== runId) {
+        revokeUrls(res);
+        return;
+      }
+
+      if (!res.maskApplied) {
+        revokeUrls(res);
+        throw new Error('Segmentation Failed - Try Again (Alpha mask did not remove background).');
+      }
+
+      activeResultRef.current = res;
+      setResult(res);
+      setViewMode('cutout');
+      setCompareSplit(50);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Background removal failed.');
+      if (activeRunIdRef.current !== runId) return;
+      const rawMsg = err instanceof Error ? err.message : 'Segmentation Failed - Try Again';
+      setError(rawMsg.includes('Segmentation Failed') ? rawMsg : `Segmentation Failed - Try Again (${rawMsg})`);
     } finally {
-      setIsProcessing(false);
-      setProgressLabel(null);
+      if (activeRunIdRef.current === runId) {
+        setIsProcessing(false);
+        setProgressLabel(null);
+      }
     }
   };
 
@@ -87,7 +116,7 @@ export const BackgroundRemoverTool: React.FC = () => {
   };
 
   const handleDownload = () => {
-    if (!result) return;
+    if (!result || !result.maskApplied) return;
     const url = URL.createObjectURL(result.blob);
     const a = document.createElement('a');
     a.href = url;
@@ -99,12 +128,16 @@ export const BackgroundRemoverTool: React.FC = () => {
   };
 
   const handleReset = () => {
+    activeRunIdRef.current++;
+    revokeUrls(activeResultRef.current);
+    activeResultRef.current = null;
     setSourceFile(null);
     setError(null);
     setResult(null);
     setMode('standard');
     setFeatherPx(2);
     setSensitivity(48);
+    setViewMode('cutout');
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
@@ -112,7 +145,7 @@ export const BackgroundRemoverTool: React.FC = () => {
     backdrop === 'transparent'
       ? {
           backgroundImage:
-            'linear-gradient(45deg, #E5E7EB 25%, transparent 25%), linear-gradient(-45deg, #E5E7EB 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #E5E7EB 75%), linear-gradient(-45deg, transparent 75%, #E5E7EB 75%)',
+            'linear-gradient(45deg, #D1D5DB 25%, transparent 25%), linear-gradient(-45deg, #D1D5DB 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #D1D5DB 75%), linear-gradient(-45deg, transparent 75%, #D1D5DB 75%)',
           backgroundSize: '20px 20px',
           backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0px',
           backgroundColor: '#FFFFFF',
@@ -163,7 +196,7 @@ export const BackgroundRemoverTool: React.FC = () => {
           {sourceFile ? `Loaded: ${sourceFile.name}` : 'Upload Portrait, Product, or Photo'}
         </p>
         <p className="mt-1 text-xs text-[#0A1633]/65">
-          Preserves hair strands & white shirts automatically using ISNet neural segmentation + 2–3px edge feathering
+          Real ISNet neural segmentation + alpha mask verification + 2–3px edge feathering locally in browser
         </p>
       </div>
 
@@ -256,7 +289,7 @@ export const BackgroundRemoverTool: React.FC = () => {
           className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#0A1633] hover:bg-[#13254D] text-white font-semibold text-sm cursor-pointer disabled:opacity-50"
         >
           {isProcessing ? <Loader2 className="w-4 h-4 animate-spin text-[#E5C158]" /> : <Sparkles className="w-4 h-4 text-[#E5C158]" />}
-          <span>{isProcessing ? progressLabel || 'Removing Background...' : 'Remove Background'}</span>
+          <span>{isProcessing ? progressLabel || 'Running ISNet...' : 'Remove Background'}</span>
         </button>
 
         {sourceFile && (
@@ -270,7 +303,7 @@ export const BackgroundRemoverTool: React.FC = () => {
           </button>
         )}
 
-        {result && (
+        {result && result.maskApplied && (
           <button
             type="button"
             onClick={handleDownload}
@@ -281,7 +314,7 @@ export const BackgroundRemoverTool: React.FC = () => {
           </button>
         )}
 
-        {(sourceFile || result) && (
+        {(sourceFile || result || error) && (
           <button
             type="button"
             onClick={handleReset}
@@ -294,13 +327,33 @@ export const BackgroundRemoverTool: React.FC = () => {
       </div>
 
       {error && (
-        <div className="flex items-start gap-2.5 p-4 rounded-xl bg-red-50 border border-red-200 text-sm text-red-800">
-          <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
-          <span>{error}</span>
+        <div className="p-4 rounded-xl bg-red-50 border border-red-200 space-y-3">
+          <div className="flex items-start gap-2.5 text-sm text-red-900">
+            <AlertCircle className="w-4 h-4 mt-0.5 shrink-0 text-red-700" />
+            <div className="space-y-1">
+              <div className="font-bold">Segmentation Failed - Try Again</div>
+              <div className="text-xs text-red-800">{error}</div>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-red-200/70 text-xs font-semibold text-red-900 tabular-nums">
+            <div className="flex flex-wrap items-center gap-4">
+              <span>Mask Applied: NO</span>
+              <span>Background Pixels Removed: 0%</span>
+            </div>
+            {sourceFile && !isProcessing && (
+              <button
+                type="button"
+                onClick={() => processFile(sourceFile, 'standard', featherPx, sensitivity)}
+                className="px-3 py-1.5 rounded-lg bg-[#0A1633] text-white font-semibold text-xs cursor-pointer"
+              >
+                Try Again
+              </button>
+            )}
+          </div>
         </div>
       )}
 
-      {result && (
+      {result && result.maskApplied && (
         <div className="pt-5 border-t border-[#0A1633]/10 space-y-4">
           {result.warning && (
             <div className="flex items-start gap-2.5 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-900">
@@ -309,12 +362,24 @@ export const BackgroundRemoverTool: React.FC = () => {
             </div>
           )}
 
-          {/* Metrics Bar */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {/* Real Metrics & Mask Verification Debug Readout */}
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            <div className="p-3 rounded-xl bg-[#FAF8F3] border border-[#0A1633]/10">
+              <div className="text-xs text-[#0A1633]/60">Mask Applied</div>
+              <div className="mt-1 font-display font-bold text-lg text-[#059669] tabular-nums flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 text-[#059669]" />
+                {result.maskApplied ? 'YES' : 'NO'}
+              </div>
+            </div>
+            <div className="p-3 rounded-xl bg-[#FAF8F3] border border-[#0A1633]/10">
+              <div className="text-xs text-[#0A1633]/60">Background Pixels Removed</div>
+              <div className="mt-1 font-display font-bold text-lg text-[#0A1633] tabular-nums">
+                {result.removedBgPercent}%
+              </div>
+            </div>
             <div className="p-3 rounded-xl bg-[#FAF8F3] border border-[#0A1633]/10">
               <div className="text-xs text-[#0A1633]/60">AI Confidence</div>
-              <div className="mt-1 font-display font-bold text-lg text-[#0A1633] tabular-nums flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-[#059669]" />
+              <div className="mt-1 font-display font-bold text-lg text-[#0A1633] tabular-nums">
                 {result.confidence}%
               </div>
             </div>
@@ -325,12 +390,6 @@ export const BackgroundRemoverTool: React.FC = () => {
               </div>
             </div>
             <div className="p-3 rounded-xl bg-[#FAF8F3] border border-[#0A1633]/10">
-              <div className="text-xs text-[#0A1633]/60">Edge Feather</div>
-              <div className="mt-1 font-display font-bold text-lg text-[#0A1633] tabular-nums">
-                {featherPx}px
-              </div>
-            </div>
-            <div className="p-3 rounded-xl bg-[#FAF8F3] border border-[#0A1633]/10">
               <div className="text-xs text-[#0A1633]/60">Output PNG</div>
               <div className="mt-1 font-display font-bold text-lg text-[#0A1633] tabular-nums">
                 {(result.blob.size / 1024).toFixed(0)} KB
@@ -338,10 +397,40 @@ export const BackgroundRemoverTool: React.FC = () => {
             </div>
           </div>
 
-          {/* Preview Backdrop Switcher */}
+          <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-lg bg-[#0A1633]/[0.03] border border-[#0A1633]/10 text-xs text-[#0A1633]/80 tabular-nums">
+            <span>
+              Engine: <strong>{result.modelLabel}</strong> · Mask Applied: <strong>{result.maskApplied ? 'YES' : 'NO'}</strong> · Background Pixels Removed: <strong>{result.removedBgPercent}%</strong> · Subject Retained: <strong>{result.foregroundPercent}%</strong>
+            </span>
+          </div>
+
+          {/* Preview View & Backdrop Switcher */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-xs font-semibold text-[#0A1633]/70 mr-1">Preview Backdrop:</span>
+              <span className="text-xs font-semibold text-[#0A1633]/70 mr-1">View:</span>
+              {(
+                [
+                  { id: 'cutout' as const, label: 'Cutout Result' },
+                  { id: 'split' as const, label: 'Split Compare' },
+                  { id: 'original' as const, label: 'Original' },
+                ]
+              ).map((v) => (
+                <button
+                  key={v.id}
+                  type="button"
+                  onClick={() => setViewMode(v.id)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
+                    viewMode === v.id
+                      ? 'bg-[#7C3AED] text-white border-[#7C3AED]'
+                      : 'bg-white text-[#0A1633] border-[#0A1633]/15'
+                  }`}
+                >
+                  {v.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-xs font-semibold text-[#0A1633]/70 mr-1">Backdrop:</span>
               {(
                 [
                   { id: 'transparent' as const, label: 'Transparent' },
@@ -378,41 +467,64 @@ export const BackgroundRemoverTool: React.FC = () => {
             </div>
           </div>
 
-          {/* Interactive Cutout + Split Compare */}
+          {/* Cutout / Split / Original Preview Canvas — Cutout NEVER renders originalUrl behind previewUrl */}
           <div
-            className="relative rounded-xl overflow-hidden border border-[#0A1633]/15 flex items-center justify-center p-4 min-h-[260px]"
-            style={backdropStyle}
+            className="relative rounded-xl overflow-hidden border border-[#0A1633]/15 flex items-center justify-center p-4 min-h-[280px]"
+            style={viewMode === 'original' ? { backgroundColor: '#FAF8F3' } : backdropStyle}
           >
-            <img
-              src={result.originalUrl}
-              alt="Original photo"
-              className="max-h-[420px] w-full object-contain block select-none"
-            />
-            <img
-              src={result.previewUrl}
-              alt="Background removed result"
-              className="absolute inset-4 w-[calc(100%-2rem)] h-[calc(100%-2rem)] object-contain pointer-events-none select-none"
-              style={{ clipPath: `inset(0 ${100 - compareSplit}% 0 0)` }}
-            />
-            {compareSplit > 0 && compareSplit < 100 && (
-              <div
-                className="absolute inset-y-0 w-0.5 bg-[#C9A227] shadow-[0_0_8px_rgba(0,0,0,0.5)] pointer-events-none"
-                style={{ left: `${compareSplit}%` }}
+            {viewMode === 'cutout' && (
+              <img
+                src={result.previewUrl}
+                alt="Transparent cutout with background removed"
+                className="max-h-[440px] w-full object-contain block select-none"
               />
+            )}
+
+            {viewMode === 'original' && (
+              <img
+                src={result.originalUrl}
+                alt="Original photo before background removal"
+                className="max-h-[440px] w-full object-contain block select-none"
+              />
+            )}
+
+            {viewMode === 'split' && (
+              <>
+                {/* Right half: Original photo strictly clipped to [compareSplit%..100%] */}
+                <img
+                  src={result.originalUrl}
+                  alt="Original side of comparison"
+                  className="max-h-[440px] w-full object-contain block select-none"
+                  style={{ clipPath: `inset(0 0 0 ${compareSplit}%)` }}
+                />
+                {/* Left half: Transparent cutout strictly clipped to [0..compareSplit%], NEVER overlapping original */}
+                <img
+                  src={result.previewUrl}
+                  alt="Removed background side of comparison"
+                  className="absolute inset-4 w-[calc(100%-2rem)] h-[calc(100%-2rem)] object-contain pointer-events-none select-none"
+                  style={{ clipPath: `inset(0 ${100 - compareSplit}% 0 0)` }}
+                />
+                <div
+                  className="absolute inset-y-0 w-0.5 bg-[#C9A227] shadow-[0_0_8px_rgba(0,0,0,0.5)] pointer-events-none"
+                  style={{ left: `${compareSplit}%` }}
+                />
+              </>
             )}
           </div>
 
-          <label className="flex items-center gap-3 text-xs font-semibold text-[#0A1633]">
-            <span>Cutout / Original Split ({compareSplit}%)</span>
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={compareSplit}
-              onChange={(e) => setCompareSplit(Number(e.target.value))}
-              className="flex-1 accent-[#7C3AED]"
-            />
-          </label>
+          {viewMode === 'split' && (
+            <label className="flex items-center gap-3 text-xs font-semibold text-[#0A1633] tabular-nums">
+              <span>Cutout vs Original Split ({compareSplit}%)</span>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                value={compareSplit}
+                onChange={(e) => setCompareSplit(Number(e.target.value))}
+                className="flex-1 accent-[#7C3AED]"
+              />
+            </label>
+          )}
         </div>
       )}
     </div>
