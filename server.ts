@@ -70,6 +70,8 @@ async function startServer() {
     'study-helper': 'study-helper-pro',
     translator: 'translator-pro',
     'basic-translator': 'translator-pro',
+    'age-calculator-pro': 'age-calculator',
+    'password-generator-fun': 'password-generator',
   };
   const LEGACY_GONE_PATHS = new Set([
     '/notion-builder',

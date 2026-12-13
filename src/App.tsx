@@ -262,6 +262,8 @@ function matchRoute(pathname: string): RouteMatch {
     'study-helper': 'study-helper-pro',
     translator: 'translator-pro',
     'basic-translator': 'translator-pro',
+    'age-calculator-pro': 'age-calculator',
+    'password-generator-fun': 'password-generator',
   };
 
   const toolMatch = strippedPath.match(/^\/(?:tool|tools|t)\/([a-z0-9-]+)(?:\.html)?$/);

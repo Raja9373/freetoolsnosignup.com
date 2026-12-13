@@ -160,6 +160,18 @@ import {
   SummarizerTool,
   TranslatorTool,
 } from '../components/writing10';
+import {
+  LoveCalculatorTool,
+  BirthdayCountdownTool,
+  RandomNamePickerTool,
+  RandomNumberGeneratorTool,
+  RandomNameAndNumberHubTool,
+  DiceRollerTool,
+  CoinFlipTool,
+  CoinAndDiceHubTool,
+  BabyNameGeneratorTool,
+  PetNameGeneratorTool,
+} from '../components/fun10';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -1282,6 +1294,26 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <SummarizerTool />
         ) : tool.slug === 'translator-pro' || tool.slug === 'global-language-translator' ? (
           <TranslatorTool />
+        ) : tool.slug === 'love-calculator' ? (
+          <LoveCalculatorTool />
+        ) : tool.slug === 'birthday-countdown' ? (
+          <BirthdayCountdownTool />
+        ) : tool.slug === 'random-name-picker' ? (
+          <RandomNamePickerTool />
+        ) : tool.slug === 'random-number-generator' ? (
+          <RandomNumberGeneratorTool />
+        ) : tool.slug === 'random-name-number-picker' ? (
+          <RandomNameAndNumberHubTool />
+        ) : tool.slug === 'dice-roller' ? (
+          <DiceRollerTool />
+        ) : tool.slug === 'coin-flip' ? (
+          <CoinFlipTool />
+        ) : tool.slug === 'coin-toss-dice-roller' ? (
+          <CoinAndDiceHubTool />
+        ) : tool.slug === 'baby-name-generator' ? (
+          <BabyNameGeneratorTool />
+        ) : tool.slug === 'pet-name-generator' ? (
+          <PetNameGeneratorTool />
         ) : tool.slug === 'sip-calculator' ? (
           <Tier1InvestmentSipTool lang={lang} />
         ) : tool.slug === 'salary-calculator' ? (
