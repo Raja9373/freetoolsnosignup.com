@@ -149,6 +149,17 @@ import {
   UrlEncoderDecoderTool,
   PasswordGeneratorTool,
 } from '../components/dev10';
+import {
+  WordCounterTool,
+  CharacterCounterTool,
+  CaseConverterTool,
+  SeoTitleGeneratorTool,
+  MetaDescriptionGeneratorTool,
+  KeywordDensityCheckerTool,
+  ReadabilityCheckerTool,
+  SummarizerTool,
+  TranslatorTool,
+} from '../components/writing10';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -1253,6 +1264,24 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <UrlEncoderDecoderTool defaultMode="decode" />
         ) : tool.slug === 'password-generator' ? (
           <PasswordGeneratorTool />
+        ) : tool.slug === 'word-counter' ? (
+          <WordCounterTool />
+        ) : tool.slug === 'character-counter' || tool.slug === 'twitter-character-counter' ? (
+          <CharacterCounterTool />
+        ) : tool.slug === 'case-converter' ? (
+          <CaseConverterTool />
+        ) : tool.slug === 'seo-title-generator' ? (
+          <SeoTitleGeneratorTool />
+        ) : tool.slug === 'meta-description-generator' || tool.slug === 'meta-tag-generator' ? (
+          <MetaDescriptionGeneratorTool />
+        ) : tool.slug === 'keyword-density-checker' ? (
+          <KeywordDensityCheckerTool />
+        ) : tool.slug === 'readability-checker' ? (
+          <ReadabilityCheckerTool />
+        ) : tool.slug === 'summarizer' || tool.slug === 'text-summarizer' ? (
+          <SummarizerTool />
+        ) : tool.slug === 'translator-pro' || tool.slug === 'global-language-translator' ? (
+          <TranslatorTool />
         ) : tool.slug === 'sip-calculator' ? (
           <Tier1InvestmentSipTool lang={lang} />
         ) : tool.slug === 'salary-calculator' ? (

@@ -260,6 +260,8 @@ function matchRoute(pathname: string): RouteMatch {
     'business-idea-generator': 'business-idea-generator-pro',
     'youtube-video-ideas': 'youtube-video-ideas-pro',
     'study-helper': 'study-helper-pro',
+    translator: 'translator-pro',
+    'basic-translator': 'translator-pro',
   };
 
   const toolMatch = strippedPath.match(/^\/(?:tool|tools|t)\/([a-z0-9-]+)(?:\.html)?$/);

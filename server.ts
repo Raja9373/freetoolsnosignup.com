@@ -68,6 +68,8 @@ async function startServer() {
     'business-idea-generator': 'business-idea-generator-pro',
     'youtube-video-ideas': 'youtube-video-ideas-pro',
     'study-helper': 'study-helper-pro',
+    translator: 'translator-pro',
+    'basic-translator': 'translator-pro',
   };
   const LEGACY_GONE_PATHS = new Set([
     '/notion-builder',
@@ -732,6 +734,86 @@ async function startServer() {
     } catch (err) {
       console.error('AI assist endpoint error:', err);
       return res.status(502).json({ error: 'Unable to reach AI service right now. Please try again.' });
+    }
+  });
+
+  // Real Free Translation Proxy (MyMemory API — no key required, chunked for long texts)
+  const LANG_CODE_RE = /^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,4})?$/;
+  app.get('/api/translate', async (req, res) => {
+    try {
+      const rawText = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+      const rawFrom = typeof req.query.from === 'string' ? req.query.from.trim() : 'en';
+      const rawTo = typeof req.query.to === 'string' ? req.query.to.trim() : 'es';
+
+      if (!rawText) {
+        return res.status(400).json({ error: 'Please enter text to translate.' });
+      }
+      const fromLang = rawFrom.toLowerCase() === 'auto' ? 'autodetect' : LANG_CODE_RE.test(rawFrom) ? rawFrom : 'en';
+      const toLang = LANG_CODE_RE.test(rawTo) ? rawTo : 'es';
+      if (fromLang === toLang) {
+        return res.status(200).json({ translatedText: rawText, from: fromLang, to: toLang, provider: 'MyMemory' });
+      }
+
+      const safeText = rawText.slice(0, 2500);
+      // Chunk into <= 440 char segments so MyMemory 500-byte limit never truncates paragraphs
+      const chunks: string[] = [];
+      let rem = safeText;
+      while (rem.length > 0 && chunks.length < 6) {
+        if (rem.length <= 440) {
+          chunks.push(rem);
+          break;
+        }
+        let splitAt = rem.lastIndexOf('. ', 440);
+        if (splitAt < 120) splitAt = rem.lastIndexOf(' ', 440);
+        if (splitAt < 120) splitAt = 440;
+        else splitAt += 1;
+        chunks.push(rem.slice(0, splitAt).trim());
+        rem = rem.slice(splitAt).trim();
+      }
+
+      const translatedParts: string[] = [];
+      let detectedSource = fromLang;
+
+      for (const chunk of chunks) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 7000);
+        try {
+          const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(chunk)}&langpair=${encodeURIComponent(`${fromLang}|${toLang}`)}`;
+          const upstream = await fetch(url, {
+            signal: ctrl.signal,
+            headers: { 'User-Agent': 'freetoolsnosignup/1.0' },
+          });
+          if (!upstream.ok) {
+            throw new Error(`MyMemory HTTP ${upstream.status}`);
+          }
+          const data = (await upstream.json()) as {
+            responseStatus?: number | string;
+            responseData?: { translatedText?: string; detectedLanguage?: string };
+            responseDetails?: string;
+          };
+          const out = (data.responseData?.translatedText || '').trim();
+          if (!out || Number(data.responseStatus) >= 400) {
+            throw new Error(data.responseDetails || 'Translation failed');
+          }
+          if (data.responseData?.detectedLanguage) {
+            detectedSource = data.responseData.detectedLanguage;
+          }
+          translatedParts.push(out);
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      res.setHeader('Cache-Control', 'no-store');
+      return res.status(200).json({
+        translatedText: translatedParts.join(' '),
+        from: detectedSource,
+        to: toLang,
+        provider: 'MyMemory API (Free)',
+      });
+    } catch (err) {
+      console.error('Translate proxy error:', err);
+      return res.status(502).json({ error: 'Translation service is temporarily unavailable. Please try again.' });
     }
   });
 
