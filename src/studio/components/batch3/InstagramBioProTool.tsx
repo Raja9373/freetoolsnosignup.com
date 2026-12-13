@@ -187,6 +187,51 @@ const BIO_TEMPLATES: Record<ProfessionType, Record<VibeType, string[]>> = {
   },
 };
 
+function trimAtBoundary(text: string, maxLen: number): string {
+  if (maxLen <= 0) return '';
+  if (text.length <= maxLen) return text;
+  const sliced = text.slice(0, maxLen).trim();
+  const lastComma = sliced.lastIndexOf(',');
+  if (lastComma >= Math.floor(maxLen * 0.45)) {
+    return sliced.slice(0, lastComma).trim();
+  }
+  const lastSpace = sliced.lastIndexOf(' ');
+  if (lastSpace >= Math.floor(maxLen * 0.5)) {
+    return sliced.slice(0, lastSpace).trim();
+  }
+  return sliced;
+}
+
+function fitBioUnder150(template: string, rawName: string, rawInterests: string): string {
+  const MAX_LEN = 148;
+  const cleanName = trimAtBoundary(rawName.trim() || 'Alex', 26);
+  const cleanInterests = rawInterests.trim() || 'Daily Growth';
+
+  const full = template
+    .replace(/\{name\}/g, cleanName)
+    .replace(/\{interests\}/g, cleanInterests);
+  if (full.length <= MAX_LEN) return full;
+
+  const baseWithoutInterests = template
+    .replace(/\{name\}/g, cleanName)
+    .replace(/\{interests\}/g, '');
+  const budgetForInterests = Math.max(8, MAX_LEN - baseWithoutInterests.length);
+  const compactInterests = trimAtBoundary(cleanInterests, budgetForInterests);
+  const candidate = template
+    .replace(/\{name\}/g, cleanName)
+    .replace(/\{interests\}/g, compactInterests);
+
+  if (candidate.length <= MAX_LEN) return candidate;
+
+  // Drop trailing CTA line if template itself plus name is still tight
+  const lines = candidate.split('\n');
+  while (lines.length > 2 && lines.join('\n').length > MAX_LEN) {
+    lines.pop();
+  }
+  const joined = lines.join('\n');
+  return joined.length <= MAX_LEN ? joined : trimAtBoundary(joined, MAX_LEN);
+}
+
 export const InstagramBioProTool: React.FC = () => {
   const [name, setName] = useState('Aarav');
   const [profession, setProfession] = useState<ProfessionType>('Fitness');
@@ -196,15 +241,11 @@ export const InstagramBioProTool: React.FC = () => {
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
 
   const bios = useMemo(() => {
-    const cleanName = name.trim() || 'Alex';
-    const cleanInterests = interests.trim() || 'Creativity & Daily Growth';
     const pool = BIO_TEMPLATES[profession][vibe];
 
     return pool.map((_, idx) => {
       const shiftedIdx = (idx + variantSeed) % pool.length;
-      return pool[shiftedIdx]
-        .replace(/\{name\}/g, cleanName)
-        .replace(/\{interests\}/g, cleanInterests);
+      return fitBioUnder150(pool[shiftedIdx], name, interests);
     });
   }, [name, profession, vibe, interests, variantSeed]);
 

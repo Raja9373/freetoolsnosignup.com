@@ -229,37 +229,50 @@ export const InvoiceGeneratorProTool: React.FC = () => {
       // Totals Box
       y -= 14;
       page.drawLine({ start: { x: 40, y: y + 12 }, end: { x: width - 40, y: y + 12 }, thickness: 1, color: rgb(0.85, 0.87, 0.9) });
-      page.drawText(`Subtotal: ${curCode}${totals.subtotal.toFixed(2)}`, { x: 355, y, size: 10, font: fontReg });
+      page.drawText(`Subtotal: ${curCode}${totals.subtotal.toFixed(2)}`, { x: 330, y, size: 10, font: fontReg });
       y -= 16;
       if (totals.discountAmt > 0) {
-        page.drawText(`Discount (${discountPct}%): -${curCode}${totals.discountAmt.toFixed(2)}`, { x: 355, y, size: 10, font: fontReg });
+        page.drawText(`Discount (${discountPct}%): -${curCode}${totals.discountAmt.toFixed(2)}`, { x: 330, y, size: 10, font: fontReg });
         y -= 16;
       }
       if (taxMode === 'cgst_sgst') {
-        page.drawText(`CGST: ${curCode}${totals.cgst.toFixed(2)}`, { x: 355, y, size: 10, font: fontReg });
+        page.drawText(`CGST: ${curCode}${totals.cgst.toFixed(2)}`, { x: 330, y, size: 10, font: fontReg });
         y -= 15;
-        page.drawText(`SGST: ${curCode}${totals.sgst.toFixed(2)}`, { x: 355, y, size: 10, font: fontReg });
+        page.drawText(`SGST: ${curCode}${totals.sgst.toFixed(2)}`, { x: 330, y, size: 10, font: fontReg });
       } else {
-        page.drawText(`IGST: ${curCode}${totals.igst.toFixed(2)}`, { x: 355, y, size: 10, font: fontReg });
+        page.drawText(`IGST: ${curCode}${totals.igst.toFixed(2)}`, { x: 330, y, size: 10, font: fontReg });
       }
       y -= 20;
       page.drawText(`GRAND TOTAL: ${curCode}${totals.grandTotal.toFixed(2)}`, {
-        x: 355,
+        x: 330,
         y,
-        size: 12,
+        size: 11.5,
         font: fontBold,
         color: rgb(10 / 255, 22 / 255, 51 / 255),
       });
 
       y -= 24;
-      page.drawText(`Amount in Words: ${sanitizeAscii(totals.words)}`, {
-        x: 40,
-        y,
-        size: 9.5,
-        font: fontBold,
-        color: rgb(0.15, 0.2, 0.3),
-      });
-      y -= 18;
+      const wordsLine = `Amount in Words: ${sanitizeAscii(totals.words)}`;
+      const wordChunks: string[] = [];
+      let remWords = wordsLine;
+      while (remWords.length > 82) {
+        const idx = remWords.lastIndexOf(' ', 82);
+        const cut = idx > 30 ? idx : 82;
+        wordChunks.push(remWords.slice(0, cut).trim());
+        remWords = remWords.slice(cut).trim();
+      }
+      if (remWords) wordChunks.push(remWords);
+      for (const chunk of wordChunks) {
+        page.drawText(chunk, {
+          x: 40,
+          y,
+          size: 9.5,
+          font: fontBold,
+          color: rgb(0.15, 0.2, 0.3),
+        });
+        y -= 14;
+      }
+      y -= 4;
       page.drawText(`Payment Terms: ${sanitizeAscii(paymentTerms)}`, {
         x: 40,
         y,

@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Check, Copy, Download, Hash } from 'lucide-react';
 
-type PlatformType = 'Instagram' | 'YouTube' | 'TikTok';
+type PlatformType = 'Instagram' | 'YouTube' | 'TikTok' | 'LinkedIn' | 'X';
 
 const CATEGORY_HASHTAGS: Record<string, { aliases: string[]; tags: string[] }> = {
   fitness: {
@@ -9,8 +9,8 @@ const CATEGORY_HASHTAGS: Record<string, { aliases: string[]; tags: string[] }> =
     tags: ['fitness', 'gym', 'workout', 'fitlife', 'fitnessmotivation', 'training', 'gymlife', 'bodybuilding', 'healthylifestyle', 'strength', 'cardio', 'muscle', 'fitfam', 'personaltrainer', 'homeworkout', 'exercise', 'wellness', 'gainz', 'active', 'strengthtraining', 'yoga', 'crossfit', 'weightloss', 'getfit', 'noexcuses', 'legday', 'fitnessgoals', 'fitjourney', 'hiit', 'nutrition'],
   },
   food: {
-    aliases: ['food', 'cooking', 'recipe', 'kitchen', 'baking', 'chef', 'dinner', 'breakfast', 'biryani', 'Streetfood'],
-    tags: ['food', 'foodie', 'instafood', 'cooking', 'homemade', 'recipe', 'delicious', 'yummy', 'foodporn', 'foodblogger', 'healthyfood', 'dinner', 'lunch', 'breakfast', 'chef', 'homecooking', 'foodphotography', 'tasty', 'streetfood', 'baking', 'dessert', 'recipes', 'mealprep', 'foodlover', 'eatfresh', 'kitchen', 'comfortfood', 'spicy', 'vegetarian', 'foodstagram'],
+    aliases: ['food', 'cooking', 'recipe', 'recipes', 'vegan', 'kitchen', 'baking', 'chef', 'dinner', 'breakfast', 'biryani', 'streetfood', 'coffee'],
+    tags: ['food', 'foodie', 'instafood', 'cooking', 'homemade', 'recipe', 'delicious', 'yummy', 'foodblogger', 'healthyfood', 'dinner', 'lunch', 'breakfast', 'chef', 'homecooking', 'foodphotography', 'tasty', 'streetfood', 'baking', 'dessert', 'recipes', 'mealprep', 'foodlover', 'eatfresh', 'kitchen', 'comfortfood', 'plantbased', 'vegetarian', 'veganfood', 'foodstagram'],
   },
   travel: {
     aliases: ['travel', 'trip', 'vacation', 'holiday', 'explore', 'tourism', 'beach', 'mountain', 'flight'],
@@ -18,7 +18,7 @@ const CATEGORY_HASHTAGS: Record<string, { aliases: string[]; tags: string[] }> =
   },
   fashion: {
     aliases: ['fashion', 'style', 'outfit', 'ootd', 'clothing', 'dress', 'menswear', 'streetwear'],
-    tags: ['fashion', 'style', 'ootd', 'outfit', 'streetwear', 'fashionblogger', 'lookbook', 'mensfashion', 'womensfashion', 'instafashion', 'shopping', 'trendy', 'wardrobe', 'vintage', 'accessories', 'stylediary', 'minimalstyle', 'fashionstyle', 'casualwear', 'luxuryfashion', 'outfitoftheday', 'fashionista', 'design', 'apparel', 'sneakers', 'aesthetic', 'styleinspo', 'chich', 'summerstyle', 'winterwear'],
+    tags: ['fashion', 'style', 'ootd', 'outfit', 'streetwear', 'fashionblogger', 'lookbook', 'mensfashion', 'womensfashion', 'instafashion', 'shopping', 'trendy', 'wardrobe', 'vintage', 'accessories', 'stylediary', 'minimalstyle', 'fashionstyle', 'casualwear', 'luxuryfashion', 'outfitoftheday', 'fashionista', 'design', 'apparel', 'sneakers', 'aesthetic', 'styleinspo', 'chic', 'summerstyle', 'winterwear'],
   },
   tech: {
     aliases: ['tech', 'technology', 'ai', 'coding', 'software', 'programming', 'developer', 'gadget', 'smartphone'],
@@ -90,7 +90,11 @@ const PLATFORM_EXTRAS: Record<PlatformType, string[]> = {
   Instagram: ['instagood', 'explorepage', 'reelsinstagram', 'instadaily', 'photooftheday', 'trendingnow'],
   YouTube: ['youtubeshorts', 'youtube', 'subscribe', 'youtubecreator', 'youtubevideo', 'ytcreator'],
   TikTok: ['fyp', 'foryou', 'tiktokviral', 'tiktoktrend', 'foryoupage', 'trendingtiktok'],
+  LinkedIn: ['linkedin', 'careergrowth', 'professional', 'leadership', 'industryinsights', 'networking'],
+  X: ['trending', 'thread', 'insights', 'community', 'news', 'discussion'],
 };
+
+const STOP_WORDS = new Set(['the', 'and', 'for', 'with', 'from', 'into', 'your', 'best', 'how', 'top', 'tips']);
 
 export const HashtagGeneratorProTool: React.FC = () => {
   const [keyword, setKeyword] = useState('fitness');
@@ -102,6 +106,7 @@ export const HashtagGeneratorProTool: React.FC = () => {
   const result = useMemo(() => {
     const clean = keyword.trim().toLowerCase().replace(/[^a-z0-9\s]/g, '');
     const tokens = clean.split(/\s+/).filter(Boolean);
+    const meaningfulTokens = tokens.filter((t) => t.length > 2 && !STOP_WORDS.has(t));
     const baseWord = tokens.join('') || 'trending';
 
     // Find matching curated category
@@ -109,13 +114,11 @@ export const HashtagGeneratorProTool: React.FC = () => {
     let bestHits = 0;
     Object.entries(CATEGORY_HASHTAGS).forEach(([catKey, entry]) => {
       let hits = 0;
-      for (const tok of tokens) {
-        if (catKey === tok || entry.aliases.some((al) => al.includes(tok) || tok.includes(al))) {
-          hits += 2;
-        }
-        if (entry.tags.some((tg) => tg.includes(tok))) {
-          hits += 1;
-        }
+      for (const tok of meaningfulTokens.length ? meaningfulTokens : tokens) {
+        if (catKey === tok) hits += 4;
+        if (entry.aliases.some((al) => al === tok)) hits += 3;
+        else if (entry.aliases.some((al) => al.includes(tok) || tok.includes(al))) hits += 2;
+        if (entry.tags.some((tg) => tg === tok || tg.includes(tok))) hits += 1;
       }
       if (hits > bestHits) {
         bestHits = hits;
@@ -124,18 +127,26 @@ export const HashtagGeneratorProTool: React.FC = () => {
     });
 
     const selectedCat = CATEGORY_HASHTAGS[matchedKey];
+    const tokenTags = meaningfulTokens.flatMap((t) => [t, `${t}tips`, `${t}lover`]);
     const relatedCustom = [
       baseWord,
+      ...tokenTags,
       `${baseWord}tips`,
       `${baseWord}daily`,
       `${baseWord}community`,
       `${baseWord}guide`,
-    ].filter((t) => t.length > 2);
+    ].filter((t) => t.length > 2 && t.length <= 28);
+
+    const prioritizedCategoryTags = [...selectedCat.tags].sort((a, b) => {
+      const aMatch = meaningfulTokens.some((tok) => a.includes(tok)) ? 1 : 0;
+      const bMatch = meaningfulTokens.some((tok) => b.includes(tok)) ? 1 : 0;
+      return bMatch - aMatch;
+    });
 
     const pool = Array.from(
       new Set([
         ...relatedCustom,
-        ...selectedCat.tags,
+        ...prioritizedCategoryTags,
         ...PLATFORM_EXTRAS[platform],
       ]),
     );
@@ -198,13 +209,13 @@ export const HashtagGeneratorProTool: React.FC = () => {
 
         <div>
           <span className="block text-xs font-semibold text-[#0A1633] mb-1.5">Platform</span>
-          <div className="grid grid-cols-3 gap-1.5">
-            {(['Instagram', 'YouTube', 'TikTok'] as const).map((plat) => (
+          <div className="flex flex-wrap gap-1.5">
+            {(['Instagram', 'YouTube', 'TikTok', 'LinkedIn', 'X'] as const).map((plat) => (
               <button
                 key={plat}
                 type="button"
                 onClick={() => setPlatform(plat)}
-                className={`h-10 px-2 rounded-lg text-xs font-semibold border cursor-pointer ${
+                className={`h-9 px-2.5 rounded-lg text-xs font-semibold border cursor-pointer ${
                   platform === plat
                     ? 'bg-[#0A1633] text-white border-[#0A1633]'
                     : 'bg-white text-[#0A1633] border-[#0A1633]/15'

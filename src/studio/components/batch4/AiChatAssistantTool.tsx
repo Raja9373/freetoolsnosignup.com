@@ -21,47 +21,28 @@ const PROMPT_EXPANSIONS: Record<string, string> = {
   'Give business idea': 'Give me a practical low-budget online or local business idea I can start this month.',
 };
 
-async function callPollinationsChat(history: ChatMessage[]): Promise<string> {
-  const recent = history.slice(-8).map((m) => ({
+async function callServerAiChat(history: ChatMessage[]): Promise<string> {
+  const recent = history.slice(-10).map((m) => ({
     role: m.role,
     content: m.content,
   }));
 
-  // Prefer POST endpoint for full multi-turn context; fallback to GET URL endpoint.
-  try {
-    const postRes = await fetch('https://text.pollinations.ai/', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        messages: [
-          {
-            role: 'system',
-            content:
-              'You are a helpful, accurate, concise AI assistant. Give clear answers in plain, readable formatting.',
-          },
-          ...recent,
-        ],
-        model: 'openai',
-        seed: Math.floor(Math.random() * 100000),
-      }),
-    });
-    if (postRes.ok) {
-      const text = (await postRes.text()).trim();
-      if (text) return text;
-    }
-  } catch {
-    // Fallback to GET below
-  }
+  const res = await fetch('/api/ai-assist', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      mode: 'chat',
+      messages: recent,
+    }),
+  });
 
-  const lastUser = [...recent].reverse().find((m) => m.role === 'user')?.content || '';
-  const url = `https://text.pollinations.ai/${encodeURIComponent(lastUser)}`;
-  const getRes = await fetch(url);
-  if (!getRes.ok) {
-    throw new Error(`HTTP ${getRes.status}`);
+  const data = (await res.json().catch(() => ({}))) as { reply?: string; error?: string };
+  if (!res.ok) {
+    throw new Error(data.error || `HTTP ${res.status}`);
   }
-  const text = (await getRes.text()).trim();
+  const text = (data.reply || '').trim();
   if (!text) {
-    throw new Error('Empty response');
+    throw new Error('Empty AI response');
   }
   return text;
 }
@@ -118,15 +99,19 @@ export const AiChatAssistantTool: React.FC = () => {
     setIsAnswering(true);
 
     try {
-      const reply = await callPollinationsChat(nextHistory);
+      const reply = await callServerAiChat(nextHistory);
       const botMsg: ChatMessage = {
         id: `a-${Date.now()}`,
         role: 'assistant',
         content: reply,
       };
       setMessages((prev) => [...prev, botMsg]);
-    } catch {
-      setApiError('Unable to reach the free AI service right now. Try again.');
+    } catch (err) {
+      setApiError(
+        err instanceof Error && err.message
+          ? err.message
+          : 'Unable to reach the AI service right now. Try again.',
+      );
       setLastFailedHistory(nextHistory);
     } finally {
       setIsAnswering(false);
@@ -138,14 +123,18 @@ export const AiChatAssistantTool: React.FC = () => {
     setApiError(null);
     setIsAnswering(true);
     try {
-      const reply = await callPollinationsChat(lastFailedHistory);
+      const reply = await callServerAiChat(lastFailedHistory);
       setMessages((prev) => [
         ...prev,
         { id: `a-${Date.now()}`, role: 'assistant', content: reply },
       ]);
       setLastFailedHistory(null);
-    } catch {
-      setApiError('Still unable to connect. Try again.');
+    } catch (err) {
+      setApiError(
+        err instanceof Error && err.message
+          ? err.message
+          : 'Still unable to connect. Try again.',
+      );
     } finally {
       setIsAnswering(false);
     }
@@ -160,14 +149,18 @@ export const AiChatAssistantTool: React.FC = () => {
     setApiError(null);
     setIsAnswering(true);
     try {
-      const reply = await callPollinationsChat(historyUpToQuestion);
+      const reply = await callServerAiChat(historyUpToQuestion);
       setMessages((prev) =>
         prev.map((m, idx) =>
           idx === assistantIndex ? { ...m, content: reply } : m
         )
       );
-    } catch {
-      setApiError('Regeneration failed. Try again.');
+    } catch (err) {
+      setApiError(
+        err instanceof Error && err.message
+          ? err.message
+          : 'Regeneration failed. Try again.',
+      );
     } finally {
       setIsAnswering(false);
     }

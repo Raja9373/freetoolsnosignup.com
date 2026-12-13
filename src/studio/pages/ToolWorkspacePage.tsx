@@ -1160,7 +1160,9 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <AiContentDetectorTool />
         ) : tool.slug === 'ai-humanizer' ? (
           <AiHumanizerTool />
-        ) : tool.slug === 'resume-builder-pro' ? (
+        ) : tool.slug === 'resume-builder-pro' ||
+          tool.slug === 'resume-maker-canva' ||
+          tool.slug === 'resume-template-maker' ? (
           <ResumeBuilderProTool />
         ) : tool.slug === 'invoice-generator-pro-gst' ? (
           <InvoiceGeneratorProTool />
@@ -1186,11 +1188,11 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <WatermarkRemoverTool />
         ) : tool.slug === 'thumbnail-maker-pro' ? (
           <ThumbnailMakerProTool />
-        ) : tool.slug === 'hashtag-generator-pro' ? (
+        ) : tool.slug === 'hashtag-generator-pro' || tool.slug === 'hashtag-generator' ? (
           <HashtagGeneratorProTool />
         ) : tool.slug === 'youtube-thumbnail-maker-pro' ? (
           <YoutubeThumbnailMakerProTool />
-        ) : tool.slug === 'instagram-bio-generator-pro' ? (
+        ) : tool.slug === 'instagram-bio-generator-pro' || tool.slug === 'instagram-bio-generator' ? (
           <InstagramBioProTool />
         ) : tool.slug === 'password-strength-pro' ? (
           <PasswordStrengthProTool />
@@ -1198,17 +1200,18 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <IpLookupTool />
         ) : tool.slug === 'internet-speed-test' ? (
           <InternetSpeedTestTool />
-        ) : tool.slug === 'business-name-pro' ? (
+        ) : tool.slug === 'business-name-pro' || tool.slug === 'business-name-generator' ? (
           <BusinessNameProTool />
         ) : tool.slug === 'ai-chat-assistant' ? (
           <AiChatAssistantTool />
         ) : tool.slug === 'study-helper-pro' ? (
           <StudyHelperProTool />
-        ) : tool.slug === 'business-idea-generator-pro' ? (
+        ) : tool.slug === 'business-idea-generator-pro' || tool.slug === 'ai-business-idea-generator' ? (
           <BusinessIdeaProTool />
         ) : tool.slug === 'youtube-video-ideas-pro' ? (
           <YoutubeVideoIdeasProTool />
-        ) : tool.slug === 'instagram-caption-generator-pro' ? (
+        ) : tool.slug === 'instagram-caption-generator-pro' ||
+          tool.slug === 'instagram-caption-generator' ? (
           <InstagramCaptionProTool />
         ) : tool.slug === 'unit-converter' ? (
           <UnitConverterTool />

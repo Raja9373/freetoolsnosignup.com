@@ -226,9 +226,9 @@ export const ResumeBuilderProTool: React.FC = () => {
           color: rgb(0.4, 0.45, 0.55),
         });
         cursorY -= 14;
-        for (const line of wrapText(sanitizeAscii(exp.details), 86)) {
+        for (const line of wrapText(sanitizeAscii(exp.details), 84)) {
           if (cursorY < 70) break;
-          page.drawText(`• ${line}`, { x: 44, y: cursorY, size: 9.5, font: fontReg, color: rgb(0.22, 0.25, 0.32) });
+          page.drawText(`- ${line}`, { x: 44, y: cursorY, size: 9.5, font: fontReg, color: rgb(0.22, 0.25, 0.32) });
           cursorY -= 13;
         }
         cursorY -= 6;
@@ -238,7 +238,7 @@ export const ResumeBuilderProTool: React.FC = () => {
       drawSectionHeading('EDUCATION');
       for (const edu of education) {
         if (cursorY < 65) break;
-        page.drawText(sanitizeAscii(`${edu.degree} — ${edu.school} (${edu.year})`), {
+        page.drawText(sanitizeAscii(`${edu.degree} - ${edu.school} (${edu.year})`), {
           x: 38,
           y: cursorY,
           size: 10,
@@ -250,7 +250,7 @@ export const ResumeBuilderProTool: React.FC = () => {
 
       cursorY -= 8;
       drawSectionHeading('SKILLS');
-      for (const line of wrapText(sanitizeAscii(skills.join('  •  ')), 88)) {
+      for (const line of wrapText(sanitizeAscii(skills.join('  |  ')), 88)) {
         if (cursorY < 45) break;
         page.drawText(line, { x: 38, y: cursorY, size: 10, font: fontReg, color: rgb(0.12, 0.16, 0.24) });
         cursorY -= 14;

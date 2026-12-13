@@ -3,6 +3,7 @@ import path from 'path';
 import fs from 'fs';
 import { createServer as createViteServer } from 'vite';
 import dotenv from 'dotenv';
+import { GoogleGenAI } from '@google/genai';
 import { checkRateLimit, validateSubmission, sendContactEmail } from './src/server/emailService';
 import { ALL_LANG_CODES, type LangCode } from './src/studio/i18n';
 import { COUNTRY_MAP, getCountryDefaultLocale, getCountryName } from './src/studio/geoCountries';
@@ -61,6 +62,12 @@ async function startServer() {
     'base64-decoder': 'base64-encoder-decoder',
     'url-encoder-decoder': 'url-encoder',
     'speed-test': 'internet-speed-test',
+    'invoice-generator-pro': 'invoice-generator-pro-gst',
+    'invoice-generator': 'invoice-generator-pro-gst',
+    'resume-builder': 'resume-builder-pro',
+    'business-idea-generator': 'business-idea-generator-pro',
+    'youtube-video-ideas': 'youtube-video-ideas-pro',
+    'study-helper': 'study-helper-pro',
   };
   const LEGACY_GONE_PATHS = new Set([
     '/notion-builder',
@@ -613,6 +620,118 @@ async function startServer() {
       return res.status(502).json({ error: 'Unable to reach IP geolocation provider.' });
     } catch {
       return res.status(502).json({ error: 'IP lookup failed.' });
+    }
+  });
+
+  // Real Server-Side AI Endpoint (Gemini) for AI Chat Assistant & Study Helper Pro
+  const aiRateMap = new Map<string, { count: number; resetAt: number }>();
+  const checkAiRateLimit = (ip: string): boolean => {
+    const now = Date.now();
+    const entry = aiRateMap.get(ip);
+    if (!entry || entry.resetAt <= now) {
+      aiRateMap.set(ip, { count: 1, resetAt: now + 60_000 });
+      return true;
+    }
+    if (entry.count >= 30) return false;
+    entry.count += 1;
+    return true;
+  };
+
+  const getGeminiClient = () => {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) return null;
+    return new GoogleGenAI({
+      apiKey,
+      httpOptions: {
+        headers: {
+          'User-Agent': 'aistudio-build',
+        },
+      },
+    });
+  };
+
+  app.post('/api/ai-assist', async (req, res) => {
+    try {
+      const clientIp = getClientIp(req);
+      if (!checkAiRateLimit(clientIp)) {
+        return res.status(429).json({ error: 'Rate limit reached. Please wait a few seconds and try again.' });
+      }
+
+      const ai = getGeminiClient();
+      if (!ai) {
+        return res.status(503).json({ error: 'AI service is not configured on the server.' });
+      }
+
+      const mode = req.body?.mode === 'study' ? 'study' : 'chat';
+
+      if (mode === 'study') {
+        const subject =
+          typeof req.body?.subject === 'string' && req.body.subject.trim()
+            ? req.body.subject.trim().slice(0, 60)
+            : 'General';
+        const question =
+          typeof req.body?.question === 'string' ? req.body.question.trim().slice(0, 2000) : '';
+
+        if (!question) {
+          return res.status(400).json({ error: 'Please enter a study question.' });
+        }
+
+        const response = await ai.models.generateContent({
+          model: 'gemini-4-hydrogen',
+          contents: `Subject: ${subject}\nQuestion: ${question}\n\nRespond clearly with:\n1. Simple Summary\n2. Step-by-Step Solution\n3. Key Concept / Formula\n4. Final Answer & Quick Example`,
+          config: {
+            systemInstruction:
+              'You are a patient, accurate school and college tutor. Solve and explain problems clearly step-by-step in clean plain text without excessive markdown noise. Always double-check arithmetic and factual accuracy.',
+          },
+        });
+
+        const text = (response.text || '').trim();
+        if (!text) {
+          return res.status(502).json({ error: 'AI returned an empty explanation. Please try again.' });
+        }
+        res.setHeader('Cache-Control', 'no-store');
+        return res.status(200).json({ reply: text, model: 'gemini-4-hydrogen' });
+      }
+
+      const rawMessages = Array.isArray(req.body?.messages) ? req.body.messages : [];
+      const sanitized = rawMessages
+        .slice(-10)
+        .filter(
+          (m: unknown): m is { role: 'user' | 'assistant'; content: string } =>
+            Boolean(m) &&
+            typeof m === 'object' &&
+            ((m as Record<string, unknown>).role === 'user' ||
+              (m as Record<string, unknown>).role === 'assistant') &&
+            typeof (m as Record<string, unknown>).content === 'string' &&
+            Boolean((m as Record<string, string>).content.trim()),
+        )
+        .map((m: { role: 'user' | 'assistant'; content: string }) => ({
+          role: m.role === 'assistant' ? 'model' : 'user',
+          parts: [{ text: m.content.trim().slice(0, 2500) }],
+        }));
+
+      if (sanitized.length === 0) {
+        return res.status(400).json({ error: 'Please provide a message to send.' });
+      }
+
+      const response = await ai.models.generateContent({
+        model: 'gemini-4-hydrogen',
+        contents: sanitized,
+        config: {
+          systemInstruction:
+            'You are a helpful, accurate, concise AI assistant. Give direct, factually verified answers in clean, readable formatting.',
+        },
+      });
+
+      const text = (response.text || '').trim();
+      if (!text) {
+        return res.status(502).json({ error: 'AI returned an empty response. Please try again.' });
+      }
+      res.setHeader('Cache-Control', 'no-store');
+      return res.status(200).json({ reply: text, model: 'gemini-4-hydrogen' });
+    } catch (err) {
+      console.error('AI assist endpoint error:', err);
+      return res.status(502).json({ error: 'Unable to reach AI service right now. Please try again.' });
     }
   });
 
