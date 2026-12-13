@@ -236,6 +236,11 @@ function matchRoute(pathname: string): RouteMatch {
     'pdf-repair': 'repair-pdf',
     'bg-remover': 'background-remover',
     'image-bg-remover': 'background-remover',
+    'compress-image': 'image-compressor',
+    'resize-image': 'image-resizer',
+    'convert-image': 'image-converter',
+    'crop-image': 'image-cropper',
+    'remove-watermark': 'watermark-remover',
     'qr-generator': 'qr-code-generator',
   };
 

@@ -43,8 +43,10 @@ export const AiImageGeneratorTool: React.FC = () => {
     const fullPrompt = `${trimmed}, ${STYLE_MODIFIERS[style]}`;
     const apiUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(fullPrompt)}?width=${dims.width}&height=${dims.height}&seed=${seed}&nologo=true`;
 
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 45000);
     try {
-      const response = await fetch(apiUrl);
+      const response = await fetch(apiUrl, { signal: controller.signal });
       if (!response.ok) {
         throw new Error(`Image service returned HTTP ${response.status}`);
       }
@@ -91,6 +93,7 @@ export const AiImageGeneratorTool: React.FC = () => {
     } catch {
       setError('Try again — Pollinations AI could not reach or finish this image request right now.');
     } finally {
+      window.clearTimeout(timer);
       setIsGenerating(false);
     }
   };

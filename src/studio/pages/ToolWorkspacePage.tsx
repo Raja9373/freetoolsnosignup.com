@@ -83,6 +83,16 @@ import {
   Tier1SalarySlipTool,
   Tier1TaxIdCheckerTool,
 } from '../components/Tier1FinanceTools';
+import {
+  BackgroundRemoverTool,
+  PassportPhotoMakerTool,
+  ImageCompressorTool,
+  ImageResizerTool,
+  ImageConverterTool,
+  ImageCropperTool,
+  PhotoEditorTool,
+  WatermarkRemoverTool,
+} from '../components/image10';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -1022,8 +1032,24 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <InvoiceGeneratorProTool />
         ) : tool.slug === 'ai-image-generator' ? (
           <AiImageGeneratorTool />
-        ) : tool.slug === 'image-upscaler-pro' ? (
+        ) : tool.slug === 'image-upscaler-pro' || tool.slug === 'image-upscaler' ? (
           <ImageUpscalerProTool />
+        ) : tool.slug === 'background-remover' ? (
+          <BackgroundRemoverTool />
+        ) : tool.slug === 'passport-photo-maker' ? (
+          <PassportPhotoMakerTool />
+        ) : tool.slug === 'image-compressor' ? (
+          <ImageCompressorTool />
+        ) : tool.slug === 'image-resizer' ? (
+          <ImageResizerTool />
+        ) : tool.slug === 'image-converter' ? (
+          <ImageConverterTool />
+        ) : tool.slug === 'image-cropper' ? (
+          <ImageCropperTool />
+        ) : tool.slug === 'photo-editor' || tool.slug === 'photo-enhancer' ? (
+          <PhotoEditorTool />
+        ) : tool.slug === 'watermark-remover' || tool.slug === 'object-eraser' ? (
+          <WatermarkRemoverTool />
         ) : tool.slug === 'thumbnail-maker-pro' ? (
           <ThumbnailMakerProTool />
         ) : tool.slug === 'hashtag-generator-pro' ? (

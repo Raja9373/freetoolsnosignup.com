@@ -225,6 +225,12 @@ const IMAGE_SLUGS = new Set([
   'svg-to-jpg',
   'jpg-to-svg-trace',
   'ico-to-png',
+  'image-compressor',
+  'image-resizer',
+  'image-converter',
+  'image-cropper',
+  'photo-editor',
+  'watermark-remover',
 ]);
 
 const PDF_EXTRA_SLUGS = new Set([

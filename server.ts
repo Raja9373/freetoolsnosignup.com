@@ -6,7 +6,7 @@ import dotenv from 'dotenv';
 import { checkRateLimit, validateSubmission, sendContactEmail } from './src/server/emailService';
 import { ALL_LANG_CODES, type LangCode } from './src/studio/i18n';
 import { COUNTRY_MAP, getCountryDefaultLocale, getCountryName } from './src/studio/geoCountries';
-import { STUDIO_TOOLS, getToolBySlug } from './src/studio/toolsCatalog';
+import { STUDIO_TOOLS, AUXILIARY_TOOLS, getToolBySlug } from './src/studio/toolsCatalog';
 import { getToolSeoMeta } from './src/studio/toolSeoMeta';
 import { BLOG_ARTICLES, getBlogArticleBySlug, getBlogSeoMeta } from './src/studio/blog/blogIndex';
 import { TOP_COUNTRY_BY_CODE, STANDALONE_COUNTRY_ROOTS } from './src/studio/topCountries';
@@ -24,7 +24,10 @@ async function startServer() {
 
   const VALID_LANG_SET = new Set<string>(ALL_LANG_CODES);
   const NON_DEFAULT_LANG_SET = new Set<string>(ALL_LANG_CODES.filter((c) => c !== 'en'));
-  const VALID_TOOL_SLUGS = new Set<string>(STUDIO_TOOLS.map((item) => item.slug));
+  const VALID_TOOL_SLUGS = new Set<string>([
+    ...STUDIO_TOOLS.map((item) => item.slug),
+    ...AUXILIARY_TOOLS.map((item) => item.slug),
+  ]);
   const VALID_BLOG_SLUGS = new Set<string>(BLOG_ARTICLES.map((item) => item.slug));
   const TOOL_SLUG_ALIASES: Record<string, string> = {
     'ai-text-to-speech': 'text-to-speech',
@@ -40,6 +43,11 @@ async function startServer() {
     'pdf-repair': 'repair-pdf',
     'bg-remover': 'background-remover',
     'image-bg-remover': 'background-remover',
+    'compress-image': 'image-compressor',
+    'resize-image': 'image-resizer',
+    'convert-image': 'image-converter',
+    'crop-image': 'image-cropper',
+    'remove-watermark': 'watermark-remover',
     'qr-generator': 'qr-code-generator',
   };
   const LEGACY_GONE_PATHS = new Set([

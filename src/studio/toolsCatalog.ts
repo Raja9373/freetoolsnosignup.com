@@ -2617,12 +2617,91 @@ export const STUDIO_TOOLS: StudioTool[] = [
 
 
 
+export const AUXILIARY_TOOLS: StudioTool[] = [
+  {
+    slug: 'image-compressor',
+    studio: 'gif',
+    name: 'Image Compressor',
+    hiName: 'इमेज कंप्रेसर',
+    shortDesc: 'Compress JPG, PNG, and WebP images up to 70% smaller while preserving sharp visual quality.',
+    hiShortDesc: 'JPG, PNG और WebP छवियों की गुणवत्ता बनाए रखते हुए 70% तक छोटा करें।',
+    icon: 'Sliders',
+    inputMode: 'file',
+    accept: 'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp',
+    keywords: ['image compressor', 'compress jpg png tiny', 'reduce image size no signup'],
+  },
+  {
+    slug: 'image-resizer',
+    studio: 'gif',
+    name: 'Image Resizer',
+    hiName: 'इमेज रीसाइज़र',
+    shortDesc: 'Resize JPG, PNG, and WebP images by exact pixel width and height with aspect ratio lock.',
+    hiShortDesc: 'पहलू अनुपात लॉक के साथ सटीक पिक्सेल चौड़ाई और ऊंचाई में छवियों का आकार बदलें।',
+    icon: 'Maximize2',
+    inputMode: 'file',
+    accept: 'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp',
+    keywords: ['image resizer', 'resize image pixels free', 'aspect ratio lock resizer'],
+  },
+  {
+    slug: 'image-converter',
+    studio: 'gif',
+    name: 'Image Converter',
+    hiName: 'इमेज कनवर्टर',
+    shortDesc: 'Convert JPG, PNG, and WebP images seamlessly in your browser with full quality control.',
+    hiShortDesc: 'ब्राउज़र में JPG, PNG और WebP छवियों को आसानी से बदलें।',
+    icon: 'RefreshCw',
+    inputMode: 'file',
+    accept: 'image/jpeg,image/png,image/webp,image/bmp,image/svg+xml,.jpg,.jpeg,.png,.webp,.bmp,.svg',
+    keywords: ['image converter', 'jpg png webp converter', 'convert image online free'],
+  },
+  {
+    slug: 'image-cropper',
+    studio: 'gif',
+    name: 'Image Cropper',
+    hiName: 'इमेज क्रॉपर',
+    shortDesc: 'Crop photos with an interactive drag-and-resize box and 1:1, 16:9, 4:3, and Free aspect presets.',
+    hiShortDesc: 'इंटरैक्टिव ड्रैग बॉक्स और 1:1, 16:9, 4:3 प्रीसेट के साथ फोटो क्रॉप करें।',
+    icon: 'Crop',
+    inputMode: 'file',
+    accept: 'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp',
+    keywords: ['image cropper', 'crop photo online free', 'aspect ratio image crop'],
+  },
+  {
+    slug: 'photo-editor',
+    studio: 'gif',
+    name: 'Photo Editor',
+    hiName: 'फोटो एडिटर',
+    shortDesc: 'Edit brightness, contrast, saturation, blur, and grayscale live on HTML5 Canvas with instant download.',
+    hiShortDesc: 'लाइव कैनवास पर ब्राइटनेस, कंट्रास्ट, सैचुरेशन, ब्लर और ग्रेस्केल एडिट करें।',
+    icon: 'Sliders',
+    inputMode: 'file',
+    accept: 'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp',
+    keywords: ['photo editor', 'online photo filters editor', 'brightness contrast blur editor'],
+  },
+  {
+    slug: 'watermark-remover',
+    studio: 'gif',
+    name: 'Watermark Remover',
+    hiName: 'वॉटरमार्क रिमूवर',
+    shortDesc: 'Paint over unwanted watermarks, logos, or text with a precision brush for clean pixel inpainting removal.',
+    hiShortDesc: 'अवांछित वॉटरमार्क या लोगो को ब्रश से पेंट करके साफ तरीके से हटाएं।',
+    icon: 'Eraser',
+    inputMode: 'file',
+    accept: 'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp',
+    keywords: ['watermark remover', 'remove watermark from photo', 'inpaint brush eraser'],
+  },
+];
+
+const AUXILIARY_TOOL_MAP = new Map<string, StudioTool>(
+  AUXILIARY_TOOLS.map((t) => [t.slug, t]),
+);
+
 export function getToolsByStudio(studio: StudioId): StudioTool[] {
   return STUDIO_TOOLS.filter((t) => t.studio === studio);
 }
 
 export function getToolBySlug(slug: string): StudioTool | undefined {
-  return STUDIO_TOOLS.find((t) => t.slug === slug);
+  return STUDIO_TOOLS.find((t) => t.slug === slug) || AUXILIARY_TOOL_MAP.get(slug);
 }
 
 export function getLocalizedToolName(tool: StudioTool, lang: LangCode): string {

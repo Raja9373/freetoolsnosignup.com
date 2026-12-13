@@ -81,6 +81,14 @@ export const TOOL_KEYWORDS_MAP: Record<string, [string, string, string, string, 
   'business-idea-generator-pro': ['business idea generator pro', 'low medium high budget ideas', 'startup ideas profit investment', 'country business ideas', 'business ideas no signup'],
   'youtube-video-ideas-pro': ['youtube video ideas pro', 'youtube title generator niche', 'viral video thumbnail ideas', 'vidiq alternative free', 'youtube ideas no signup'],
   'instagram-caption-generator-pro': ['instagram caption generator pro', 'selfie food travel gym captions', 'funny aesthetic ig captions', 'instagram hashtags caption maker', 'ig caption no signup'],
+  'image-compressor': ['image compressor', 'compress jpg png online', 'reduce image file size 70%', 'tinypng alternative free', 'compress image no signup'],
+  'image-resizer': ['image resizer', 'resize image dimensions px', 'aspect ratio lock photo resizer', 'iloveimg resize alternative', 'resize photo no signup'],
+  'image-converter': ['image converter', 'convert jpg png webp', 'cloudconvert image alternative', 'change image format online', 'image converter no signup'],
+  'image-cropper': ['image cropper', 'crop photo interactive online', 'crop 1:1 16:9 4:3 image', 'photopea cropper alternative', 'crop image no signup'],
+  'photo-editor': ['photo editor online', 'brightness contrast saturation filter', 'photopea light editor free', 'adjust photo blur grayscale', 'photo editor no signup'],
+  'photo-enhancer': ['photo enhancer', 'online photo editor sliders', 'brightness contrast saturation filter', 'blur grayscale photo adjust', 'photo enhancer no signup'],
+  'watermark-remover': ['watermark remover', 'remove watermark from photo brush', 'inpaint object remover free', 'watermarkremover alternative', 'remove watermark no signup'],
+  'object-eraser': ['object eraser', 'watermark remover brush', 'clean unwanted text logo photo', 'browser image inpainting free', 'object eraser no signup'],
 };
 
 const LOCALE_FREE_WORDS: Record<LangCode, { free: string; online: string; noSignup: string; noWatermark: string }> = {

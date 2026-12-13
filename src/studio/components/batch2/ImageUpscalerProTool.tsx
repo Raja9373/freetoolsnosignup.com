@@ -240,7 +240,20 @@ export const ImageUpscalerProTool: React.FC = () => {
             <span>Upscaled ({factor}x Enhanced) — Left</span>
             <span>Original — Right</span>
           </div>
-          <div className="relative rounded-xl overflow-hidden border border-[#0A1633]/15 bg-[#0A1633]/5 select-none">
+          <div
+            onPointerMove={(e) => {
+              if (e.buttons !== 1 && e.pointerType === 'mouse') return;
+              const rect = e.currentTarget.getBoundingClientRect();
+              const pct = Math.max(0, Math.min(100, Math.round(((e.clientX - rect.left) / Math.max(1, rect.width)) * 100)));
+              setCompareSplit(pct);
+            }}
+            onPointerDown={(e) => {
+              const rect = e.currentTarget.getBoundingClientRect();
+              const pct = Math.max(0, Math.min(100, Math.round(((e.clientX - rect.left) / Math.max(1, rect.width)) * 100)));
+              setCompareSplit(pct);
+            }}
+            className="relative rounded-xl overflow-hidden border border-[#0A1633]/15 bg-[#0A1633]/5 select-none cursor-ew-resize touch-none"
+          >
             <img
               src={originalUrl}
               alt="Original uploaded image"
