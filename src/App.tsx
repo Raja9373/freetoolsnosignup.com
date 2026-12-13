@@ -247,6 +247,13 @@ function matchRoute(pathname: string): RouteMatch {
     'temperature-converter': 'temperature-converter-global',
     'timezone-converter': 'time-converter',
     'emi-calculator': 'emi-loan-calculator',
+    'qr-scanner': 'qr-code-scanner',
+    'json-validator': 'json-formatter',
+    'json-beautifier': 'json-formatter',
+    'base64-encoder': 'base64-encoder-decoder',
+    'base64-decoder': 'base64-encoder-decoder',
+    'url-encoder-decoder': 'url-encoder',
+    'speed-test': 'internet-speed-test',
   };
 
   const toolMatch = strippedPath.match(/^\/(?:tool|tools|t)\/([a-z0-9-]+)(?:\.html)?$/);

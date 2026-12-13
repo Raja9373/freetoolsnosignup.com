@@ -140,6 +140,15 @@ import {
   BmiCalculatorTool,
   EmiCalculatorTool,
 } from '../components/converter10';
+import {
+  QrCodeGeneratorTool,
+  QrCodeScannerTool,
+  BarcodeGeneratorTool,
+  JsonFormatterTool,
+  Base64Tool,
+  UrlEncoderDecoderTool,
+  PasswordGeneratorTool,
+} from '../components/dev10';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -1225,6 +1234,22 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           tool.slug === 'car-loan-emi-calculator-global' ||
           tool.slug === 'bike-loan-emi-calculator' ? (
           <EmiCalculatorTool />
+        ) : tool.slug === 'qr-code-generator' ? (
+          <QrCodeGeneratorTool />
+        ) : tool.slug === 'qr-code-scanner' ? (
+          <QrCodeScannerTool />
+        ) : tool.slug === 'barcode-generator' ? (
+          <BarcodeGeneratorTool />
+        ) : tool.slug === 'json-formatter' ? (
+          <JsonFormatterTool />
+        ) : tool.slug === 'base64-encoder-decoder' ? (
+          <Base64Tool />
+        ) : tool.slug === 'url-encoder' ? (
+          <UrlEncoderDecoderTool defaultMode="encode" />
+        ) : tool.slug === 'url-decoder' ? (
+          <UrlEncoderDecoderTool defaultMode="decode" />
+        ) : tool.slug === 'password-generator' ? (
+          <PasswordGeneratorTool />
         ) : tool.slug === 'sip-calculator' ? (
           <Tier1InvestmentSipTool lang={lang} />
         ) : tool.slug === 'salary-calculator' ? (

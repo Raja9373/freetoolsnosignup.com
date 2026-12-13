@@ -13,15 +13,15 @@ export const InternetSpeedTestTool: React.FC = () => {
 
   const measurePing = async (): Promise<number> => {
     const samples: number[] = [];
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 4; i++) {
       const t0 = performance.now();
       try {
-        await fetch(`https://speed.cloudflare.com/__down?bytes=0&t=${Date.now()}-${i}`, {
+        const res = await fetch(`https://speed.cloudflare.com/__down?bytes=0&t=${Date.now()}-${i}`, {
           cache: 'no-store',
         });
+        if (!res.ok) throw new Error('cf ping failed');
       } catch {
-        // Fallback ping to same-origin root if CDN blocked
-        await fetch(`/?ping=${Date.now()}-${i}`, { method: 'HEAD', cache: 'no-store' });
+        await fetch(`/api/speed/ping?t=${Date.now()}-${i}`, { cache: 'no-store' });
       }
       samples.push(Math.max(1, performance.now() - t0));
     }
@@ -30,35 +30,63 @@ export const InternetSpeedTestTool: React.FC = () => {
   };
 
   const measureDownload = async (): Promise<number> => {
-    // 5 MB real test payload from Cloudflare edge CDN
+    // 5 MB real binary payload from Cloudflare Edge CDN, with real origin binary fallback
     const targetBytes = 5_000_000;
     const t0 = performance.now();
-    const res = await fetch(`https://speed.cloudflare.com/__down?bytes=${targetBytes}&r=${Date.now()}`, {
-      cache: 'no-store',
-    });
-    if (!res.ok) throw new Error(`Download test returned HTTP ${res.status}`);
-    const buf = await res.arrayBuffer();
-    const elapsedSec = Math.max(0.05, (performance.now() - t0) / 1000);
-    const mbps = (buf.byteLength * 8) / (elapsedSec * 1_000_000);
+    let byteLength = 0;
+    try {
+      const res = await fetch(`https://speed.cloudflare.com/__down?bytes=${targetBytes}&r=${Date.now()}`, {
+        cache: 'no-store',
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const buf = await res.arrayBuffer();
+      byteLength = buf.byteLength;
+    } catch {
+      const tFallback = performance.now();
+      const res = await fetch(`/api/speed/download?bytes=${targetBytes}&r=${Date.now()}`, {
+        cache: 'no-store',
+      });
+      if (!res.ok) throw new Error(`Download endpoint returned HTTP ${res.status}`);
+      const buf = await res.arrayBuffer();
+      const elapsedFallback = Math.max(0.02, (performance.now() - tFallback) / 1000);
+      return Number(((buf.byteLength * 8) / (elapsedFallback * 1_000_000)).toFixed(2));
+    }
+    const elapsedSec = Math.max(0.02, (performance.now() - t0) / 1000);
+    const mbps = (byteLength * 8) / (elapsedSec * 1_000_000);
     return Number(mbps.toFixed(2));
   };
 
   const measureUpload = async (): Promise<number> => {
-    // 1 MB real binary payload POST
+    // 1 MB real binary payload POST to Cloudflare Edge, with real origin binary upload fallback
     const byteSize = 1_048_576;
     const payload = new Uint8Array(byteSize);
+    for (let i = 0; i < byteSize; i += 4096) {
+      payload[i] = (i * 31) & 0xff;
+    }
     const blob = new Blob([payload], { type: 'application/octet-stream' });
 
     const t0 = performance.now();
-    const res = await fetch(`https://speed.cloudflare.com/__up?r=${Date.now()}`, {
-      method: 'POST',
-      body: blob,
-      cache: 'no-store',
-    });
-    if (!res.ok) throw new Error(`Upload test returned HTTP ${res.status}`);
-    const elapsedSec = Math.max(0.05, (performance.now() - t0) / 1000);
-    const mbps = (byteSize * 8) / (elapsedSec * 1_000_000);
-    return Number(mbps.toFixed(2));
+    try {
+      const res = await fetch(`https://speed.cloudflare.com/__up?r=${Date.now()}`, {
+        method: 'POST',
+        body: blob,
+        cache: 'no-store',
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const elapsedSec = Math.max(0.02, (performance.now() - t0) / 1000);
+      return Number(((byteSize * 8) / (elapsedSec * 1_000_000)).toFixed(2));
+    } catch {
+      const tFallback = performance.now();
+      const res = await fetch(`/api/speed/upload?r=${Date.now()}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/octet-stream' },
+        body: blob,
+        cache: 'no-store',
+      });
+      if (!res.ok) throw new Error(`Upload endpoint returned HTTP ${res.status}`);
+      const elapsedFallback = Math.max(0.02, (performance.now() - tFallback) / 1000);
+      return Number(((byteSize * 8) / (elapsedFallback * 1_000_000)).toFixed(2));
+    }
   };
 
   const handleStartTest = async () => {

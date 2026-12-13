@@ -54,6 +54,13 @@ async function startServer() {
     'temperature-converter': 'temperature-converter-global',
     'timezone-converter': 'time-converter',
     'emi-calculator': 'emi-loan-calculator',
+    'qr-scanner': 'qr-code-scanner',
+    'json-validator': 'json-formatter',
+    'json-beautifier': 'json-formatter',
+    'base64-encoder': 'base64-encoder-decoder',
+    'base64-decoder': 'base64-encoder-decoder',
+    'url-encoder-decoder': 'url-encoder',
+    'speed-test': 'internet-speed-test',
   };
   const LEGACY_GONE_PATHS = new Set([
     '/notion-builder',
@@ -517,6 +524,140 @@ async function startServer() {
     } catch {
       return res.status(502).json({ error: 'Unable to fetch exchange rates right now.' });
     }
+  });
+
+  // Real IP Lookup proxy (avoids browser CORS/adblock issues; strictly validates IP format)
+  const IPV4_RE = /^(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)$/;
+  const IPV6_RE = /^[0-9a-fA-F:]{2,45}$/;
+  app.get('/api/ip-lookup', async (req, res) => {
+    try {
+      const requestedIp = typeof req.query.ip === 'string' ? req.query.ip.trim() : '';
+      let targetIp = '';
+      if (requestedIp) {
+        if (!IPV4_RE.test(requestedIp) && (!requestedIp.includes(':') || !IPV6_RE.test(requestedIp))) {
+          return res.status(400).json({ error: 'Invalid IPv4 or IPv6 address format.' });
+        }
+        targetIp = requestedIp;
+      } else {
+        const clientIp = getClientIp(req);
+        const isLocal =
+          !clientIp ||
+          clientIp === '127.0.0.1' ||
+          clientIp === '::1' ||
+          clientIp.startsWith('::ffff:127.') ||
+          clientIp.startsWith('10.') ||
+          clientIp.startsWith('192.168.');
+        targetIp = isLocal ? '' : clientIp.replace(/^::ffff:/, '');
+      }
+
+      const providers = [
+        async () => {
+          const url = targetIp ? `https://ipwho.is/${encodeURIComponent(targetIp)}` : 'https://ipwho.is/';
+          const ctrl = new AbortController();
+          const t = setTimeout(() => ctrl.abort(), 5000);
+          try {
+            const r = await fetch(url, { signal: ctrl.signal });
+            if (!r.ok) throw new Error(`ipwho ${r.status}`);
+            const d = (await r.json()) as Record<string, any>;
+            if (d.success === false || !d.ip) throw new Error('ipwho failed');
+            return {
+              ip: String(d.ip),
+              country: String(d.country || 'Unknown'),
+              countryCode: String(d.country_code || ''),
+              region: String(d.region || 'Unknown'),
+              city: String(d.city || 'Unknown'),
+              isp: String(d.connection?.isp || d.connection?.org || 'Unknown ISP'),
+              timezone: String(d.timezone?.id || 'UTC'),
+              latitude: typeof d.latitude === 'number' ? d.latitude : null,
+              longitude: typeof d.longitude === 'number' ? d.longitude : null,
+            };
+          } finally {
+            clearTimeout(t);
+          }
+        },
+        async () => {
+          const url = targetIp ? `https://ipapi.co/${encodeURIComponent(targetIp)}/json/` : 'https://ipapi.co/json/';
+          const ctrl = new AbortController();
+          const t = setTimeout(() => ctrl.abort(), 5000);
+          try {
+            const r = await fetch(url, { signal: ctrl.signal, headers: { 'User-Agent': 'freetoolsnosignup/1.0' } });
+            if (!r.ok) throw new Error(`ipapi ${r.status}`);
+            const d = (await r.json()) as Record<string, any>;
+            if (d.error || !d.ip) throw new Error('ipapi failed');
+            return {
+              ip: String(d.ip),
+              country: String(d.country_name || d.country || 'Unknown'),
+              countryCode: String(d.country_code || ''),
+              region: String(d.region || 'Unknown'),
+              city: String(d.city || 'Unknown'),
+              isp: String(d.org || d.asn || 'Unknown ISP'),
+              timezone: String(d.timezone || 'UTC'),
+              latitude: typeof d.latitude === 'number' ? d.latitude : null,
+              longitude: typeof d.longitude === 'number' ? d.longitude : null,
+            };
+          } finally {
+            clearTimeout(t);
+          }
+        },
+      ];
+
+      for (const provider of providers) {
+        try {
+          const payload = await provider();
+          res.setHeader('Cache-Control', 'no-store');
+          return res.status(200).json(payload);
+        } catch {
+          // Try next provider
+        }
+      }
+      return res.status(502).json({ error: 'Unable to reach IP geolocation provider.' });
+    } catch {
+      return res.status(502).json({ error: 'IP lookup failed.' });
+    }
+  });
+
+  // Real binary Speed Test endpoints (fallback if Cloudflare CDN is blocked)
+  const speedChunk = Buffer.alloc(65536);
+  for (let i = 0; i < speedChunk.length; i++) {
+    speedChunk[i] = (i * 131 + 17) & 0xff;
+  }
+
+  app.get('/api/speed/ping', (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.status(200).json({ ok: true, ts: Date.now() });
+  });
+
+  app.get('/api/speed/download', (req, res) => {
+    const requested = Number(req.query.bytes) || 2_000_000;
+    const totalBytes = Math.max(65536, Math.min(5_000_000, Math.floor(requested)));
+    res.setHeader('Content-Type', 'application/octet-stream');
+    res.setHeader('Content-Length', String(totalBytes));
+    res.setHeader('Cache-Control', 'no-store');
+    let remaining = totalBytes;
+    while (remaining > 0) {
+      const sliceLen = Math.min(remaining, speedChunk.length);
+      res.write(sliceLen === speedChunk.length ? speedChunk : speedChunk.subarray(0, sliceLen));
+      remaining -= sliceLen;
+    }
+    res.end();
+  });
+
+  app.post('/api/speed/upload', (req, res) => {
+    let received = 0;
+    const maxBytes = 5_242_880;
+    req.on('data', (chunk: Buffer) => {
+      received += chunk.length;
+      if (received > maxBytes) {
+        req.destroy();
+      }
+    });
+    req.on('end', () => {
+      res.setHeader('Cache-Control', 'no-store');
+      res.status(200).json({ receivedBytes: received });
+    });
+    req.on('error', () => {
+      if (!res.headersSent) res.status(400).json({ error: 'Upload aborted.' });
+    });
   });
 
   app.post('/api/contact', async (req, res) => {

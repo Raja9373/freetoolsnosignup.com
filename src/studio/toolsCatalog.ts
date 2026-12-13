@@ -2747,6 +2747,31 @@ export const AUXILIARY_TOOLS: StudioTool[] = [
     inputMode: 'form',
     keywords: ['time converter', 'timezone converter ist to est', 'world clock converter'],
   },
+  {
+    slug: 'qr-code-scanner',
+    studio: 'writing',
+    group: 'seo',
+    name: 'QR Code Scanner',
+    hiName: 'क्यूआर कोड स्कैनर',
+    shortDesc: 'Upload any QR code image or scan live with your camera to decode links and text locally in browser.',
+    hiShortDesc: 'कोई भी QR कोड इमेज अपलोड करें या कैमरे से स्कैन करके तुरंत लिंक और टेक्स्ट पढ़ें।',
+    icon: 'ScanLine',
+    inputMode: 'file',
+    accept: 'image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp',
+    keywords: ['qr code scanner online', 'decode qr from image free', 'qr reader no signup'],
+  },
+  {
+    slug: 'json-formatter',
+    studio: 'writing',
+    group: 'text',
+    name: 'JSON Formatter & Validator',
+    hiName: 'JSON फॉर्मेटर और वैलिडेटर',
+    shortDesc: 'Format, beautify, minify, sort keys, and validate JSON with exact syntax error line highlighting.',
+    hiShortDesc: 'JSON को फॉर्मेट, मिनिफाई और वैलिडेट करें — सटीक एरर लाइन हाइलाइट के साथ।',
+    icon: 'Braces',
+    inputMode: 'text',
+    keywords: ['json formatter online', 'json validator error line', 'beautify json free'],
+  },
 ];
 
 const AUXILIARY_TOOL_MAP = new Map<string, StudioTool>(

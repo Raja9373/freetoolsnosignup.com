@@ -21,20 +21,23 @@ function countryCodeToFlag(code: string): string {
 
 async function fetchIpDetails(targetIp?: string): Promise<IpLookupInfo> {
   const ipClean = (targetIp || '').trim();
-  const primaryUrl = ipClean ? `https://ipapi.co/${encodeURIComponent(ipClean)}/json/` : 'https://ipapi.co/json/';
 
+  // 1. Server-side proxy route (immune to browser CORS/adblockers)
   try {
-    const res = await fetch(primaryUrl);
+    const proxyUrl = ipClean
+      ? `/api/ip-lookup?ip=${encodeURIComponent(ipClean)}`
+      : '/api/ip-lookup';
+    const res = await fetch(proxyUrl);
     if (res.ok) {
       const data = await res.json();
-      if (!data.error && data.ip) {
+      if (data && data.ip && !data.error) {
         return {
           ip: data.ip,
-          country: data.country_name || data.country || 'Unknown',
-          countryCode: data.country_code || '',
+          country: data.country || 'Unknown',
+          countryCode: data.countryCode || '',
           region: data.region || 'Unknown',
           city: data.city || 'Unknown',
-          isp: data.org || data.asn || 'Unknown ISP',
+          isp: data.isp || 'Unknown ISP',
           timezone: data.timezone || 'UTC',
           latitude: typeof data.latitude === 'number' ? data.latitude : null,
           longitude: typeof data.longitude === 'number' ? data.longitude : null,
@@ -42,24 +45,48 @@ async function fetchIpDetails(targetIp?: string): Promise<IpLookupInfo> {
       }
     }
   } catch {
-    // Try secondary HTTPS no-key geo API below
+    // Fall through to direct HTTPS providers
   }
 
-  const backupUrl = ipClean ? `https://ipwho.is/${encodeURIComponent(ipClean)}` : 'https://ipwho.is/';
-  const res2 = await fetch(backupUrl);
-  if (!res2.ok) throw new Error('Unable to fetch');
-  const d2 = await res2.json();
-  if (d2.success === false || !d2.ip) throw new Error(d2.message || 'Unable to fetch');
+  // 2. Direct ipwho.is fallback
+  try {
+    const backupUrl = ipClean ? `https://ipwho.is/${encodeURIComponent(ipClean)}` : 'https://ipwho.is/';
+    const res2 = await fetch(backupUrl);
+    if (res2.ok) {
+      const d2 = await res2.json();
+      if (d2.success !== false && d2.ip) {
+        return {
+          ip: d2.ip,
+          country: d2.country || 'Unknown',
+          countryCode: d2.country_code || '',
+          region: d2.region || 'Unknown',
+          city: d2.city || 'Unknown',
+          isp: d2.connection?.isp || d2.connection?.org || 'Unknown ISP',
+          timezone: d2.timezone?.id || 'UTC',
+          latitude: typeof d2.latitude === 'number' ? d2.latitude : null,
+          longitude: typeof d2.longitude === 'number' ? d2.longitude : null,
+        };
+      }
+    }
+  } catch {
+    // Fall through to ipapi.co
+  }
+
+  const primaryUrl = ipClean ? `https://ipapi.co/${encodeURIComponent(ipClean)}/json/` : 'https://ipapi.co/json/';
+  const res3 = await fetch(primaryUrl);
+  if (!res3.ok) throw new Error('Unable to fetch');
+  const data = await res3.json();
+  if (data.error || !data.ip) throw new Error(data.reason || 'Unable to fetch');
   return {
-    ip: d2.ip,
-    country: d2.country || 'Unknown',
-    countryCode: d2.country_code || '',
-    region: d2.region || 'Unknown',
-    city: d2.city || 'Unknown',
-    isp: d2.connection?.isp || d2.connection?.org || 'Unknown ISP',
-    timezone: d2.timezone?.id || 'UTC',
-    latitude: typeof d2.latitude === 'number' ? d2.latitude : null,
-    longitude: typeof d2.longitude === 'number' ? d2.longitude : null,
+    ip: data.ip,
+    country: data.country_name || data.country || 'Unknown',
+    countryCode: data.country_code || '',
+    region: data.region || 'Unknown',
+    city: data.city || 'Unknown',
+    isp: data.org || data.asn || 'Unknown ISP',
+    timezone: data.timezone || 'UTC',
+    latitude: typeof data.latitude === 'number' ? data.latitude : null,
+    longitude: typeof data.longitude === 'number' ? data.longitude : null,
   };
 }
 
