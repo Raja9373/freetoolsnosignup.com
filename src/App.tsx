@@ -264,6 +264,11 @@ function matchRoute(pathname: string): RouteMatch {
     'basic-translator': 'translator-pro',
     'age-calculator-pro': 'age-calculator',
     'password-generator-fun': 'password-generator',
+    'loan-calculator': 'emi-loan-calculator',
+    'discount-calculator': 'discount-calculator-pro',
+    'gst-calculator': 'gst-tax-calculator',
+    'tip-calculator': 'tip-calculator-global',
+    'income-tax-calculator-india': 'income-tax-calculator',
   };
 
   const toolMatch = strippedPath.match(/^\/(?:tool|tools|t)\/([a-z0-9-]+)(?:\.html)?$/);

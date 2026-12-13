@@ -72,6 +72,11 @@ async function startServer() {
     'basic-translator': 'translator-pro',
     'age-calculator-pro': 'age-calculator',
     'password-generator-fun': 'password-generator',
+    'loan-calculator': 'emi-loan-calculator',
+    'discount-calculator': 'discount-calculator-pro',
+    'gst-calculator': 'gst-tax-calculator',
+    'tip-calculator': 'tip-calculator-global',
+    'income-tax-calculator-india': 'income-tax-calculator',
   };
   const LEGACY_GONE_PATHS = new Set([
     '/notion-builder',

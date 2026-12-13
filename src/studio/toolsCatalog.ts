@@ -2852,6 +2852,17 @@ export const AUXILIARY_TOOLS: StudioTool[] = [
     inputMode: 'form',
     keywords: ['coin flip online', 'heads or tails generator', 'flip a coin free'],
   },
+  {
+    slug: 'income-tax-calculator',
+    studio: 'writing',
+    name: 'Income Tax Calculator (India)',
+    hiName: 'इनकम टैक्स कैलकुलेटर (भारत)',
+    shortDesc: 'Calculate Indian Income Tax for FY 2025-26 & FY 2024-25 comparing Old vs New Regime with slab breakdown and monthly in-hand salary.',
+    hiShortDesc: 'FY 2025-26 और FY 2024-25 के लिए ओल्ड बनाम न्यू टैक्स रिजीम की सटीक तुलना और स्लैब विवरण देखें।',
+    icon: 'Calculator',
+    inputMode: 'form',
+    keywords: ['income tax calculator india', 'old vs new tax regime calculator', 'fy 2025-26 tax slabs'],
+  },
 ];
 
 const AUXILIARY_TOOL_MAP = new Map<string, StudioTool>(

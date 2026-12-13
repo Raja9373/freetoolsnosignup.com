@@ -172,6 +172,17 @@ import {
   BabyNameGeneratorTool,
   PetNameGeneratorTool,
 } from '../components/fun10';
+import {
+  SipCalculatorTool,
+  FdCalculatorTool,
+  PercentageCalculatorTool,
+  DiscountCalculatorTool,
+  GstCalculatorTool,
+  IncomeTaxIndiaTool,
+  TipCalculatorTool,
+  CalorieCalculatorTool,
+  PregnancyDueDateTool,
+} from '../components/calc10';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -1315,11 +1326,23 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
         ) : tool.slug === 'pet-name-generator' ? (
           <PetNameGeneratorTool />
         ) : tool.slug === 'sip-calculator' ? (
-          <Tier1InvestmentSipTool lang={lang} />
-        ) : tool.slug === 'salary-calculator' ? (
-          <Tier1IncomeTaxTool lang={lang} mode="salary" />
+          <SipCalculatorTool />
+        ) : tool.slug === 'fd-calculator' ? (
+          <FdCalculatorTool />
+        ) : tool.slug === 'percentage-calculator' ? (
+          <PercentageCalculatorTool />
+        ) : tool.slug === 'discount-calculator-pro' || tool.slug === 'gst-discount-calculator' ? (
+          <DiscountCalculatorTool />
         ) : tool.slug === 'gst-tax-calculator' ? (
-          <Tier1IncomeTaxTool lang={lang} mode="vat" />
+          <GstCalculatorTool />
+        ) : tool.slug === 'income-tax-calculator' || tool.slug === 'salary-calculator' ? (
+          <IncomeTaxIndiaTool />
+        ) : tool.slug === 'tip-calculator-global' || tool.slug === 'split-bill-calculator' ? (
+          <TipCalculatorTool />
+        ) : tool.slug === 'calorie-calculator' ? (
+          <CalorieCalculatorTool />
+        ) : tool.slug === 'pregnancy-due-date-calculator' ? (
+          <PregnancyDueDateTool />
         ) : tool.slug === 'invoice-generator-global' ? (
           <Tier1InvoiceGeneratorTool lang={lang} />
         ) : tool.slug === 'salary-slip-generator' ? (
