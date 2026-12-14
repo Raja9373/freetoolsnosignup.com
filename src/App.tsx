@@ -269,6 +269,19 @@ function matchRoute(pathname: string): RouteMatch {
     'gst-calculator': 'gst-tax-calculator',
     'tip-calculator': 'tip-calculator-global',
     'income-tax-calculator-india': 'income-tax-calculator',
+    'rotate-image': 'image-rotator',
+    'flip-image': 'image-flipper',
+    'sharpen-image': 'image-sharpener',
+    'blur-image': 'image-blur',
+    'image-blur-tool': 'image-blur',
+    'grayscale-image': 'image-grayscale',
+    'black-and-white-image': 'image-grayscale',
+    'sepia-image': 'image-sepia',
+    'brightness-contrast': 'image-brightness-contrast',
+    'image-border': 'image-border-frame',
+    'add-border-to-image': 'image-border-frame',
+    'round-corners-image': 'image-round-corner',
+    'rounded-corners-image': 'image-round-corner',
   };
 
   const toolMatch = strippedPath.match(/^\/(?:tool|tools|t)\/([a-z0-9-]+)(?:\.html)?$/);

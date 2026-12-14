@@ -183,6 +183,18 @@ import {
   CalorieCalculatorTool,
   PregnancyDueDateTool,
 } from '../components/calc10';
+import {
+  ImageRotatorTool,
+  ImageFlipperTool,
+  ImageSharpenerTool,
+  ImageBlurTool,
+  ImageGrayscaleTool,
+  ImageSepiaTool,
+  ImageBrightnessContrastTool,
+  ImageBorderFrameTool,
+  ImageRoundCornerTool,
+  MemeGeneratorTool,
+} from '../components/image11';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -1343,6 +1355,26 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <CalorieCalculatorTool />
         ) : tool.slug === 'pregnancy-due-date-calculator' ? (
           <PregnancyDueDateTool />
+        ) : tool.slug === 'image-rotator' ? (
+          <ImageRotatorTool />
+        ) : tool.slug === 'image-flipper' ? (
+          <ImageFlipperTool />
+        ) : tool.slug === 'image-sharpener' ? (
+          <ImageSharpenerTool />
+        ) : tool.slug === 'image-blur' ? (
+          <ImageBlurTool />
+        ) : tool.slug === 'image-grayscale' ? (
+          <ImageGrayscaleTool />
+        ) : tool.slug === 'image-sepia' ? (
+          <ImageSepiaTool />
+        ) : tool.slug === 'image-brightness-contrast' ? (
+          <ImageBrightnessContrastTool />
+        ) : tool.slug === 'image-border-frame' ? (
+          <ImageBorderFrameTool />
+        ) : tool.slug === 'image-round-corner' ? (
+          <ImageRoundCornerTool />
+        ) : tool.slug === 'meme-generator' || tool.slug === 'meme-generator-pro' ? (
+          <MemeGeneratorTool />
         ) : tool.slug === 'invoice-generator-global' ? (
           <Tier1InvoiceGeneratorTool lang={lang} />
         ) : tool.slug === 'salary-slip-generator' ? (
