@@ -215,6 +215,18 @@ import {
   ImageBackgroundColorChangerTool,
   ImageNoiseRemoverTool,
 } from '../components/image13';
+import {
+  ImageMirrorAdvancedTool,
+  ImageTiltShiftTool,
+  ImageDuotoneTool,
+  ImagePosterizeTool,
+  ImageSolarizeTool,
+  ImageEmbossTool,
+  ImageEdgeDetectorTool,
+  ImageMosaicTool,
+  ImageKaleidoscopeTool,
+  ImageGlitchTool,
+} from '../components/image14';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -1427,6 +1439,26 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <ImageBackgroundColorChangerTool />
         ) : tool.slug === 'image-noise-remover' ? (
           <ImageNoiseRemoverTool />
+        ) : tool.slug === 'image-mirror-advanced' ? (
+          <ImageMirrorAdvancedTool />
+        ) : tool.slug === 'image-tilt-shift' ? (
+          <ImageTiltShiftTool />
+        ) : tool.slug === 'image-duotone' ? (
+          <ImageDuotoneTool />
+        ) : tool.slug === 'image-posterize' ? (
+          <ImagePosterizeTool />
+        ) : tool.slug === 'image-solarize' ? (
+          <ImageSolarizeTool />
+        ) : tool.slug === 'image-emboss' ? (
+          <ImageEmbossTool />
+        ) : tool.slug === 'image-edge-detector' ? (
+          <ImageEdgeDetectorTool />
+        ) : tool.slug === 'image-mosaic' ? (
+          <ImageMosaicTool />
+        ) : tool.slug === 'image-kaleidoscope' ? (
+          <ImageKaleidoscopeTool />
+        ) : tool.slug === 'image-glitch' ? (
+          <ImageGlitchTool />
         ) : tool.slug === 'invoice-generator-global' ? (
           <Tier1InvoiceGeneratorTool lang={lang} />
         ) : tool.slug === 'salary-slip-generator' ? (

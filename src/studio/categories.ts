@@ -247,6 +247,16 @@ const IMAGE_SLUGS = new Set([
   'image-add-text',
   'image-sticker-overlay',
   'image-noise-remover',
+  'image-mirror-advanced',
+  'image-tilt-shift',
+  'image-duotone',
+  'image-posterize',
+  'image-solarize',
+  'image-emboss',
+  'image-edge-detector',
+  'image-mosaic',
+  'image-kaleidoscope',
+  'image-glitch',
 ]);
 
 const PDF_EXTRA_SLUGS = new Set([
