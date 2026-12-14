@@ -383,6 +383,18 @@ import {
   ImageFileSizeReducerTool,
   ImageFormatInfoTool,
 } from '../components/image27';
+import {
+  PdfToPngTool,
+  PngToPdfTool,
+  PdfPageExtractorTool,
+  PdfReorderPagesTool,
+  PdfAddSignatureImageTool,
+  PdfAddTextTool,
+  PdfRotateAllTool,
+  PdfCompressAdvancedTool,
+  PdfMergeSelectedTool,
+  PdfInfoViewerTool,
+} from '../components/pdf28';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -1550,6 +1562,26 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <ImageFileSizeReducerTool />
         ) : tool.slug === 'image-format-info' ? (
           <ImageFormatInfoTool />
+        ) : tool.slug === 'pdf-to-png' ? (
+          <PdfToPngTool />
+        ) : tool.slug === 'png-to-pdf' ? (
+          <PngToPdfTool />
+        ) : tool.slug === 'pdf-page-extractor' ? (
+          <PdfPageExtractorTool />
+        ) : tool.slug === 'pdf-reorder-pages' ? (
+          <PdfReorderPagesTool />
+        ) : tool.slug === 'pdf-add-signature-image' ? (
+          <PdfAddSignatureImageTool />
+        ) : tool.slug === 'pdf-add-text' ? (
+          <PdfAddTextTool />
+        ) : tool.slug === 'pdf-rotate-all' ? (
+          <PdfRotateAllTool />
+        ) : tool.slug === 'pdf-compress-advanced' ? (
+          <PdfCompressAdvancedTool />
+        ) : tool.slug === 'pdf-merge-selected' ? (
+          <PdfMergeSelectedTool />
+        ) : tool.slug === 'pdf-info-viewer' ? (
+          <PdfInfoViewerTool />
         ) : tool.slug === 'video-compressor' ? (
           <VideoCompressorTool />
         ) : tool.slug === 'video-trimmer' ? (
