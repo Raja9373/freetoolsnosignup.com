@@ -287,6 +287,18 @@ import {
   DiscountCalculatorSuiteTool,
   UnitConverterCalculatorTool,
 } from '../components/calc19';
+import {
+  CompoundInterestCalculatorTool,
+  SimpleInterestCalculatorTool,
+  GstCalculatorIndiaProTool,
+  SalaryCalculatorIndiaProTool,
+  RetirementCalculatorProTool,
+  HomeLoanCalculatorProTool,
+  CarLoanCalculatorProTool,
+  PregnancyDueDateProTool,
+  CalorieTdeeCalculatorProTool,
+  DateDifferenceCalculatorTool,
+} from '../components/calc20';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -1294,6 +1306,26 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <DiscountCalculatorSuiteTool />
         ) : tool.slug === 'unit-converter-calculator' ? (
           <UnitConverterCalculatorTool />
+        ) : tool.slug === 'compound-interest-calculator' ? (
+          <CompoundInterestCalculatorTool />
+        ) : tool.slug === 'simple-interest-calculator' ? (
+          <SimpleInterestCalculatorTool />
+        ) : tool.slug === 'gst-calculator-india-pro' ? (
+          <GstCalculatorIndiaProTool />
+        ) : tool.slug === 'salary-calculator-india-pro' ? (
+          <SalaryCalculatorIndiaProTool />
+        ) : tool.slug === 'retirement-calculator-pro' ? (
+          <RetirementCalculatorProTool />
+        ) : tool.slug === 'home-loan-calculator-pro' ? (
+          <HomeLoanCalculatorProTool />
+        ) : tool.slug === 'car-loan-calculator-pro' ? (
+          <CarLoanCalculatorProTool />
+        ) : tool.slug === 'pregnancy-due-date-calculator-pro' ? (
+          <PregnancyDueDateProTool />
+        ) : tool.slug === 'calorie-tdee-calculator-pro' ? (
+          <CalorieTdeeCalculatorProTool />
+        ) : tool.slug === 'date-difference-calculator' ? (
+          <DateDifferenceCalculatorTool />
         ) : tool.slug === 'video-compressor' ? (
           <VideoCompressorTool />
         ) : tool.slug === 'video-trimmer' ? (

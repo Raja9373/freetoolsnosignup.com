@@ -192,6 +192,16 @@ async function startServer() {
     'tax-calculator-india': 'tax-calculator-india-pro',
     'discount-calculator-bulk': 'discount-calculator-suite',
     'unit-converter-calc': 'unit-converter-calculator',
+    'compound-interest-calc': 'compound-interest-calculator',
+    'simple-interest-calc': 'simple-interest-calculator',
+    'gst-calculator-india': 'gst-calculator-india-pro',
+    'ctc-to-inhand-calculator': 'salary-calculator-india-pro',
+    'retirement-calculator': 'retirement-calculator-pro',
+    'home-loan-prepayment-calculator': 'home-loan-calculator-pro',
+    'car-loan-calculator': 'car-loan-calculator-pro',
+    'pregnancy-timeline-calculator': 'pregnancy-due-date-calculator-pro',
+    'tdee-calorie-calculator': 'calorie-tdee-calculator-pro',
+    'working-days-calculator': 'date-difference-calculator',
   };
   const LEGACY_GONE_PATHS = new Set([
     '/notion-builder',
