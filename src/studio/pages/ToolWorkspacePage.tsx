@@ -275,6 +275,18 @@ import {
   PdfCropperTool,
   PdfUnlockerProTool,
 } from '../components/pdf18';
+import {
+  EmiCalculatorProTool,
+  AgeCalculatorExactTool,
+  BmiCalculatorProTool,
+  PercentageCalculatorProTool,
+  LoanComparisonCalculatorTool,
+  SipCalculatorProTool,
+  FdCalculatorProTool,
+  TaxCalculatorIndiaProTool,
+  DiscountCalculatorSuiteTool,
+  UnitConverterCalculatorTool,
+} from '../components/calc19';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -1262,6 +1274,26 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <PdfCropperTool />
         ) : tool.slug === 'pdf-unlocker-pro' ? (
           <PdfUnlockerProTool />
+        ) : tool.slug === 'emi-calculator-pro' ? (
+          <EmiCalculatorProTool />
+        ) : tool.slug === 'age-calculator-exact' ? (
+          <AgeCalculatorExactTool />
+        ) : tool.slug === 'bmi-calculator-pro' ? (
+          <BmiCalculatorProTool />
+        ) : tool.slug === 'percentage-calculator-pro' ? (
+          <PercentageCalculatorProTool />
+        ) : tool.slug === 'loan-comparison' ? (
+          <LoanComparisonCalculatorTool />
+        ) : tool.slug === 'sip-calculator-pro' ? (
+          <SipCalculatorProTool />
+        ) : tool.slug === 'fd-calculator-pro' ? (
+          <FdCalculatorProTool />
+        ) : tool.slug === 'tax-calculator-india-pro' ? (
+          <TaxCalculatorIndiaProTool />
+        ) : tool.slug === 'discount-calculator-suite' ? (
+          <DiscountCalculatorSuiteTool />
+        ) : tool.slug === 'unit-converter-calculator' ? (
+          <UnitConverterCalculatorTool />
         ) : tool.slug === 'video-compressor' ? (
           <VideoCompressorTool />
         ) : tool.slug === 'video-trimmer' ? (

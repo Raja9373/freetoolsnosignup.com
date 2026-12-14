@@ -375,6 +375,15 @@ function matchRoute(pathname: string): RouteMatch {
     'crop-pdf': 'pdf-cropper',
     'pdf-unlocker': 'pdf-unlocker-pro',
     'owner-unlock-pdf': 'pdf-unlocker-pro',
+    'emi-calculator-suite': 'emi-calculator-pro',
+    'age-calculator-exact-days': 'age-calculator-exact',
+    'bmi-calculator-gauge': 'bmi-calculator-pro',
+    'percentage-calculator-3mode': 'percentage-calculator-pro',
+    'sip-calculator-chart': 'sip-calculator-pro',
+    'fd-calculator-quarterly': 'fd-calculator-pro',
+    'tax-calculator-india': 'tax-calculator-india-pro',
+    'discount-calculator-bulk': 'discount-calculator-suite',
+    'unit-converter-calc': 'unit-converter-calculator',
   };
 
   const toolMatch = strippedPath.match(/^\/(?:tool|tools|t)\/([a-z0-9-]+)(?:\.html)?$/);

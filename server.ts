@@ -183,6 +183,15 @@ async function startServer() {
     'crop-pdf': 'pdf-cropper',
     'pdf-unlocker': 'pdf-unlocker-pro',
     'owner-unlock-pdf': 'pdf-unlocker-pro',
+    'emi-calculator-suite': 'emi-calculator-pro',
+    'age-calculator-exact-days': 'age-calculator-exact',
+    'bmi-calculator-gauge': 'bmi-calculator-pro',
+    'percentage-calculator-3mode': 'percentage-calculator-pro',
+    'sip-calculator-chart': 'sip-calculator-pro',
+    'fd-calculator-quarterly': 'fd-calculator-pro',
+    'tax-calculator-india': 'tax-calculator-india-pro',
+    'discount-calculator-bulk': 'discount-calculator-suite',
+    'unit-converter-calc': 'unit-converter-calculator',
   };
   const LEGACY_GONE_PATHS = new Set([
     '/notion-builder',
