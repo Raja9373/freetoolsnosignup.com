@@ -202,6 +202,11 @@ async function startServer() {
     'pregnancy-timeline-calculator': 'pregnancy-due-date-calculator-pro',
     'tdee-calorie-calculator': 'calorie-tdee-calculator-pro',
     'working-days-calculator': 'date-difference-calculator',
+    'case-converter-pro': 'text-case-transformer',
+    'text-to-slug': 'url-slug-generator',
+    'slug-generator': 'url-slug-generator',
+    'password-generator-pro': 'secure-password-maker',
+    'random-name-generator': 'random-name-generator-pro',
   };
   const LEGACY_GONE_PATHS = new Set([
     '/notion-builder',

@@ -299,6 +299,18 @@ import {
   CalorieTdeeCalculatorProTool,
   DateDifferenceCalculatorTool,
 } from '../components/calc20';
+import {
+  WordCounterProTool,
+  CharacterCounterProTool,
+  CaseConverterProTool,
+  LoremIpsumGeneratorTool,
+  TextReverserTool,
+  RemoveDuplicateLinesTool,
+  RemoveExtraSpacesTool,
+  TextToSlugGeneratorTool,
+  PasswordGeneratorProTool,
+  RandomNameGeneratorProTool,
+} from '../components/text21';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -1326,6 +1338,26 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <CalorieTdeeCalculatorProTool />
         ) : tool.slug === 'date-difference-calculator' ? (
           <DateDifferenceCalculatorTool />
+        ) : tool.slug === 'word-counter-pro' ? (
+          <WordCounterProTool />
+        ) : tool.slug === 'character-counter-pro' ? (
+          <CharacterCounterProTool />
+        ) : tool.slug === 'text-case-transformer' ? (
+          <CaseConverterProTool />
+        ) : tool.slug === 'lorem-ipsum-generator' ? (
+          <LoremIpsumGeneratorTool />
+        ) : tool.slug === 'reverse-text' ? (
+          <TextReverserTool />
+        ) : tool.slug === 'remove-duplicate-lines' ? (
+          <RemoveDuplicateLinesTool />
+        ) : tool.slug === 'remove-extra-spaces' ? (
+          <RemoveExtraSpacesTool />
+        ) : tool.slug === 'url-slug-generator' ? (
+          <TextToSlugGeneratorTool />
+        ) : tool.slug === 'secure-password-maker' ? (
+          <PasswordGeneratorProTool />
+        ) : tool.slug === 'random-name-generator-pro' ? (
+          <RandomNameGeneratorProTool />
         ) : tool.slug === 'video-compressor' ? (
           <VideoCompressorTool />
         ) : tool.slug === 'video-trimmer' ? (

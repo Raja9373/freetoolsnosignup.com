@@ -394,6 +394,11 @@ function matchRoute(pathname: string): RouteMatch {
     'pregnancy-timeline-calculator': 'pregnancy-due-date-calculator-pro',
     'tdee-calorie-calculator': 'calorie-tdee-calculator-pro',
     'working-days-calculator': 'date-difference-calculator',
+    'case-converter-pro': 'text-case-transformer',
+    'text-to-slug': 'url-slug-generator',
+    'slug-generator': 'url-slug-generator',
+    'password-generator-pro': 'secure-password-maker',
+    'random-name-generator': 'random-name-generator-pro',
   };
 
   const toolMatch = strippedPath.match(/^\/(?:tool|tools|t)\/([a-z0-9-]+)(?:\.html)?$/);
