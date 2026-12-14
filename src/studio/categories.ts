@@ -444,6 +444,10 @@ const DEV_SLUGS = new Set([
   'sitemap-xml-generator',
   'open-graph-preview',
   'favicon-generator',
+  'css-formatter',
+  'js-formatter',
+  'sql-minifier',
+  'jwt-encoder',
 ]);
 
 const BUSINESS_SLUGS = new Set([

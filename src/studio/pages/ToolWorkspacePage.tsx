@@ -419,6 +419,18 @@ import {
   TextCleanerTool,
   EmojiRemoverTool,
 } from '../components/text30';
+import {
+  JsonToCsvTool,
+  CsvToJsonTool,
+  XmlToJsonTool,
+  JsonToXmlTool,
+  HtmlToMarkdownTool,
+  CssFormatterTool,
+  JsFormatterTool,
+  SqlMinifierTool,
+  JwtEncoderTool,
+  LoremIpsumGeneratorTool as Dev31LoremIpsumGeneratorTool,
+} from '../components/dev31';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -1453,7 +1465,7 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
         ) : tool.slug === 'text-case-transformer' ? (
           <CaseConverterProTool />
         ) : tool.slug === 'lorem-ipsum-generator' ? (
-          <LoremIpsumGeneratorTool />
+          <Dev31LoremIpsumGeneratorTool />
         ) : tool.slug === 'reverse-text' ? (
           <TextReverserTool />
         ) : tool.slug === 'remove-duplicate-lines' ? (
@@ -1646,6 +1658,24 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <TextCleanerTool />
         ) : tool.slug === 'emoji-remover' ? (
           <EmojiRemoverTool />
+        ) : tool.slug === 'json-to-csv' ? (
+          <JsonToCsvTool />
+        ) : tool.slug === 'csv-to-json' ? (
+          <CsvToJsonTool />
+        ) : tool.slug === 'xml-to-json' ? (
+          <XmlToJsonTool />
+        ) : tool.slug === 'json-to-xml' ? (
+          <JsonToXmlTool />
+        ) : tool.slug === 'html-to-markdown' ? (
+          <HtmlToMarkdownTool />
+        ) : tool.slug === 'css-formatter' ? (
+          <CssFormatterTool />
+        ) : tool.slug === 'js-formatter' ? (
+          <JsFormatterTool />
+        ) : tool.slug === 'sql-minifier' ? (
+          <SqlMinifierTool />
+        ) : tool.slug === 'jwt-encoder' ? (
+          <JwtEncoderTool />
         ) : tool.slug === 'video-compressor' ? (
           <VideoCompressorTool />
         ) : tool.slug === 'video-trimmer' ? (
