@@ -239,6 +239,18 @@ import {
   ImageNeonGlowTool,
   ImageHeatmapThermalTool,
 } from '../components/image15';
+import {
+  YouTubeThumbnailCanvasTool,
+  InstagramPostResizerTool,
+  InstagramStoryResizerTool,
+  FacebookCoverMakerTool,
+  WhatsAppDpMakerTool,
+  PassportPhotoSheetTool,
+  SignatureMakerTool,
+  ImageToPdfCanvasTool,
+  PdfToJpgCanvasTool,
+  JpgToPngCanvasTool,
+} from '../components/image16';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -1491,6 +1503,26 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <ImageNeonGlowTool />
         ) : tool.slug === 'image-heatmap-thermal' ? (
           <ImageHeatmapThermalTool />
+        ) : tool.slug === 'youtube-thumbnail-maker' ? (
+          <YouTubeThumbnailCanvasTool />
+        ) : tool.slug === 'instagram-post-resizer' ? (
+          <InstagramPostResizerTool />
+        ) : tool.slug === 'instagram-story-resizer' ? (
+          <InstagramStoryResizerTool />
+        ) : tool.slug === 'facebook-cover-maker' ? (
+          <FacebookCoverMakerTool />
+        ) : tool.slug === 'whatsapp-dp-maker' ? (
+          <WhatsAppDpMakerTool />
+        ) : tool.slug === 'passport-photo-sheet-maker' ? (
+          <PassportPhotoSheetTool />
+        ) : tool.slug === 'signature-maker' ? (
+          <SignatureMakerTool />
+        ) : tool.slug === 'image-to-pdf' ? (
+          <ImageToPdfCanvasTool />
+        ) : tool.slug === 'pdf-to-jpg-canvas' ? (
+          <PdfToJpgCanvasTool />
+        ) : tool.slug === 'jpg-to-png' ? (
+          <JpgToPngCanvasTool />
         ) : tool.slug === 'invoice-generator-global' ? (
           <Tier1InvoiceGeneratorTool lang={lang} />
         ) : tool.slug === 'salary-slip-generator' ? (

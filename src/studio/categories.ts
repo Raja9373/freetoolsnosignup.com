@@ -267,6 +267,15 @@ const IMAGE_SLUGS = new Set([
   'image-pop-art',
   'image-neon-glow',
   'image-heatmap-thermal',
+  'instagram-post-resizer',
+  'instagram-story-resizer',
+  'facebook-cover-maker',
+  'whatsapp-dp-maker',
+  'passport-photo-sheet-maker',
+  'signature-maker',
+  'image-to-pdf',
+  'pdf-to-jpg-canvas',
+  'jpg-to-png',
 ]);
 
 const PDF_EXTRA_SLUGS = new Set([

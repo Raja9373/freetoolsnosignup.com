@@ -156,6 +156,16 @@ async function startServer() {
     'thermal-camera-effect': 'image-heatmap-thermal',
     'image-thermal': 'image-heatmap-thermal',
     'image-heatmap': 'image-heatmap-thermal',
+    'youtube-thumbnail-1280x640': 'youtube-thumbnail-maker',
+    'instagram-post-1080': 'instagram-post-resizer',
+    'instagram-story-1080x1920': 'instagram-story-resizer',
+    'fb-cover-maker': 'facebook-cover-maker',
+    'whatsapp-profile-dp': 'whatsapp-dp-maker',
+    'passport-photo-sheet': 'passport-photo-sheet-maker',
+    'online-signature-maker': 'signature-maker',
+    'images-to-pdf-a4': 'image-to-pdf',
+    'pdf-to-jpg-pages': 'pdf-to-jpg-canvas',
+    'convert-jpg-to-png': 'jpg-to-png',
   };
   const LEGACY_GONE_PATHS = new Set([
     '/notion-builder',
