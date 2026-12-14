@@ -359,6 +359,30 @@ import {
   CoinFlipDiceTool,
   StopwatchTimerTool,
 } from '../components/seo25';
+import {
+  VideoMetadataViewerTool,
+  VideoThumbnailExtractorTool,
+  VideoToGifConverterTool,
+  VideoSpeedChangerTool as Media26VideoSpeedChangerTool,
+  AudioTrimmerTool,
+  AudioSpeedPitchTool,
+  AudioVolumeBoosterTool,
+  VoiceRecorderTool as Media26VoiceRecorderTool,
+  TextToSpeechTool as Media26TextToSpeechTool,
+  AudioMetadataViewerTool,
+} from '../components/media26';
+import {
+  ImageEnlargerTool,
+  ImageBlurBackgroundTool,
+  ImageBorderRadiusTool,
+  ImageToIconTool,
+  ImageColorPaletteTool,
+  ImageAverageColorTool,
+  ImageDpiCheckerTool,
+  ImageAspectRatioCalculatorTool,
+  ImageFileSizeReducerTool,
+  ImageFormatInfoTool,
+} from '../components/image27';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -1486,6 +1510,46 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <CoinFlipDiceTool />
         ) : tool.slug === 'stopwatch-timer' ? (
           <StopwatchTimerTool />
+        ) : tool.slug === 'video-metadata-viewer' ? (
+          <VideoMetadataViewerTool />
+        ) : tool.slug === 'video-thumbnail-extractor' ? (
+          <VideoThumbnailExtractorTool />
+        ) : tool.slug === 'video-to-gif-converter' ? (
+          <VideoToGifConverterTool />
+        ) : tool.slug === 'video-speed-changer' ? (
+          <Media26VideoSpeedChangerTool />
+        ) : tool.slug === 'audio-trimmer' ? (
+          <AudioTrimmerTool />
+        ) : tool.slug === 'audio-speed-pitch-changer' ? (
+          <AudioSpeedPitchTool />
+        ) : tool.slug === 'audio-volume-booster' ? (
+          <AudioVolumeBoosterTool />
+        ) : tool.slug === 'voice-recorder' ? (
+          <Media26VoiceRecorderTool />
+        ) : tool.slug === 'text-to-speech' ? (
+          <Media26TextToSpeechTool />
+        ) : tool.slug === 'audio-metadata-viewer' ? (
+          <AudioMetadataViewerTool />
+        ) : tool.slug === 'image-enlarger' ? (
+          <ImageEnlargerTool />
+        ) : tool.slug === 'image-blur-background' ? (
+          <ImageBlurBackgroundTool />
+        ) : tool.slug === 'image-border-radius' ? (
+          <ImageBorderRadiusTool />
+        ) : tool.slug === 'image-to-icon' ? (
+          <ImageToIconTool />
+        ) : tool.slug === 'image-color-palette' ? (
+          <ImageColorPaletteTool />
+        ) : tool.slug === 'image-average-color' ? (
+          <ImageAverageColorTool />
+        ) : tool.slug === 'image-dpi-checker' ? (
+          <ImageDpiCheckerTool />
+        ) : tool.slug === 'image-aspect-ratio-calculator' ? (
+          <ImageAspectRatioCalculatorTool />
+        ) : tool.slug === 'image-file-size-reducer' ? (
+          <ImageFileSizeReducerTool />
+        ) : tool.slug === 'image-format-info' ? (
+          <ImageFormatInfoTool />
         ) : tool.slug === 'video-compressor' ? (
           <VideoCompressorTool />
         ) : tool.slug === 'video-trimmer' ? (

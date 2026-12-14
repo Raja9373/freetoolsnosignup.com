@@ -188,6 +188,10 @@ const AUDIO_SLUGS = new Set([
   'song-name-generator',
   'lyrics-finder-mood',
   'mp4-to-mp3-pro',
+  'audio-trimmer',
+  'audio-speed-pitch-changer',
+  'audio-volume-booster',
+  'audio-metadata-viewer',
 ]);
 
 const IMAGE_SLUGS = new Set([
@@ -276,6 +280,16 @@ const IMAGE_SLUGS = new Set([
   'image-to-pdf',
   'pdf-to-jpg-canvas',
   'jpg-to-png',
+  'image-enlarger',
+  'image-blur-background',
+  'image-border-radius',
+  'image-to-icon',
+  'image-color-palette',
+  'image-average-color',
+  'image-dpi-checker',
+  'image-aspect-ratio-calculator',
+  'image-file-size-reducer',
+  'image-format-info',
 ]);
 
 const PDF_EXTRA_SLUGS = new Set([
