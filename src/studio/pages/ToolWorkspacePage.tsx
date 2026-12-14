@@ -395,6 +395,18 @@ import {
   PdfMergeSelectedTool,
   PdfInfoViewerTool,
 } from '../components/pdf28';
+import {
+  EmiAdvancedTool,
+  RdCalculatorTool,
+  PpfCalculatorTool,
+  NpsCalculatorTool,
+  MutualFundLumpsumTool,
+  InflationCalculatorTool,
+  SalaryTaxNewVsOldTool,
+  HomeLoanPrepaymentTool,
+  CarEmiDownPaymentTool,
+  AgeInDaysHoursTool,
+} from '../components/calc29';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -1582,6 +1594,26 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <PdfMergeSelectedTool />
         ) : tool.slug === 'pdf-info-viewer' ? (
           <PdfInfoViewerTool />
+        ) : tool.slug === 'emi-advanced' ? (
+          <EmiAdvancedTool />
+        ) : tool.slug === 'rd-calculator' ? (
+          <RdCalculatorTool />
+        ) : tool.slug === 'ppf-calculator' ? (
+          <PpfCalculatorTool />
+        ) : tool.slug === 'nps-calculator' ? (
+          <NpsCalculatorTool />
+        ) : tool.slug === 'mutual-fund-lumpsum' ? (
+          <MutualFundLumpsumTool />
+        ) : tool.slug === 'inflation-calculator' ? (
+          <InflationCalculatorTool />
+        ) : tool.slug === 'salary-tax-new-vs-old' ? (
+          <SalaryTaxNewVsOldTool />
+        ) : tool.slug === 'home-loan-emi-prepayment' ? (
+          <HomeLoanPrepaymentTool />
+        ) : tool.slug === 'car-emi-down-payment' ? (
+          <CarEmiDownPaymentTool />
+        ) : tool.slug === 'age-in-days-hours' ? (
+          <AgeInDaysHoursTool />
         ) : tool.slug === 'video-compressor' ? (
           <VideoCompressorTool />
         ) : tool.slug === 'video-trimmer' ? (

@@ -535,7 +535,13 @@ export function classifyToolToCategory(tool: StudioTool): CategoryId {
     s === 'loan-comparison' ||
     s === 'maths-formula-finder' ||
     s === 'blood-group-compatibility' ||
-    s === 'food-calorie-finder'
+    s === 'food-calorie-finder' ||
+    s === 'emi-advanced' ||
+    s === 'mutual-fund-lumpsum' ||
+    s === 'salary-tax-new-vs-old' ||
+    s === 'home-loan-emi-prepayment' ||
+    s === 'car-emi-down-payment' ||
+    s === 'age-in-days-hours'
   ) {
     return 'calculator';
   }
