@@ -203,6 +203,18 @@ import {
   ImagePixelateTool,
   ImageVignetteTool,
 } from '../components/image12';
+import {
+  ImageColorPickerTool,
+  ImageExifViewerTool,
+  ImageDpiChangerTool,
+  ImageAspectRatioCropTool,
+  ImageSplitterTool,
+  ImageCollageMakerTool,
+  ImageAddTextTool,
+  ImageStickerOverlayTool,
+  ImageBackgroundColorChangerTool,
+  ImageNoiseRemoverTool,
+} from '../components/image13';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -1395,6 +1407,26 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <ImagePixelateTool />
         ) : tool.slug === 'image-vignette' ? (
           <ImageVignetteTool />
+        ) : tool.slug === 'image-color-picker' ? (
+          <ImageColorPickerTool />
+        ) : tool.slug === 'image-exif-viewer' ? (
+          <ImageExifViewerTool />
+        ) : tool.slug === 'image-dpi-changer' ? (
+          <ImageDpiChangerTool />
+        ) : tool.slug === 'image-aspect-ratio-crop' ? (
+          <ImageAspectRatioCropTool />
+        ) : tool.slug === 'image-splitter' ? (
+          <ImageSplitterTool />
+        ) : tool.slug === 'image-collage-maker' ? (
+          <ImageCollageMakerTool />
+        ) : tool.slug === 'image-add-text' ? (
+          <ImageAddTextTool />
+        ) : tool.slug === 'image-sticker-overlay' ? (
+          <ImageStickerOverlayTool />
+        ) : tool.slug === 'background-changer' ? (
+          <ImageBackgroundColorChangerTool />
+        ) : tool.slug === 'image-noise-remover' ? (
+          <ImageNoiseRemoverTool />
         ) : tool.slug === 'invoice-generator-global' ? (
           <Tier1InvoiceGeneratorTool lang={lang} />
         ) : tool.slug === 'salary-slip-generator' ? (

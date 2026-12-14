@@ -239,6 +239,14 @@ const IMAGE_SLUGS = new Set([
   'image-invert-colors',
   'image-pixelate',
   'image-vignette',
+  'image-exif-viewer',
+  'image-dpi-changer',
+  'image-aspect-ratio-crop',
+  'image-splitter',
+  'image-collage-maker',
+  'image-add-text',
+  'image-sticker-overlay',
+  'image-noise-remover',
 ]);
 
 const PDF_EXTRA_SLUGS = new Set([
