@@ -347,6 +347,18 @@ import {
   QrCodeGeneratorTool as Dev24QrCodeGeneratorTool,
   BarcodeGeneratorTool as Dev24BarcodeGeneratorTool,
 } from '../components/dev24';
+import {
+  KeywordDensityCheckerTool as Seo25KeywordDensityCheckerTool,
+  WordDensityAnalyzerTool,
+  RobotsTxtGeneratorTool,
+  SitemapXmlGeneratorTool,
+  OpenGraphPreviewTool,
+  FaviconGeneratorTool,
+  LoremIpsumAdvancedTool,
+  RandomNumberGeneratorTool as Seo25RandomNumberGeneratorTool,
+  CoinFlipDiceTool,
+  StopwatchTimerTool,
+} from '../components/seo25';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -1454,6 +1466,26 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <Dev24QrCodeGeneratorTool />
         ) : tool.slug === 'barcode-generator' ? (
           <Dev24BarcodeGeneratorTool />
+        ) : tool.slug === 'keyword-density-checker' ? (
+          <Seo25KeywordDensityCheckerTool />
+        ) : tool.slug === 'word-density-analyzer' ? (
+          <WordDensityAnalyzerTool />
+        ) : tool.slug === 'robots-txt-generator' ? (
+          <RobotsTxtGeneratorTool />
+        ) : tool.slug === 'sitemap-xml-generator' ? (
+          <SitemapXmlGeneratorTool />
+        ) : tool.slug === 'open-graph-preview' ? (
+          <OpenGraphPreviewTool />
+        ) : tool.slug === 'favicon-generator' ? (
+          <FaviconGeneratorTool />
+        ) : tool.slug === 'lorem-ipsum-advanced' ? (
+          <LoremIpsumAdvancedTool />
+        ) : tool.slug === 'random-number-generator' ? (
+          <Seo25RandomNumberGeneratorTool />
+        ) : tool.slug === 'coin-flip-dice-roller' ? (
+          <CoinFlipDiceTool />
+        ) : tool.slug === 'stopwatch-timer' ? (
+          <StopwatchTimerTool />
         ) : tool.slug === 'video-compressor' ? (
           <VideoCompressorTool />
         ) : tool.slug === 'video-trimmer' ? (

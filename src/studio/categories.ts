@@ -359,6 +359,7 @@ const FUN_SLUGS = new Set([
   'chemical-formula-finder',
   'table-generator-pahada',
   'recipe-finder-ingredients',
+  'coin-flip-dice-roller',
 ]);
 
 const DEV_SLUGS = new Set([
@@ -426,6 +427,9 @@ const DEV_SLUGS = new Set([
   'sql-formatter',
   'cron-expression-builder',
   'password-strength-checker',
+  'sitemap-xml-generator',
+  'open-graph-preview',
+  'favicon-generator',
 ]);
 
 const BUSINESS_SLUGS = new Set([
@@ -460,6 +464,7 @@ const BUSINESS_SLUGS = new Set([
   'global-phone-number-checker',
   'global-postal-code-checker',
   'global-passport-number-checker',
+  'stopwatch-timer',
 ]);
 
 export function classifyToolToCategory(tool: StudioTool): CategoryId {
