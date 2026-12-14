@@ -529,19 +529,20 @@ export function classifyToolToCategory(tool: StudioTool): CategoryId {
   }
 
   if (
-    s.includes('calculator') ||
-    s.includes('estimator') ||
-    s === 'fuel-cost-trip-global' ||
-    s === 'loan-comparison' ||
-    s === 'maths-formula-finder' ||
-    s === 'blood-group-compatibility' ||
-    s === 'food-calorie-finder' ||
-    s === 'emi-advanced' ||
-    s === 'mutual-fund-lumpsum' ||
-    s === 'salary-tax-new-vs-old' ||
-    s === 'home-loan-emi-prepayment' ||
-    s === 'car-emi-down-payment' ||
-    s === 'age-in-days-hours'
+    s !== 'reading-time-calculator' &&
+    (s.includes('calculator') ||
+      s.includes('estimator') ||
+      s === 'fuel-cost-trip-global' ||
+      s === 'loan-comparison' ||
+      s === 'maths-formula-finder' ||
+      s === 'blood-group-compatibility' ||
+      s === 'food-calorie-finder' ||
+      s === 'emi-advanced' ||
+      s === 'mutual-fund-lumpsum' ||
+      s === 'salary-tax-new-vs-old' ||
+      s === 'home-loan-emi-prepayment' ||
+      s === 'car-emi-down-payment' ||
+      s === 'age-in-days-hours')
   ) {
     return 'calculator';
   }

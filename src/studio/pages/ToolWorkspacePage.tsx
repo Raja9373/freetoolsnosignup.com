@@ -407,6 +407,18 @@ import {
   CarEmiDownPaymentTool,
   AgeInDaysHoursTool,
 } from '../components/calc29';
+import {
+  ParagraphCounterTool,
+  SentenceCounterTool,
+  ReadingTimeCalculatorTool,
+  TextCaseAdvancedTool,
+  RemoveDuplicateWordsTool,
+  SortLinesTool,
+  ReverseParagraphsTool,
+  FindReplaceTextTool,
+  TextCleanerTool,
+  EmojiRemoverTool,
+} from '../components/text30';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -1614,6 +1626,26 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <CarEmiDownPaymentTool />
         ) : tool.slug === 'age-in-days-hours' ? (
           <AgeInDaysHoursTool />
+        ) : tool.slug === 'paragraph-counter' ? (
+          <ParagraphCounterTool />
+        ) : tool.slug === 'sentence-counter' ? (
+          <SentenceCounterTool />
+        ) : tool.slug === 'reading-time-calculator' ? (
+          <ReadingTimeCalculatorTool />
+        ) : tool.slug === 'text-case-advanced' ? (
+          <TextCaseAdvancedTool />
+        ) : tool.slug === 'remove-duplicate-words' ? (
+          <RemoveDuplicateWordsTool />
+        ) : tool.slug === 'sort-lines-az' ? (
+          <SortLinesTool />
+        ) : tool.slug === 'reverse-paragraphs' ? (
+          <ReverseParagraphsTool />
+        ) : tool.slug === 'find-replace-text' ? (
+          <FindReplaceTextTool />
+        ) : tool.slug === 'text-cleaner' ? (
+          <TextCleanerTool />
+        ) : tool.slug === 'emoji-remover' ? (
+          <EmojiRemoverTool />
         ) : tool.slug === 'video-compressor' ? (
           <VideoCompressorTool />
         ) : tool.slug === 'video-trimmer' ? (
