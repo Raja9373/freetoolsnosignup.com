@@ -281,9 +281,17 @@ const IMAGE_SLUGS = new Set([
 const PDF_EXTRA_SLUGS = new Set([
   'delete-pages',
   'extract-pages',
+  'rotate-pdf',
+  'watermark-pdf',
   'add-page-numbers',
   'add-header-footer',
   'add-watermark-bulk',
+  'pdf-merger-pro',
+  'pdf-splitter-pro',
+  'pdf-compressor-pro',
+  'pdf-password-protector',
+  'pdf-password-remover',
+  'pdf-metadata-editor',
 ]);
 
 const PDF_CONVERTER_EXCLUDES = new Set([

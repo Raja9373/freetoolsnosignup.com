@@ -251,6 +251,18 @@ import {
   PdfToJpgCanvasTool,
   JpgToPngCanvasTool,
 } from '../components/image16';
+import {
+  PdfMergerProTool,
+  PdfSplitterProTool,
+  PdfCompressorProTool,
+  PdfPasswordProtectorTool,
+  PdfPasswordRemoverTool,
+  PdfPageDeleterTool,
+  PdfPageRotatorTool,
+  PdfWatermarkTool,
+  PdfPageNumberAdderTool,
+  PdfMetadataEditorTool,
+} from '../components/pdf17';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -1198,6 +1210,26 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <UnlockPdfTool />
         ) : tool.slug === 'protect-pdf' ? (
           <ProtectPdfTool />
+        ) : tool.slug === 'pdf-merger-pro' ? (
+          <PdfMergerProTool />
+        ) : tool.slug === 'pdf-splitter-pro' ? (
+          <PdfSplitterProTool />
+        ) : tool.slug === 'pdf-compressor-pro' ? (
+          <PdfCompressorProTool />
+        ) : tool.slug === 'pdf-password-protector' ? (
+          <PdfPasswordProtectorTool />
+        ) : tool.slug === 'pdf-password-remover' ? (
+          <PdfPasswordRemoverTool />
+        ) : tool.slug === 'delete-pages' ? (
+          <PdfPageDeleterTool />
+        ) : tool.slug === 'rotate-pdf' ? (
+          <PdfPageRotatorTool />
+        ) : tool.slug === 'watermark-pdf' ? (
+          <PdfWatermarkTool />
+        ) : tool.slug === 'add-page-numbers' ? (
+          <PdfPageNumberAdderTool />
+        ) : tool.slug === 'pdf-metadata-editor' ? (
+          <PdfMetadataEditorTool />
         ) : tool.slug === 'video-compressor' ? (
           <VideoCompressorTool />
         ) : tool.slug === 'video-trimmer' ? (

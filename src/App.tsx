@@ -358,6 +358,15 @@ function matchRoute(pathname: string): RouteMatch {
     'images-to-pdf-a4': 'image-to-pdf',
     'pdf-to-jpg-pages': 'pdf-to-jpg-canvas',
     'convert-jpg-to-png': 'jpg-to-png',
+    'pdf-merger': 'pdf-merger-pro',
+    'pdf-splitter': 'pdf-splitter-pro',
+    'pdf-compressor': 'pdf-compressor-pro',
+    'pdf-password-protect': 'pdf-password-protector',
+    'pdf-password-remove': 'pdf-password-remover',
+    'pdf-page-deleter': 'delete-pages',
+    'pdf-page-rotator': 'rotate-pdf',
+    'pdf-page-numbers': 'add-page-numbers',
+    'edit-pdf-metadata': 'pdf-metadata-editor',
   };
 
   const toolMatch = strippedPath.match(/^\/(?:tool|tools|t)\/([a-z0-9-]+)(?:\.html)?$/);
