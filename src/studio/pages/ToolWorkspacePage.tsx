@@ -431,6 +431,18 @@ import {
   JwtEncoderTool,
   LoremIpsumGeneratorTool as Dev31LoremIpsumGeneratorTool,
 } from '../components/dev31';
+import {
+  TitleTagCheckerTool,
+  MetaLengthCheckerTool,
+  KeywordSuggestionTool,
+  UrlSlugCheckerTool,
+  HeadingCheckerTool,
+  ImageAltCheckerTool,
+  BrokenLinkCheckerTool,
+  SitemapValidatorTool,
+  PageSpeedChecklistTool,
+  SeoScoreCalculatorTool,
+} from '../components/seo32';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -1676,6 +1688,26 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <SqlMinifierTool />
         ) : tool.slug === 'jwt-encoder' ? (
           <JwtEncoderTool />
+        ) : tool.slug === 'title-tag-checker' ? (
+          <TitleTagCheckerTool />
+        ) : tool.slug === 'meta-length-checker' ? (
+          <MetaLengthCheckerTool />
+        ) : tool.slug === 'keyword-suggestion' ? (
+          <KeywordSuggestionTool />
+        ) : tool.slug === 'url-slug-checker' ? (
+          <UrlSlugCheckerTool />
+        ) : tool.slug === 'heading-checker' ? (
+          <HeadingCheckerTool />
+        ) : tool.slug === 'image-alt-checker' ? (
+          <ImageAltCheckerTool />
+        ) : tool.slug === 'broken-link-checker' ? (
+          <BrokenLinkCheckerTool />
+        ) : tool.slug === 'sitemap-validator' ? (
+          <SitemapValidatorTool />
+        ) : tool.slug === 'page-speed-checklist' ? (
+          <PageSpeedChecklistTool />
+        ) : tool.slug === 'seo-score-calculator' ? (
+          <SeoScoreCalculatorTool />
         ) : tool.slug === 'video-compressor' ? (
           <VideoCompressorTool />
         ) : tool.slug === 'video-trimmer' ? (

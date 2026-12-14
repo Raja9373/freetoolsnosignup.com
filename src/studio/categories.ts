@@ -534,6 +534,7 @@ export function classifyToolToCategory(tool: StudioTool): CategoryId {
 
   if (
     s !== 'reading-time-calculator' &&
+    s !== 'seo-score-calculator' &&
     (s.includes('calculator') ||
       s.includes('estimator') ||
       s === 'fuel-cost-trip-global' ||
