@@ -311,6 +311,18 @@ import {
   PasswordGeneratorProTool,
   RandomNameGeneratorProTool,
 } from '../components/text21';
+import {
+  GrammarCheckerBasicTool,
+  TextSimilarityCheckerTool,
+  TextSummarizerProTool,
+  EssayRewriterParaphraserTool,
+  AiDetectorBasicTool,
+  ReadabilityCheckerProTool,
+  HashtagGeneratorStudioTool,
+  YouTubeTitleGeneratorTool,
+  MetaDescriptionGeneratorProTool,
+  ResumeBulletGeneratorTool,
+} from '../components/text22';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -1358,6 +1370,26 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <PasswordGeneratorProTool />
         ) : tool.slug === 'random-name-generator-pro' ? (
           <RandomNameGeneratorProTool />
+        ) : tool.slug === 'grammar-checker-basic' ? (
+          <GrammarCheckerBasicTool />
+        ) : tool.slug === 'text-similarity-checker' ? (
+          <TextSimilarityCheckerTool />
+        ) : tool.slug === 'extractive-text-summarizer' ? (
+          <TextSummarizerProTool />
+        ) : tool.slug === 'essay-rewriter-paraphraser' ? (
+          <EssayRewriterParaphraserTool />
+        ) : tool.slug === 'ai-pattern-heuristic-checker' ? (
+          <AiDetectorBasicTool />
+        ) : tool.slug === 'readability-grade-checker' ? (
+          <ReadabilityCheckerProTool />
+        ) : tool.slug === 'hashtag-generator-studio' ? (
+          <HashtagGeneratorStudioTool />
+        ) : tool.slug === 'youtube-title-generator' ? (
+          <YouTubeTitleGeneratorTool />
+        ) : tool.slug === 'seo-meta-description-maker' ? (
+          <MetaDescriptionGeneratorProTool />
+        ) : tool.slug === 'resume-bullet-generator' ? (
+          <ResumeBulletGeneratorTool />
         ) : tool.slug === 'video-compressor' ? (
           <VideoCompressorTool />
         ) : tool.slug === 'video-trimmer' ? (

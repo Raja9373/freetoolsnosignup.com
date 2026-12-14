@@ -207,6 +207,13 @@ async function startServer() {
     'slug-generator': 'url-slug-generator',
     'password-generator-pro': 'secure-password-maker',
     'random-name-generator': 'random-name-generator-pro',
+    'similarity-checker': 'text-similarity-checker',
+    'essay-rewriter': 'essay-rewriter-paraphraser',
+    'ai-detector-basic': 'ai-pattern-heuristic-checker',
+    'readability-grade': 'readability-grade-checker',
+    'hashtag-studio': 'hashtag-generator-studio',
+    'meta-description-maker': 'seo-meta-description-maker',
+    'resume-bullets': 'resume-bullet-generator',
   };
   const LEGACY_GONE_PATHS = new Set([
     '/notion-builder',
