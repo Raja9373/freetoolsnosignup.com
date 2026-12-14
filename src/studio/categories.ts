@@ -257,6 +257,16 @@ const IMAGE_SLUGS = new Set([
   'image-mosaic',
   'image-kaleidoscope',
   'image-glitch',
+  'image-bw-film',
+  'image-vintage-retro',
+  'image-hdr-effect',
+  'image-cartoon-effect',
+  'image-oil-painting',
+  'image-pencil-sketch',
+  'image-watercolor',
+  'image-pop-art',
+  'image-neon-glow',
+  'image-heatmap-thermal',
 ]);
 
 const PDF_EXTRA_SLUGS = new Set([

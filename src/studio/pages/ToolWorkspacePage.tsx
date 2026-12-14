@@ -227,6 +227,18 @@ import {
   ImageKaleidoscopeTool,
   ImageGlitchTool,
 } from '../components/image14';
+import {
+  ImageBlackWhiteFilmTool,
+  ImageVintageRetroTool,
+  ImageHdrEffectTool,
+  ImageCartoonEffectTool,
+  ImageOilPaintingTool,
+  ImagePencilSketchTool,
+  ImageWatercolorTool,
+  ImagePopArtTool,
+  ImageNeonGlowTool,
+  ImageHeatmapThermalTool,
+} from '../components/image15';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -1459,6 +1471,26 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <ImageKaleidoscopeTool />
         ) : tool.slug === 'image-glitch' ? (
           <ImageGlitchTool />
+        ) : tool.slug === 'image-bw-film' ? (
+          <ImageBlackWhiteFilmTool />
+        ) : tool.slug === 'image-vintage-retro' ? (
+          <ImageVintageRetroTool />
+        ) : tool.slug === 'image-hdr-effect' ? (
+          <ImageHdrEffectTool />
+        ) : tool.slug === 'image-cartoon-effect' ? (
+          <ImageCartoonEffectTool />
+        ) : tool.slug === 'image-oil-painting' ? (
+          <ImageOilPaintingTool />
+        ) : tool.slug === 'image-pencil-sketch' ? (
+          <ImagePencilSketchTool />
+        ) : tool.slug === 'image-watercolor' ? (
+          <ImageWatercolorTool />
+        ) : tool.slug === 'image-pop-art' ? (
+          <ImagePopArtTool />
+        ) : tool.slug === 'image-neon-glow' ? (
+          <ImageNeonGlowTool />
+        ) : tool.slug === 'image-heatmap-thermal' ? (
+          <ImageHeatmapThermalTool />
         ) : tool.slug === 'invoice-generator-global' ? (
           <Tier1InvoiceGeneratorTool lang={lang} />
         ) : tool.slug === 'salary-slip-generator' ? (
