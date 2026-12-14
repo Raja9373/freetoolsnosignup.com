@@ -263,6 +263,18 @@ import {
   PdfPageNumberAdderTool,
   PdfMetadataEditorTool,
 } from '../components/pdf17';
+import {
+  PdfToTextExtractorTool,
+  PdfToWordConverterTool,
+  WordToPdfConverterTool,
+  ExcelToPdfConverterTool,
+  PdfToExcelConverterTool,
+  PdfSignerTool,
+  PdfFormFillerTool,
+  PdfRedactorTool,
+  PdfCropperTool,
+  PdfUnlockerProTool,
+} from '../components/pdf18';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -1230,6 +1242,26 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <PdfPageNumberAdderTool />
         ) : tool.slug === 'pdf-metadata-editor' ? (
           <PdfMetadataEditorTool />
+        ) : tool.slug === 'pdf-to-text' || tool.slug === 'pdf-to-txt-pro' ? (
+          <PdfToTextExtractorTool />
+        ) : tool.slug === 'pdf-to-docx-pro' ? (
+          <PdfToWordConverterTool />
+        ) : tool.slug === 'docx-to-pdf-pro' ? (
+          <WordToPdfConverterTool />
+        ) : tool.slug === 'xlsx-to-pdf-pro' ? (
+          <ExcelToPdfConverterTool />
+        ) : tool.slug === 'pdf-to-excel' || tool.slug === 'pdf-to-xlsx-pro' ? (
+          <PdfToExcelConverterTool />
+        ) : tool.slug === 'sign-pdf' ? (
+          <PdfSignerTool />
+        ) : tool.slug === 'pdf-form-filler' ? (
+          <PdfFormFillerTool />
+        ) : tool.slug === 'pdf-redactor' ? (
+          <PdfRedactorTool />
+        ) : tool.slug === 'pdf-cropper' ? (
+          <PdfCropperTool />
+        ) : tool.slug === 'pdf-unlocker-pro' ? (
+          <PdfUnlockerProTool />
         ) : tool.slug === 'video-compressor' ? (
           <VideoCompressorTool />
         ) : tool.slug === 'video-trimmer' ? (

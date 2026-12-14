@@ -175,6 +175,14 @@ async function startServer() {
     'pdf-page-rotator': 'rotate-pdf',
     'pdf-page-numbers': 'add-page-numbers',
     'edit-pdf-metadata': 'pdf-metadata-editor',
+    'pdf-to-text-extractor': 'pdf-to-text',
+    'excel-to-pdf': 'xlsx-to-pdf-pro',
+    'pdf-signer': 'sign-pdf',
+    'fill-pdf-form': 'pdf-form-filler',
+    'redact-pdf': 'pdf-redactor',
+    'crop-pdf': 'pdf-cropper',
+    'pdf-unlocker': 'pdf-unlocker-pro',
+    'owner-unlock-pdf': 'pdf-unlocker-pro',
   };
   const LEGACY_GONE_PATHS = new Set([
     '/notion-builder',

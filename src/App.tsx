@@ -367,6 +367,14 @@ function matchRoute(pathname: string): RouteMatch {
     'pdf-page-rotator': 'rotate-pdf',
     'pdf-page-numbers': 'add-page-numbers',
     'edit-pdf-metadata': 'pdf-metadata-editor',
+    'pdf-to-text-extractor': 'pdf-to-text',
+    'excel-to-pdf': 'xlsx-to-pdf-pro',
+    'pdf-signer': 'sign-pdf',
+    'fill-pdf-form': 'pdf-form-filler',
+    'redact-pdf': 'pdf-redactor',
+    'crop-pdf': 'pdf-cropper',
+    'pdf-unlocker': 'pdf-unlocker-pro',
+    'owner-unlock-pdf': 'pdf-unlocker-pro',
   };
 
   const toolMatch = strippedPath.match(/^\/(?:tool|tools|t)\/([a-z0-9-]+)(?:\.html)?$/);

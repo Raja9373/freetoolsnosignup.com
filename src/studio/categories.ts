@@ -292,6 +292,18 @@ const PDF_EXTRA_SLUGS = new Set([
   'pdf-password-protector',
   'pdf-password-remover',
   'pdf-metadata-editor',
+  'pdf-to-text',
+  'pdf-to-txt-pro',
+  'pdf-to-docx-pro',
+  'docx-to-pdf-pro',
+  'xlsx-to-pdf-pro',
+  'pdf-to-excel',
+  'pdf-to-xlsx-pro',
+  'sign-pdf',
+  'pdf-form-filler',
+  'pdf-redactor',
+  'pdf-cropper',
+  'pdf-unlocker-pro',
 ]);
 
 const PDF_CONVERTER_EXCLUDES = new Set([
