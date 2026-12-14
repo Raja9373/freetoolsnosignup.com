@@ -443,6 +443,18 @@ import {
   PageSpeedChecklistTool,
   SeoScoreCalculatorTool,
 } from '../components/seo32';
+import {
+  Mp3ToWavTool,
+  WavToMp3Tool,
+  ImageToBase64Tool,
+  Base64ToImageTool,
+  TextToBinaryTool,
+  BinaryToTextTool,
+  HexToRgbTool,
+  RgbToHexTool,
+  KmToMilesTool,
+  KgToPoundsTool,
+} from '../components/conv33';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -1708,6 +1720,26 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <PageSpeedChecklistTool />
         ) : tool.slug === 'seo-score-calculator' ? (
           <SeoScoreCalculatorTool />
+        ) : tool.slug === 'mp3-to-wav' ? (
+          <Mp3ToWavTool />
+        ) : tool.slug === 'wav-to-mp3' ? (
+          <WavToMp3Tool />
+        ) : tool.slug === 'image-to-base64' ? (
+          <ImageToBase64Tool />
+        ) : tool.slug === 'base64-to-image' ? (
+          <Base64ToImageTool />
+        ) : tool.slug === 'text-to-binary' ? (
+          <TextToBinaryTool />
+        ) : tool.slug === 'binary-to-text' ? (
+          <BinaryToTextTool />
+        ) : tool.slug === 'hex-to-rgb' ? (
+          <HexToRgbTool />
+        ) : tool.slug === 'rgb-to-hex' ? (
+          <RgbToHexTool />
+        ) : tool.slug === 'km-to-miles' ? (
+          <KmToMilesTool />
+        ) : tool.slug === 'kg-to-pounds' ? (
+          <KgToPoundsTool />
         ) : tool.slug === 'video-compressor' ? (
           <VideoCompressorTool />
         ) : tool.slug === 'video-trimmer' ? (
@@ -1734,13 +1766,11 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <VideoWatermarkRemoverTool />
         ) : tool.slug === 'audio-cutter' ? (
           <Mp3CutterTool />
-        ) : tool.slug === 'mp3-to-wav' ||
-          tool.slug === 'm4a-to-wav' ||
+        ) : tool.slug === 'm4a-to-wav' ||
           tool.slug === 'flac-to-wav' ||
           tool.slug === 'ogg-to-wav' ? (
           <AudioConverterTool defaultFormat="wav" />
-        ) : tool.slug === 'wav-to-mp3' ||
-          tool.slug === 'ogg-to-mp3' ||
+        ) : tool.slug === 'ogg-to-mp3' ||
           tool.slug === 'm4a-to-mp3' ||
           tool.slug === 'aac-to-mp3' ||
           tool.slug === 'flac-to-mp3' ||
