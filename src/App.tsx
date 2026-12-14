@@ -282,6 +282,18 @@ function matchRoute(pathname: string): RouteMatch {
     'add-border-to-image': 'image-border-frame',
     'round-corners-image': 'image-round-corner',
     'rounded-corners-image': 'image-round-corner',
+    'watermark-image': 'image-watermark',
+    'add-watermark-image': 'image-watermark',
+    'image-transparency': 'image-opacity',
+    'transparent-image': 'image-opacity',
+    'hue-saturation': 'image-hue-saturation',
+    'image-hue': 'image-hue-saturation',
+    'invert-image': 'image-invert-colors',
+    'invert-image-colors': 'image-invert-colors',
+    'negative-image': 'image-invert-colors',
+    'pixelate-image': 'image-pixelate',
+    'vignette-image': 'image-vignette',
+    'add-vignette': 'image-vignette',
   };
 
   const toolMatch = strippedPath.match(/^\/(?:tool|tools|t)\/([a-z0-9-]+)(?:\.html)?$/);

@@ -195,6 +195,14 @@ import {
   ImageRoundCornerTool,
   MemeGeneratorTool,
 } from '../components/image11';
+import {
+  ImageWatermarkTool,
+  ImageOpacityTool,
+  ImageHueSaturationTool,
+  ImageInvertColorsTool,
+  ImagePixelateTool,
+  ImageVignetteTool,
+} from '../components/image12';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -1375,6 +1383,18 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <ImageRoundCornerTool />
         ) : tool.slug === 'meme-generator' || tool.slug === 'meme-generator-pro' ? (
           <MemeGeneratorTool />
+        ) : tool.slug === 'image-watermark' ? (
+          <ImageWatermarkTool />
+        ) : tool.slug === 'image-opacity' ? (
+          <ImageOpacityTool />
+        ) : tool.slug === 'image-hue-saturation' ? (
+          <ImageHueSaturationTool />
+        ) : tool.slug === 'image-invert-colors' ? (
+          <ImageInvertColorsTool />
+        ) : tool.slug === 'image-pixelate' ? (
+          <ImagePixelateTool />
+        ) : tool.slug === 'image-vignette' ? (
+          <ImageVignetteTool />
         ) : tool.slug === 'invoice-generator-global' ? (
           <Tier1InvoiceGeneratorTool lang={lang} />
         ) : tool.slug === 'salary-slip-generator' ? (

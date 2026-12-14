@@ -233,6 +233,12 @@ const IMAGE_SLUGS = new Set([
   'image-cropper',
   'photo-editor',
   'watermark-remover',
+  'image-watermark',
+  'image-opacity',
+  'image-hue-saturation',
+  'image-invert-colors',
+  'image-pixelate',
+  'image-vignette',
 ]);
 
 const PDF_EXTRA_SLUGS = new Set([
