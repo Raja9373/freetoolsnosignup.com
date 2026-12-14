@@ -252,7 +252,6 @@ function matchRoute(pathname: string): RouteMatch {
     'json-beautifier': 'json-formatter',
     'base64-encoder': 'base64-encoder-decoder',
     'base64-decoder': 'base64-encoder-decoder',
-    'url-encoder-decoder': 'url-encoder',
     'speed-test': 'internet-speed-test',
     'invoice-generator-pro': 'invoice-generator-pro-gst',
     'invoice-generator': 'invoice-generator-pro-gst',

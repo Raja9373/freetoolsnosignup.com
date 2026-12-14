@@ -323,6 +323,30 @@ import {
   MetaDescriptionGeneratorProTool,
   ResumeBulletGeneratorTool,
 } from '../components/text22';
+import {
+  JsonFormatterValidatorTool,
+  Base64EncoderDecoderTool,
+  UrlEncoderDecoderTool as Dev23UrlEncoderDecoderTool,
+  HtmlEntityEncoderTool,
+  RegexTesterTool,
+  JwtDecoderTool,
+  UuidGeneratorTool,
+  HashGeneratorTool,
+  ColorConverterTool,
+  TimestampConverterTool,
+} from '../components/dev23';
+import {
+  CssMinifierTool,
+  JsMinifierTool,
+  HtmlFormatterTool,
+  XmlFormatterTool,
+  MarkdownToHtmlTool,
+  SqlFormatterTool,
+  CronExpressionTool,
+  PasswordStrengthCheckerTool,
+  QrCodeGeneratorTool as Dev24QrCodeGeneratorTool,
+  BarcodeGeneratorTool as Dev24BarcodeGeneratorTool,
+} from '../components/dev24';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -1390,6 +1414,46 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <MetaDescriptionGeneratorProTool />
         ) : tool.slug === 'resume-bullet-generator' ? (
           <ResumeBulletGeneratorTool />
+        ) : tool.slug === 'json-formatter-validator' ? (
+          <JsonFormatterValidatorTool />
+        ) : tool.slug === 'base64-encoder-decoder' ? (
+          <Base64EncoderDecoderTool />
+        ) : tool.slug === 'url-encoder-decoder' ? (
+          <Dev23UrlEncoderDecoderTool />
+        ) : tool.slug === 'html-entity-encoder' ? (
+          <HtmlEntityEncoderTool />
+        ) : tool.slug === 'regex-tester' ? (
+          <RegexTesterTool />
+        ) : tool.slug === 'jwt-decoder' ? (
+          <JwtDecoderTool />
+        ) : tool.slug === 'uuid-generator' ? (
+          <UuidGeneratorTool />
+        ) : tool.slug === 'hash-generator' ? (
+          <HashGeneratorTool />
+        ) : tool.slug === 'color-converter' ? (
+          <ColorConverterTool />
+        ) : tool.slug === 'timestamp-converter' ? (
+          <TimestampConverterTool />
+        ) : tool.slug === 'css-minifier' ? (
+          <CssMinifierTool />
+        ) : tool.slug === 'js-minifier' ? (
+          <JsMinifierTool />
+        ) : tool.slug === 'html-formatter' ? (
+          <HtmlFormatterTool />
+        ) : tool.slug === 'xml-formatter' ? (
+          <XmlFormatterTool />
+        ) : tool.slug === 'markdown-to-html' ? (
+          <MarkdownToHtmlTool />
+        ) : tool.slug === 'sql-formatter' ? (
+          <SqlFormatterTool />
+        ) : tool.slug === 'cron-expression-builder' ? (
+          <CronExpressionTool />
+        ) : tool.slug === 'password-strength-checker' ? (
+          <PasswordStrengthCheckerTool />
+        ) : tool.slug === 'qr-code-generator' ? (
+          <Dev24QrCodeGeneratorTool />
+        ) : tool.slug === 'barcode-generator' ? (
+          <Dev24BarcodeGeneratorTool />
         ) : tool.slug === 'video-compressor' ? (
           <VideoCompressorTool />
         ) : tool.slug === 'video-trimmer' ? (

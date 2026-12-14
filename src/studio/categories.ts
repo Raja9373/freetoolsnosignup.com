@@ -412,6 +412,20 @@ const DEV_SLUGS = new Set([
   'password-strength-pro',
   'ip-lookup',
   'internet-speed-test',
+  'json-formatter-validator',
+  'url-encoder-decoder',
+  'html-entity-encoder',
+  'regex-tester',
+  'jwt-decoder',
+  'uuid-generator',
+  'hash-generator',
+  'color-converter',
+  'timestamp-converter',
+  'html-formatter',
+  'xml-formatter',
+  'sql-formatter',
+  'cron-expression-builder',
+  'password-strength-checker',
 ]);
 
 const BUSINESS_SLUGS = new Set([
