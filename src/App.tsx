@@ -254,7 +254,6 @@ function matchRoute(pathname: string): RouteMatch {
     'base64-decoder': 'base64-encoder-decoder',
     'speed-test': 'internet-speed-test',
     'invoice-generator-pro': 'invoice-generator-pro-gst',
-    'invoice-generator': 'invoice-generator-pro-gst',
     'resume-builder': 'resume-builder-pro',
     'business-idea-generator': 'business-idea-generator-pro',
     'youtube-video-ideas': 'youtube-video-ideas-pro',

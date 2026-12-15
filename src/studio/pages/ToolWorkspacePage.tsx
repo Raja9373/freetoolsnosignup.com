@@ -80,7 +80,6 @@ import {
   Tier1InvestmentSipTool,
   Tier1IncomeTaxTool,
   Tier1InvoiceGeneratorTool,
-  Tier1SalarySlipTool,
   Tier1TaxIdCheckerTool,
 } from '../components/Tier1FinanceTools';
 import {
@@ -455,6 +454,18 @@ import {
   KmToMilesTool,
   KgToPoundsTool,
 } from '../components/conv33';
+import {
+  InvoiceGeneratorTool,
+  QuotationGeneratorTool,
+  SalarySlipGeneratorTool,
+  ProfitMarginCalculatorTool,
+  DiscountCalculatorAdvancedTool,
+  GstInvoiceCheckerTool,
+  CurrencyConverterManualTool,
+  LoanEligibilityTool,
+  BreakEvenCalculatorTool,
+  FreelanceRateCalculatorTool,
+} from '../components/fin34';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -1740,6 +1751,26 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <KmToMilesTool />
         ) : tool.slug === 'kg-to-pounds' ? (
           <KgToPoundsTool />
+        ) : tool.slug === 'invoice-generator' ? (
+          <InvoiceGeneratorTool />
+        ) : tool.slug === 'quotation-generator' ? (
+          <QuotationGeneratorTool />
+        ) : tool.slug === 'salary-slip-generator' ? (
+          <SalarySlipGeneratorTool />
+        ) : tool.slug === 'profit-margin-calculator' ? (
+          <ProfitMarginCalculatorTool />
+        ) : tool.slug === 'discount-calculator-advanced' ? (
+          <DiscountCalculatorAdvancedTool />
+        ) : tool.slug === 'gst-invoice-checker' ? (
+          <GstInvoiceCheckerTool />
+        ) : tool.slug === 'currency-converter-manual' ? (
+          <CurrencyConverterManualTool />
+        ) : tool.slug === 'loan-eligibility' ? (
+          <LoanEligibilityTool />
+        ) : tool.slug === 'break-even-calculator' ? (
+          <BreakEvenCalculatorTool />
+        ) : tool.slug === 'freelance-rate-calculator' ? (
+          <FreelanceRateCalculatorTool />
         ) : tool.slug === 'video-compressor' ? (
           <VideoCompressorTool />
         ) : tool.slug === 'video-trimmer' ? (
@@ -2065,8 +2096,6 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <JpgToPngCanvasTool />
         ) : tool.slug === 'invoice-generator-global' ? (
           <Tier1InvoiceGeneratorTool lang={lang} />
-        ) : tool.slug === 'salary-slip-generator' ? (
-          <Tier1SalarySlipTool lang={lang} />
         ) : tool.slug === 'global-tax-id-checker' ? (
           <Tier1TaxIdCheckerTool lang={lang} />
         ) : universalSpec ? (

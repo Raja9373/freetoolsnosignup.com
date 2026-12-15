@@ -451,6 +451,8 @@ const DEV_SLUGS = new Set([
 ]);
 
 const BUSINESS_SLUGS = new Set([
+  'invoice-generator',
+  'gst-invoice-checker',
   'invoice-generator-global',
   'invoice-generator-pro-gst',
   'resume-builder-pro',
@@ -547,7 +549,8 @@ export function classifyToolToCategory(tool: StudioTool): CategoryId {
       s === 'salary-tax-new-vs-old' ||
       s === 'home-loan-emi-prepayment' ||
       s === 'car-emi-down-payment' ||
-      s === 'age-in-days-hours')
+      s === 'age-in-days-hours' ||
+      s === 'loan-eligibility')
   ) {
     return 'calculator';
   }
