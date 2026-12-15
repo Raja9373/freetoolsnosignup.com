@@ -598,6 +598,18 @@ import {
   CountdownAdvancedTool,
   StopwatchLapTool,
 } from '../components/daily45';
+import {
+  TemperatureConverterTool as Conv46TemperatureConverterTool,
+  SpeedConverterTool,
+  PressureConverterTool,
+  EnergyConverterTool,
+  DataStorageConverterTool,
+  TimeConverterTool as Conv46TimeConverterTool,
+  AngleConverterTool,
+  AreaConverterTool,
+  VolumeConverterTool,
+  WeightConverterTool as Conv46WeightConverterTool,
+} from '../components/conv46';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -2123,6 +2135,26 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <CountdownAdvancedTool />
         ) : tool.slug === 'stopwatch-lap' ? (
           <StopwatchLapTool />
+        ) : tool.slug === 'temperature-converter' ? (
+          <Conv46TemperatureConverterTool />
+        ) : tool.slug === 'speed-converter' ? (
+          <SpeedConverterTool />
+        ) : tool.slug === 'pressure-converter' ? (
+          <PressureConverterTool />
+        ) : tool.slug === 'energy-converter' ? (
+          <EnergyConverterTool />
+        ) : tool.slug === 'data-storage-converter' ? (
+          <DataStorageConverterTool />
+        ) : tool.slug === 'time-converter' ? (
+          <Conv46TimeConverterTool />
+        ) : tool.slug === 'angle-converter' ? (
+          <AngleConverterTool />
+        ) : tool.slug === 'area-converter' ? (
+          <AreaConverterTool />
+        ) : tool.slug === 'volume-converter' ? (
+          <VolumeConverterTool />
+        ) : tool.slug === 'weight-converter' ? (
+          <Conv46WeightConverterTool />
         ) : tool.slug === 'video-compressor' ? (
           <VideoCompressorTool />
         ) : tool.slug === 'video-trimmer' ? (
