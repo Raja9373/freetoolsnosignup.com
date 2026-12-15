@@ -629,6 +629,18 @@ import {
   BinaryToDecimalTool,
   DecimalToBinaryTool,
 } from '../components/final48';
+import {
+  AiTextHumanizerTool,
+  AiStoryGeneratorTool,
+  AiImagePromptGeneratorTool,
+  AiEmailWriterTool,
+  AiCaptionGeneratorTool,
+  WhatsappStatusMakerTool,
+  WhatsappStatusSaverGuideTool,
+  YoutubeThumbnailDownloaderTool,
+  YoutubeMoneyCalculatorTool,
+  InstagramEngagementCalculatorTool,
+} from '../components/high49';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -2204,6 +2216,26 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <BinaryToDecimalTool />
         ) : tool.slug === 'decimal-to-binary' ? (
           <DecimalToBinaryTool />
+        ) : tool.slug === 'ai-text-humanizer' ? (
+          <AiTextHumanizerTool />
+        ) : tool.slug === 'ai-story-generator' ? (
+          <AiStoryGeneratorTool />
+        ) : tool.slug === 'ai-image-prompt-generator' ? (
+          <AiImagePromptGeneratorTool />
+        ) : tool.slug === 'ai-email-writer' ? (
+          <AiEmailWriterTool />
+        ) : tool.slug === 'ai-caption-generator' ? (
+          <AiCaptionGeneratorTool />
+        ) : tool.slug === 'whatsapp-status-maker' ? (
+          <WhatsappStatusMakerTool />
+        ) : tool.slug === 'whatsapp-status-saver-guide' ? (
+          <WhatsappStatusSaverGuideTool />
+        ) : tool.slug === 'youtube-thumbnail-downloader' ? (
+          <YoutubeThumbnailDownloaderTool />
+        ) : tool.slug === 'youtube-money-calculator' ? (
+          <YoutubeMoneyCalculatorTool />
+        ) : tool.slug === 'instagram-engagement-calculator' ? (
+          <InstagramEngagementCalculatorTool />
         ) : tool.slug === 'video-compressor' ? (
           <VideoCompressorTool />
         ) : tool.slug === 'video-trimmer' ? (
