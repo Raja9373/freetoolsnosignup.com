@@ -586,6 +586,18 @@ import {
   SalaryHikeTool,
   EpfCalculatorTool,
 } from '../components/finance44';
+import {
+  FuelCostCalculatorTool,
+  ElectricityBillCalculatorTool,
+  PaintCalculatorTool,
+  TilesCalculatorTool,
+  CurtainCalculatorTool,
+  CookingConverterTool,
+  ShoeSizeConverterTool,
+  ClothingSizeConverterTool,
+  CountdownAdvancedTool,
+  StopwatchLapTool,
+} from '../components/daily45';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -2091,6 +2103,26 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <SalaryHikeTool />
         ) : tool.slug === 'epf-calculator' ? (
           <EpfCalculatorTool />
+        ) : tool.slug === 'fuel-cost-calculator' ? (
+          <FuelCostCalculatorTool />
+        ) : tool.slug === 'electricity-bill-calculator' ? (
+          <ElectricityBillCalculatorTool />
+        ) : tool.slug === 'paint-calculator' ? (
+          <PaintCalculatorTool />
+        ) : tool.slug === 'tiles-calculator' ? (
+          <TilesCalculatorTool />
+        ) : tool.slug === 'curtain-calculator' ? (
+          <CurtainCalculatorTool />
+        ) : tool.slug === 'cooking-converter' ? (
+          <CookingConverterTool />
+        ) : tool.slug === 'shoe-size-converter' ? (
+          <ShoeSizeConverterTool />
+        ) : tool.slug === 'clothing-size-converter' ? (
+          <ClothingSizeConverterTool />
+        ) : tool.slug === 'countdown-advanced' ? (
+          <CountdownAdvancedTool />
+        ) : tool.slug === 'stopwatch-lap' ? (
+          <StopwatchLapTool />
         ) : tool.slug === 'video-compressor' ? (
           <VideoCompressorTool />
         ) : tool.slug === 'video-trimmer' ? (
