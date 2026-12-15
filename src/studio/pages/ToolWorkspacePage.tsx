@@ -466,6 +466,18 @@ import {
   BreakEvenCalculatorTool,
   FreelanceRateCalculatorTool,
 } from '../components/fin34';
+import {
+  BmiAdvancedTool,
+  BmrCalculatorTool,
+  WaterIntakeCalculatorTool,
+  IdealWeightCalculatorTool,
+  HeartRateZoneTool,
+  PregnancyWeekCalculatorTool,
+  OvulationCalculatorTool,
+  SleepCycleCalculatorTool,
+  CalorieBurnCalculatorTool,
+  StepToKmConverterTool,
+} from '../components/health35';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -1771,6 +1783,26 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <BreakEvenCalculatorTool />
         ) : tool.slug === 'freelance-rate-calculator' ? (
           <FreelanceRateCalculatorTool />
+        ) : tool.slug === 'bmi-advanced' ? (
+          <BmiAdvancedTool />
+        ) : tool.slug === 'bmr-calculator' ? (
+          <BmrCalculatorTool />
+        ) : tool.slug === 'water-intake-calculator' ? (
+          <WaterIntakeCalculatorTool />
+        ) : tool.slug === 'ideal-weight-calculator' ? (
+          <IdealWeightCalculatorTool />
+        ) : tool.slug === 'heart-rate-zone' ? (
+          <HeartRateZoneTool />
+        ) : tool.slug === 'pregnancy-week-calculator' ? (
+          <PregnancyWeekCalculatorTool />
+        ) : tool.slug === 'ovulation-calculator' ? (
+          <OvulationCalculatorTool />
+        ) : tool.slug === 'sleep-cycle-calculator' ? (
+          <SleepCycleCalculatorTool />
+        ) : tool.slug === 'calorie-burn-calculator' ? (
+          <CalorieBurnCalculatorTool />
+        ) : tool.slug === 'step-to-km-converter' ? (
+          <StepToKmConverterTool />
         ) : tool.slug === 'video-compressor' ? (
           <VideoCompressorTool />
         ) : tool.slug === 'video-trimmer' ? (
