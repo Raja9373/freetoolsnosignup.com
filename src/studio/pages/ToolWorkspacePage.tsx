@@ -550,6 +550,18 @@ import {
   FaviconPreviewTool,
   OpenGraphTagGeneratorTool,
 } from '../components/web41';
+import {
+  PercentageCalculatorTool as Math42PercentageCalculatorTool,
+  FractionCalculatorTool,
+  SquareCubeCalculatorTool,
+  PrimeNumberCheckerTool,
+  FactorialCalculatorTool,
+  LcmHcfCalculatorTool,
+  AverageCalculatorTool,
+  RatioCalculatorTool,
+  ProbabilityCalculatorTool,
+  EquationSolverTool,
+} from '../components/math42';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -1995,6 +2007,26 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <FaviconPreviewTool />
         ) : tool.slug === 'open-graph-tag-generator' ? (
           <OpenGraphTagGeneratorTool />
+        ) : tool.slug === 'percentage-calculator' ? (
+          <Math42PercentageCalculatorTool />
+        ) : tool.slug === 'fraction-calculator' ? (
+          <FractionCalculatorTool />
+        ) : tool.slug === 'square-cube-calculator' ? (
+          <SquareCubeCalculatorTool />
+        ) : tool.slug === 'prime-number-checker' ? (
+          <PrimeNumberCheckerTool />
+        ) : tool.slug === 'factorial-calculator' ? (
+          <FactorialCalculatorTool />
+        ) : tool.slug === 'lcm-hcf-calculator' ? (
+          <LcmHcfCalculatorTool />
+        ) : tool.slug === 'average-calculator' ? (
+          <AverageCalculatorTool />
+        ) : tool.slug === 'ratio-calculator' ? (
+          <RatioCalculatorTool />
+        ) : tool.slug === 'probability-calculator' ? (
+          <ProbabilityCalculatorTool />
+        ) : tool.slug === 'equation-solver' ? (
+          <EquationSolverTool />
         ) : tool.slug === 'video-compressor' ? (
           <VideoCompressorTool />
         ) : tool.slug === 'video-trimmer' ? (
