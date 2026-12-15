@@ -1,6 +1,6 @@
 {
   "name": "freetoolsnosignup.com",
   "description": "4,753 Free Online Tools & Calculators Without Signup - 100% Private in Your Browser. PDF, Image, Business, Calculators, and AI Utilities.",
-  "requestFramePermissions": [],
+  "requestFramePermissions": ["camera"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

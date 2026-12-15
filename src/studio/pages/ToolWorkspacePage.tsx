@@ -622,6 +622,13 @@ import {
   ExtractNumbersTool,
   WordFrequencyTool,
 } from '../components/text47';
+import {
+  QrScannerTool,
+  BarcodeScannerTool,
+  MorseCodeTranslatorTool,
+  BinaryToDecimalTool,
+  DecimalToBinaryTool,
+} from '../components/final48';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -2187,6 +2194,16 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <ExtractNumbersTool />
         ) : tool.slug === 'word-frequency' ? (
           <WordFrequencyTool />
+        ) : tool.slug === 'qr-scanner' ? (
+          <QrScannerTool />
+        ) : tool.slug === 'barcode-scanner' ? (
+          <BarcodeScannerTool />
+        ) : tool.slug === 'morse-code-translator' ? (
+          <MorseCodeTranslatorTool />
+        ) : tool.slug === 'binary-to-decimal' ? (
+          <BinaryToDecimalTool />
+        ) : tool.slug === 'decimal-to-binary' ? (
+          <DecimalToBinaryTool />
         ) : tool.slug === 'video-compressor' ? (
           <VideoCompressorTool />
         ) : tool.slug === 'video-trimmer' ? (

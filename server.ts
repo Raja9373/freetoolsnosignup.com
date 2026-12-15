@@ -54,7 +54,6 @@ async function startServer() {
     'audio-converter': 'wav-to-mp3',
     'timezone-converter': 'time-converter',
     'emi-calculator': 'emi-loan-calculator',
-    'qr-scanner': 'qr-code-scanner',
     'json-validator': 'json-formatter',
     'json-beautifier': 'json-formatter',
     'base64-encoder': 'base64-encoder-decoder',
