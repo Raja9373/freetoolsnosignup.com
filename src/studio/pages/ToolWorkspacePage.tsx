@@ -562,6 +562,18 @@ import {
   ProbabilityCalculatorTool,
   EquationSolverTool,
 } from '../components/math42';
+import {
+  WaistToHipRatioTool,
+  BodyFatCalculatorTool,
+  LeanBodyMassTool,
+  BloodPressureCheckerTool,
+  BloodSugarConverterTool,
+  ProteinIntakeTool,
+  DailyCalorieNeedsTool,
+  WaterIntakeAdvancedTool,
+  SleepDebtCalculatorTool,
+  HeartRateMaxTool,
+} from '../components/health43';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -2027,6 +2039,26 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <ProbabilityCalculatorTool />
         ) : tool.slug === 'equation-solver' ? (
           <EquationSolverTool />
+        ) : tool.slug === 'waist-to-hip-ratio' ? (
+          <WaistToHipRatioTool />
+        ) : tool.slug === 'body-fat-calculator' ? (
+          <BodyFatCalculatorTool />
+        ) : tool.slug === 'lean-body-mass' ? (
+          <LeanBodyMassTool />
+        ) : tool.slug === 'blood-pressure-checker' ? (
+          <BloodPressureCheckerTool />
+        ) : tool.slug === 'blood-sugar-converter' ? (
+          <BloodSugarConverterTool />
+        ) : tool.slug === 'protein-intake' ? (
+          <ProteinIntakeTool />
+        ) : tool.slug === 'daily-calorie-needs' ? (
+          <DailyCalorieNeedsTool />
+        ) : tool.slug === 'water-intake-advanced' ? (
+          <WaterIntakeAdvancedTool />
+        ) : tool.slug === 'sleep-debt-calculator' ? (
+          <SleepDebtCalculatorTool />
+        ) : tool.slug === 'heart-rate-max' ? (
+          <HeartRateMaxTool />
         ) : tool.slug === 'video-compressor' ? (
           <VideoCompressorTool />
         ) : tool.slug === 'video-trimmer' ? (
