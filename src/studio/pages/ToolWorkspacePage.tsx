@@ -490,6 +490,18 @@ import {
   StopwatchAdvancedTool,
   PomodoroTimerTool,
 } from '../components/date36';
+import {
+  RandomNamePickerTool as Fun37RandomNamePickerTool,
+  RandomTeamGeneratorTool,
+  RandomPasswordAdvancedTool,
+  DiceRollerAdvancedTool,
+  CoinFlipHistoryTool,
+  LuckyNumberTool,
+  RandomQuoteGeneratorTool,
+  RandomColorPickerTool,
+  SpinWheelTool,
+  YesNoDeciderTool,
+} from '../components/fun37';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -1835,6 +1847,26 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <StopwatchAdvancedTool />
         ) : tool.slug === 'pomodoro-timer' ? (
           <PomodoroTimerTool />
+        ) : tool.slug === 'random-name-picker' ? (
+          <Fun37RandomNamePickerTool />
+        ) : tool.slug === 'random-team-generator' ? (
+          <RandomTeamGeneratorTool />
+        ) : tool.slug === 'random-password-advanced' ? (
+          <RandomPasswordAdvancedTool />
+        ) : tool.slug === 'dice-roller-advanced' ? (
+          <DiceRollerAdvancedTool />
+        ) : tool.slug === 'coin-flip-history' ? (
+          <CoinFlipHistoryTool />
+        ) : tool.slug === 'lucky-number' ? (
+          <LuckyNumberTool />
+        ) : tool.slug === 'random-quote-generator' ? (
+          <RandomQuoteGeneratorTool />
+        ) : tool.slug === 'random-color-picker' ? (
+          <RandomColorPickerTool />
+        ) : tool.slug === 'spin-wheel' ? (
+          <SpinWheelTool />
+        ) : tool.slug === 'yes-no-decider' ? (
+          <YesNoDeciderTool />
         ) : tool.slug === 'video-compressor' ? (
           <VideoCompressorTool />
         ) : tool.slug === 'video-trimmer' ? (
