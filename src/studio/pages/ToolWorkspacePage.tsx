@@ -526,6 +526,18 @@ import {
   BrandNameGeneratorTool,
   CtaGeneratorTool,
 } from '../components/social39';
+import {
+  FileSizeConverterTool,
+  FileNameRenamerTool,
+  TextFileMergerTool,
+  ZipFileInfoTool,
+  ImageExifRemoverTool,
+  PdfPasswordCheckerTool,
+  FileHashCheckerTool,
+  DuplicateFileFinderTool,
+  BulkRenamePreviewTool,
+  FileExtensionChangerGuideTool,
+} from '../components/file40';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -1931,6 +1943,26 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <BrandNameGeneratorTool />
         ) : tool.slug === 'cta-generator' ? (
           <CtaGeneratorTool />
+        ) : tool.slug === 'file-size-converter' ? (
+          <FileSizeConverterTool />
+        ) : tool.slug === 'file-name-renamer' ? (
+          <FileNameRenamerTool />
+        ) : tool.slug === 'text-file-merger' ? (
+          <TextFileMergerTool />
+        ) : tool.slug === 'zip-file-info' ? (
+          <ZipFileInfoTool />
+        ) : tool.slug === 'image-exif-remover' ? (
+          <ImageExifRemoverTool />
+        ) : tool.slug === 'pdf-password-checker' ? (
+          <PdfPasswordCheckerTool />
+        ) : tool.slug === 'file-hash-checker' ? (
+          <FileHashCheckerTool />
+        ) : tool.slug === 'duplicate-file-finder' ? (
+          <DuplicateFileFinderTool />
+        ) : tool.slug === 'bulk-rename-preview' ? (
+          <BulkRenamePreviewTool />
+        ) : tool.slug === 'file-extension-changer-guide' ? (
+          <FileExtensionChangerGuideTool />
         ) : tool.slug === 'video-compressor' ? (
           <VideoCompressorTool />
         ) : tool.slug === 'video-trimmer' ? (
