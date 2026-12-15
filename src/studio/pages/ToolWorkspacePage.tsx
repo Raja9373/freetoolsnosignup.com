@@ -514,6 +514,18 @@ import {
   EssayWordTargetTool,
   ExamCountdownTool,
 } from '../components/edu38';
+import {
+  InstagramBioGeneratorTool,
+  YoutubeDescriptionGeneratorTool,
+  LinkedinHeadlineGeneratorTool,
+  TwitterBioGeneratorTool,
+  FacebookPostGeneratorTool,
+  EmailSubjectGeneratorTool,
+  AdCopyGeneratorTool,
+  SloganGeneratorTool,
+  BrandNameGeneratorTool,
+  CtaGeneratorTool,
+} from '../components/social39';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -1899,6 +1911,26 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <EssayWordTargetTool />
         ) : tool.slug === 'exam-countdown' ? (
           <ExamCountdownTool />
+        ) : tool.slug === 'instagram-bio-generator' ? (
+          <InstagramBioGeneratorTool />
+        ) : tool.slug === 'youtube-description-generator' ? (
+          <YoutubeDescriptionGeneratorTool />
+        ) : tool.slug === 'linkedin-headline-generator' ? (
+          <LinkedinHeadlineGeneratorTool />
+        ) : tool.slug === 'twitter-bio-generator' ? (
+          <TwitterBioGeneratorTool />
+        ) : tool.slug === 'facebook-post-generator' ? (
+          <FacebookPostGeneratorTool />
+        ) : tool.slug === 'email-subject-generator' ? (
+          <EmailSubjectGeneratorTool />
+        ) : tool.slug === 'ad-copy-generator' ? (
+          <AdCopyGeneratorTool />
+        ) : tool.slug === 'slogan-generator' ? (
+          <SloganGeneratorTool />
+        ) : tool.slug === 'brand-name-generator' ? (
+          <BrandNameGeneratorTool />
+        ) : tool.slug === 'cta-generator' ? (
+          <CtaGeneratorTool />
         ) : tool.slug === 'video-compressor' ? (
           <VideoCompressorTool />
         ) : tool.slug === 'video-trimmer' ? (
