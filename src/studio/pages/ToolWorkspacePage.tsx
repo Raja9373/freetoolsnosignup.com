@@ -502,6 +502,18 @@ import {
   SpinWheelTool,
   YesNoDeciderTool,
 } from '../components/fun37';
+import {
+  PercentageToCgpaTool,
+  CgpaToPercentageTool,
+  GradeCalculatorTool,
+  GpaCalculatorTool,
+  MarksPercentageTool,
+  StudyTimerTool,
+  FlashcardMakerTool,
+  QuizGeneratorTool,
+  EssayWordTargetTool,
+  ExamCountdownTool,
+} from '../components/edu38';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -1867,6 +1879,26 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <SpinWheelTool />
         ) : tool.slug === 'yes-no-decider' ? (
           <YesNoDeciderTool />
+        ) : tool.slug === 'percentage-to-cgpa' ? (
+          <PercentageToCgpaTool />
+        ) : tool.slug === 'cgpa-to-percentage' ? (
+          <CgpaToPercentageTool />
+        ) : tool.slug === 'grade-calculator' ? (
+          <GradeCalculatorTool />
+        ) : tool.slug === 'gpa-calculator' ? (
+          <GpaCalculatorTool />
+        ) : tool.slug === 'marks-percentage' ? (
+          <MarksPercentageTool />
+        ) : tool.slug === 'study-timer' ? (
+          <StudyTimerTool />
+        ) : tool.slug === 'flashcard-maker' ? (
+          <FlashcardMakerTool />
+        ) : tool.slug === 'quiz-generator' ? (
+          <QuizGeneratorTool />
+        ) : tool.slug === 'essay-word-target' ? (
+          <EssayWordTargetTool />
+        ) : tool.slug === 'exam-countdown' ? (
+          <ExamCountdownTool />
         ) : tool.slug === 'video-compressor' ? (
           <VideoCompressorTool />
         ) : tool.slug === 'video-trimmer' ? (
