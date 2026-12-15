@@ -199,7 +199,6 @@ async function startServer() {
     'car-loan-calculator': 'car-loan-calculator-pro',
     'pregnancy-timeline-calculator': 'pregnancy-due-date-calculator-pro',
     'tdee-calorie-calculator': 'calorie-tdee-calculator-pro',
-    'working-days-calculator': 'date-difference-calculator',
     'case-converter-pro': 'text-case-transformer',
     'text-to-slug': 'url-slug-generator',
     'slug-generator': 'url-slug-generator',

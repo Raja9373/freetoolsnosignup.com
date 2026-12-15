@@ -478,6 +478,18 @@ import {
   CalorieBurnCalculatorTool,
   StepToKmConverterTool,
 } from '../components/health35';
+import {
+  DateCalculatorTool as Date36DateCalculatorTool,
+  TimeZoneConverterTool,
+  CountdownTimerTool,
+  AgeCalculatorAdvancedTool,
+  WorkingDaysCalculatorTool,
+  DateDifferenceWeeksTool,
+  AddDaysToDateTool,
+  WorldClockTool,
+  StopwatchAdvancedTool,
+  PomodoroTimerTool,
+} from '../components/date36';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -1803,6 +1815,26 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <CalorieBurnCalculatorTool />
         ) : tool.slug === 'step-to-km-converter' ? (
           <StepToKmConverterTool />
+        ) : tool.slug === 'date-calculator' ? (
+          <Date36DateCalculatorTool />
+        ) : tool.slug === 'time-zone-converter' ? (
+          <TimeZoneConverterTool />
+        ) : tool.slug === 'countdown-timer' ? (
+          <CountdownTimerTool />
+        ) : tool.slug === 'age-calculator-advanced' ? (
+          <AgeCalculatorAdvancedTool />
+        ) : tool.slug === 'working-days-calculator' ? (
+          <WorkingDaysCalculatorTool />
+        ) : tool.slug === 'date-difference-weeks' ? (
+          <DateDifferenceWeeksTool />
+        ) : tool.slug === 'add-days-to-date' ? (
+          <AddDaysToDateTool />
+        ) : tool.slug === 'world-clock' ? (
+          <WorldClockTool />
+        ) : tool.slug === 'stopwatch-advanced' ? (
+          <StopwatchAdvancedTool />
+        ) : tool.slug === 'pomodoro-timer' ? (
+          <PomodoroTimerTool />
         ) : tool.slug === 'video-compressor' ? (
           <VideoCompressorTool />
         ) : tool.slug === 'video-trimmer' ? (
