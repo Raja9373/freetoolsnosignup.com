@@ -265,7 +265,6 @@ function matchRoute(pathname: string): RouteMatch {
     'loan-calculator': 'emi-loan-calculator',
     'discount-calculator': 'discount-calculator-pro',
     'gst-calculator': 'gst-tax-calculator',
-    'tip-calculator': 'tip-calculator-global',
     'income-tax-calculator-india': 'income-tax-calculator',
     'rotate-image': 'image-rotator',
     'flip-image': 'image-flipper',

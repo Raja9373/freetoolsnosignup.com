@@ -574,6 +574,18 @@ import {
   SleepDebtCalculatorTool,
   HeartRateMaxTool,
 } from '../components/health43';
+import {
+  CreditCardPayoffTool,
+  NetWorthCalculatorTool,
+  SavingsGoalTool,
+  CarAffordabilityTool,
+  RentVsBuyTool,
+  StockProfitTool,
+  CryptoProfitTool,
+  TipCalculatorTool as Finance44TipCalculatorTool,
+  SalaryHikeTool,
+  EpfCalculatorTool,
+} from '../components/finance44';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -2059,6 +2071,26 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <SleepDebtCalculatorTool />
         ) : tool.slug === 'heart-rate-max' ? (
           <HeartRateMaxTool />
+        ) : tool.slug === 'credit-card-payoff' ? (
+          <CreditCardPayoffTool />
+        ) : tool.slug === 'net-worth-calculator' ? (
+          <NetWorthCalculatorTool />
+        ) : tool.slug === 'savings-goal' ? (
+          <SavingsGoalTool />
+        ) : tool.slug === 'car-affordability' ? (
+          <CarAffordabilityTool />
+        ) : tool.slug === 'rent-vs-buy' ? (
+          <RentVsBuyTool />
+        ) : tool.slug === 'stock-profit' ? (
+          <StockProfitTool />
+        ) : tool.slug === 'crypto-profit' ? (
+          <CryptoProfitTool />
+        ) : tool.slug === 'tip-calculator' ? (
+          <Finance44TipCalculatorTool />
+        ) : tool.slug === 'salary-hike' ? (
+          <SalaryHikeTool />
+        ) : tool.slug === 'epf-calculator' ? (
+          <EpfCalculatorTool />
         ) : tool.slug === 'video-compressor' ? (
           <VideoCompressorTool />
         ) : tool.slug === 'video-trimmer' ? (
