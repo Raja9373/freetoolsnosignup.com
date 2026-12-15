@@ -538,6 +538,18 @@ import {
   BulkRenamePreviewTool,
   FileExtensionChangerGuideTool,
 } from '../components/file40';
+import {
+  HtmlColorPickerTool,
+  GradientGeneratorTool,
+  BoxShadowGeneratorTool,
+  BorderRadiusGeneratorTool,
+  CssButtonGeneratorTool,
+  FlexboxPlaygroundTool,
+  GridPlaygroundTool,
+  MetaTagGeneratorTool,
+  FaviconPreviewTool,
+  OpenGraphTagGeneratorTool,
+} from '../components/web41';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -1963,6 +1975,26 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <BulkRenamePreviewTool />
         ) : tool.slug === 'file-extension-changer-guide' ? (
           <FileExtensionChangerGuideTool />
+        ) : tool.slug === 'html-color-picker' ? (
+          <HtmlColorPickerTool />
+        ) : tool.slug === 'gradient-generator' ? (
+          <GradientGeneratorTool />
+        ) : tool.slug === 'box-shadow-generator' ? (
+          <BoxShadowGeneratorTool />
+        ) : tool.slug === 'border-radius-generator' ? (
+          <BorderRadiusGeneratorTool />
+        ) : tool.slug === 'css-button-generator' ? (
+          <CssButtonGeneratorTool />
+        ) : tool.slug === 'flexbox-playground' ? (
+          <FlexboxPlaygroundTool />
+        ) : tool.slug === 'grid-playground' ? (
+          <GridPlaygroundTool />
+        ) : tool.slug === 'meta-tag-generator' ? (
+          <MetaTagGeneratorTool />
+        ) : tool.slug === 'favicon-preview' ? (
+          <FaviconPreviewTool />
+        ) : tool.slug === 'open-graph-tag-generator' ? (
+          <OpenGraphTagGeneratorTool />
         ) : tool.slug === 'video-compressor' ? (
           <VideoCompressorTool />
         ) : tool.slug === 'video-trimmer' ? (
