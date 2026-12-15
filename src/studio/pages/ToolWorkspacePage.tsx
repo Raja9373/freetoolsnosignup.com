@@ -610,6 +610,18 @@ import {
   VolumeConverterTool,
   WeightConverterTool as Conv46WeightConverterTool,
 } from '../components/conv46';
+import {
+  RemoveLineBreaksTool,
+  AddLineBreaksTool,
+  CapitalizeEachWordTool,
+  TextToListTool,
+  ListToTextTool,
+  RemoveHtmlTagsTool,
+  ExtractEmailsTool,
+  ExtractUrlsTool,
+  ExtractNumbersTool,
+  WordFrequencyTool,
+} from '../components/text47';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -2155,6 +2167,26 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <VolumeConverterTool />
         ) : tool.slug === 'weight-converter' ? (
           <Conv46WeightConverterTool />
+        ) : tool.slug === 'remove-line-breaks' ? (
+          <RemoveLineBreaksTool />
+        ) : tool.slug === 'add-line-breaks' ? (
+          <AddLineBreaksTool />
+        ) : tool.slug === 'capitalize-each-word' ? (
+          <CapitalizeEachWordTool />
+        ) : tool.slug === 'text-to-list' ? (
+          <TextToListTool />
+        ) : tool.slug === 'list-to-text' ? (
+          <ListToTextTool />
+        ) : tool.slug === 'remove-html-tags' ? (
+          <RemoveHtmlTagsTool />
+        ) : tool.slug === 'extract-emails' ? (
+          <ExtractEmailsTool />
+        ) : tool.slug === 'extract-urls' ? (
+          <ExtractUrlsTool />
+        ) : tool.slug === 'extract-numbers' ? (
+          <ExtractNumbersTool />
+        ) : tool.slug === 'word-frequency' ? (
+          <WordFrequencyTool />
         ) : tool.slug === 'video-compressor' ? (
           <VideoCompressorTool />
         ) : tool.slug === 'video-trimmer' ? (
