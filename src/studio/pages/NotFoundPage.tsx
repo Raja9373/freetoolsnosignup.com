@@ -30,7 +30,7 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({
         </div>
 
         <p className="text-xs font-bold uppercase tracking-widest text-[#C9A227] mb-2">
-          404 / 410 — Page Not Found
+          404 — Page Not Found
         </p>
 
         <h1 className="text-2xl sm:text-4xl font-extrabold text-[#0A1633] tracking-tight mb-4">
@@ -45,7 +45,7 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({
           ) : (
             'The requested URL is not an active tool or article on freetoolsnosignup.com.'
           )}{' '}
-          Explore our 142 free browser-based tools below with zero signup.
+          Explore our 511 free browser-based tools below with zero signup.
         </p>
 
         <div className="flex flex-wrap items-center justify-center gap-3 mb-10">

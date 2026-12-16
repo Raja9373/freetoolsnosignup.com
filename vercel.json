@@ -1,6 +1,216 @@
 {
   "redirects": [
     {
+      "source": "/tool/:slug(paystub-generator|pay-stub-generator|payslip-generator|free-paystub-generator|paystub-maker|salary-slip-maker|gehaltsabrechnung-generator|fiche-de-paie-generateur)",
+      "destination": "https://www.freetoolsnosignup.com/tool/salary-slip-generator",
+      "permanent": true
+    },
+    {
+      "source": "/tool/:slug(paystub-generator|pay-stub-generator|payslip-generator|free-paystub-generator|paystub-maker|salary-slip-maker|gehaltsabrechnung-generator|fiche-de-paie-generateur)/",
+      "destination": "https://www.freetoolsnosignup.com/tool/salary-slip-generator",
+      "permanent": true
+    },
+    {
+      "source": "/en/tool/:slug(paystub-generator|pay-stub-generator|payslip-generator|free-paystub-generator|paystub-maker|salary-slip-maker|gehaltsabrechnung-generator|fiche-de-paie-generateur)",
+      "destination": "https://www.freetoolsnosignup.com/tool/salary-slip-generator",
+      "permanent": true
+    },
+    {
+      "source": "/en/tool/:slug(paystub-generator|pay-stub-generator|payslip-generator|free-paystub-generator|paystub-maker|salary-slip-maker|gehaltsabrechnung-generator|fiche-de-paie-generateur)/",
+      "destination": "https://www.freetoolsnosignup.com/tool/salary-slip-generator",
+      "permanent": true
+    },
+    {
+      "source": "/:lang(hi|es|pt|fr|de|ar|id|ja|ru|bn|ta|te|mr|ur|pa|vi|th|ko|tr|it|nl|pl|uk|ro|cs|hu|el|he|fa|sw|ha|am|ne|si|km|lo|my|ms|tl)/tool/:slug(paystub-generator|pay-stub-generator|payslip-generator|free-paystub-generator|paystub-maker|salary-slip-maker|gehaltsabrechnung-generator|fiche-de-paie-generateur)",
+      "destination": "https://www.freetoolsnosignup.com/:lang/tool/salary-slip-generator",
+      "permanent": true
+    },
+    {
+      "source": "/:lang(hi|es|pt|fr|de|ar|id|ja|ru|bn|ta|te|mr|ur|pa|vi|th|ko|tr|it|nl|pl|uk|ro|cs|hu|el|he|fa|sw|ha|am|ne|si|km|lo|my|ms|tl)/tool/:slug(paystub-generator|pay-stub-generator|payslip-generator|free-paystub-generator|paystub-maker|salary-slip-maker|gehaltsabrechnung-generator|fiche-de-paie-generateur)/",
+      "destination": "https://www.freetoolsnosignup.com/:lang/tool/salary-slip-generator",
+      "permanent": true
+    },
+    {
+      "source": "/tool/:slug(take-home-pay-calculator|paycheck-calculator|income-tax-calculator-us|income-tax-calculator-uk|netto-brutto-rechner|calcul-salaire-brut-net|salary-calc)",
+      "destination": "https://www.freetoolsnosignup.com/tool/salary-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/tool/:slug(take-home-pay-calculator|paycheck-calculator|income-tax-calculator-us|income-tax-calculator-uk|netto-brutto-rechner|calcul-salaire-brut-net|salary-calc)/",
+      "destination": "https://www.freetoolsnosignup.com/tool/salary-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/en/tool/:slug(take-home-pay-calculator|paycheck-calculator|income-tax-calculator-us|income-tax-calculator-uk|netto-brutto-rechner|calcul-salaire-brut-net|salary-calc)",
+      "destination": "https://www.freetoolsnosignup.com/tool/salary-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/en/tool/:slug(take-home-pay-calculator|paycheck-calculator|income-tax-calculator-us|income-tax-calculator-uk|netto-brutto-rechner|calcul-salaire-brut-net|salary-calc)/",
+      "destination": "https://www.freetoolsnosignup.com/tool/salary-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/:lang(hi|es|pt|fr|de|ar|id|ja|ru|bn|ta|te|mr|ur|pa|vi|th|ko|tr|it|nl|pl|uk|ro|cs|hu|el|he|fa|sw|ha|am|ne|si|km|lo|my|ms|tl)/tool/:slug(take-home-pay-calculator|paycheck-calculator|income-tax-calculator-us|income-tax-calculator-uk|netto-brutto-rechner|calcul-salaire-brut-net|salary-calc)",
+      "destination": "https://www.freetoolsnosignup.com/:lang/tool/salary-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/:lang(hi|es|pt|fr|de|ar|id|ja|ru|bn|ta|te|mr|ur|pa|vi|th|ko|tr|it|nl|pl|uk|ro|cs|hu|el|he|fa|sw|ha|am|ne|si|km|lo|my|ms|tl)/tool/:slug(take-home-pay-calculator|paycheck-calculator|income-tax-calculator-us|income-tax-calculator-uk|netto-brutto-rechner|calcul-salaire-brut-net|salary-calc)/",
+      "destination": "https://www.freetoolsnosignup.com/:lang/tool/salary-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/tool/:slug(free-invoice-generator|invoice-maker|invoice-pdf-generator|online-invoice-generator|tax-invoice-generator)",
+      "destination": "https://www.freetoolsnosignup.com/tool/invoice-generator-global",
+      "permanent": true
+    },
+    {
+      "source": "/tool/:slug(free-invoice-generator|invoice-maker|invoice-pdf-generator|online-invoice-generator|tax-invoice-generator)/",
+      "destination": "https://www.freetoolsnosignup.com/tool/invoice-generator-global",
+      "permanent": true
+    },
+    {
+      "source": "/en/tool/:slug(free-invoice-generator|invoice-maker|invoice-pdf-generator|online-invoice-generator|tax-invoice-generator)",
+      "destination": "https://www.freetoolsnosignup.com/tool/invoice-generator-global",
+      "permanent": true
+    },
+    {
+      "source": "/en/tool/:slug(free-invoice-generator|invoice-maker|invoice-pdf-generator|online-invoice-generator|tax-invoice-generator)/",
+      "destination": "https://www.freetoolsnosignup.com/tool/invoice-generator-global",
+      "permanent": true
+    },
+    {
+      "source": "/:lang(hi|es|pt|fr|de|ar|id|ja|ru|bn|ta|te|mr|ur|pa|vi|th|ko|tr|it|nl|pl|uk|ro|cs|hu|el|he|fa|sw|ha|am|ne|si|km|lo|my|ms|tl)/tool/:slug(free-invoice-generator|invoice-maker|invoice-pdf-generator|online-invoice-generator|tax-invoice-generator)",
+      "destination": "https://www.freetoolsnosignup.com/:lang/tool/invoice-generator-global",
+      "permanent": true
+    },
+    {
+      "source": "/:lang(hi|es|pt|fr|de|ar|id|ja|ru|bn|ta|te|mr|ur|pa|vi|th|ko|tr|it|nl|pl|uk|ro|cs|hu|el|he|fa|sw|ha|am|ne|si|km|lo|my|ms|tl)/tool/:slug(free-invoice-generator|invoice-maker|invoice-pdf-generator|online-invoice-generator|tax-invoice-generator)/",
+      "destination": "https://www.freetoolsnosignup.com/:lang/tool/invoice-generator-global",
+      "permanent": true
+    },
+    {
+      "source": "/tool/:slug(tax-id-validator|tax-id-checker|vat-number-checker|vat-id-validator|vat-validator|ein-validator|ein-checker)",
+      "destination": "https://www.freetoolsnosignup.com/tool/global-tax-id-checker",
+      "permanent": true
+    },
+    {
+      "source": "/tool/:slug(tax-id-validator|tax-id-checker|vat-number-checker|vat-id-validator|vat-validator|ein-validator|ein-checker)/",
+      "destination": "https://www.freetoolsnosignup.com/tool/global-tax-id-checker",
+      "permanent": true
+    },
+    {
+      "source": "/en/tool/:slug(tax-id-validator|tax-id-checker|vat-number-checker|vat-id-validator|vat-validator|ein-validator|ein-checker)",
+      "destination": "https://www.freetoolsnosignup.com/tool/global-tax-id-checker",
+      "permanent": true
+    },
+    {
+      "source": "/en/tool/:slug(tax-id-validator|tax-id-checker|vat-number-checker|vat-id-validator|vat-validator|ein-validator|ein-checker)/",
+      "destination": "https://www.freetoolsnosignup.com/tool/global-tax-id-checker",
+      "permanent": true
+    },
+    {
+      "source": "/:lang(hi|es|pt|fr|de|ar|id|ja|ru|bn|ta|te|mr|ur|pa|vi|th|ko|tr|it|nl|pl|uk|ro|cs|hu|el|he|fa|sw|ha|am|ne|si|km|lo|my|ms|tl)/tool/:slug(tax-id-validator|tax-id-checker|vat-number-checker|vat-id-validator|vat-validator|ein-validator|ein-checker)",
+      "destination": "https://www.freetoolsnosignup.com/:lang/tool/global-tax-id-checker",
+      "permanent": true
+    },
+    {
+      "source": "/:lang(hi|es|pt|fr|de|ar|id|ja|ru|bn|ta|te|mr|ur|pa|vi|th|ko|tr|it|nl|pl|uk|ro|cs|hu|el|he|fa|sw|ha|am|ne|si|km|lo|my|ms|tl)/tool/:slug(tax-id-validator|tax-id-checker|vat-number-checker|vat-id-validator|vat-validator|ein-validator|ein-checker)/",
+      "destination": "https://www.freetoolsnosignup.com/:lang/tool/global-tax-id-checker",
+      "permanent": true
+    },
+    {
+      "source": "/tool/:slug(vat-calculator|sales-tax-calculator|gst-calculator|mwst-rechner|calculateur-tva)",
+      "destination": "https://www.freetoolsnosignup.com/tool/gst-tax-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/tool/:slug(vat-calculator|sales-tax-calculator|gst-calculator|mwst-rechner|calculateur-tva)/",
+      "destination": "https://www.freetoolsnosignup.com/tool/gst-tax-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/en/tool/:slug(vat-calculator|sales-tax-calculator|gst-calculator|mwst-rechner|calculateur-tva)",
+      "destination": "https://www.freetoolsnosignup.com/tool/gst-tax-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/en/tool/:slug(vat-calculator|sales-tax-calculator|gst-calculator|mwst-rechner|calculateur-tva)/",
+      "destination": "https://www.freetoolsnosignup.com/tool/gst-tax-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/:lang(hi|es|pt|fr|de|ar|id|ja|ru|bn|ta|te|mr|ur|pa|vi|th|ko|tr|it|nl|pl|uk|ro|cs|hu|el|he|fa|sw|ha|am|ne|si|km|lo|my|ms|tl)/tool/:slug(vat-calculator|sales-tax-calculator|gst-calculator|mwst-rechner|calculateur-tva)",
+      "destination": "https://www.freetoolsnosignup.com/:lang/tool/gst-tax-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/:lang(hi|es|pt|fr|de|ar|id|ja|ru|bn|ta|te|mr|ur|pa|vi|th|ko|tr|it|nl|pl|uk|ro|cs|hu|el|he|fa|sw|ha|am|ne|si|km|lo|my|ms|tl)/tool/:slug(vat-calculator|sales-tax-calculator|gst-calculator|mwst-rechner|calculateur-tva)/",
+      "destination": "https://www.freetoolsnosignup.com/:lang/tool/gst-tax-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/tool/:slug(mortgage-calculator|mortgage-emi-calculator|loan-emi-calculator|loan-calculator|emi-calculator|mortgage-calc)",
+      "destination": "https://www.freetoolsnosignup.com/tool/emi-loan-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/tool/:slug(mortgage-calculator|mortgage-emi-calculator|loan-emi-calculator|loan-calculator|emi-calculator|mortgage-calc)/",
+      "destination": "https://www.freetoolsnosignup.com/tool/emi-loan-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/en/tool/:slug(mortgage-calculator|mortgage-emi-calculator|loan-emi-calculator|loan-calculator|emi-calculator|mortgage-calc)",
+      "destination": "https://www.freetoolsnosignup.com/tool/emi-loan-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/en/tool/:slug(mortgage-calculator|mortgage-emi-calculator|loan-emi-calculator|loan-calculator|emi-calculator|mortgage-calc)/",
+      "destination": "https://www.freetoolsnosignup.com/tool/emi-loan-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/:lang(hi|es|pt|fr|de|ar|id|ja|ru|bn|ta|te|mr|ur|pa|vi|th|ko|tr|it|nl|pl|uk|ro|cs|hu|el|he|fa|sw|ha|am|ne|si|km|lo|my|ms|tl)/tool/:slug(mortgage-calculator|mortgage-emi-calculator|loan-emi-calculator|loan-calculator|emi-calculator|mortgage-calc)",
+      "destination": "https://www.freetoolsnosignup.com/:lang/tool/emi-loan-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/:lang(hi|es|pt|fr|de|ar|id|ja|ru|bn|ta|te|mr|ur|pa|vi|th|ko|tr|it|nl|pl|uk|ro|cs|hu|el|he|fa|sw|ha|am|ne|si|km|lo|my|ms|tl)/tool/:slug(mortgage-calculator|mortgage-emi-calculator|loan-emi-calculator|loan-calculator|emi-calculator|mortgage-calc)/",
+      "destination": "https://www.freetoolsnosignup.com/:lang/tool/emi-loan-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/tool/:slug(freelance-hourly-rate-calculator|hourly-rate-calculator|contractor-day-rate-calculator|margin-markup-calculator)",
+      "destination": "https://www.freetoolsnosignup.com/tool/freelance-rate-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/tool/:slug(freelance-hourly-rate-calculator|hourly-rate-calculator|contractor-day-rate-calculator|margin-markup-calculator)/",
+      "destination": "https://www.freetoolsnosignup.com/tool/freelance-rate-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/en/tool/:slug(freelance-hourly-rate-calculator|hourly-rate-calculator|contractor-day-rate-calculator|margin-markup-calculator)",
+      "destination": "https://www.freetoolsnosignup.com/tool/freelance-rate-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/en/tool/:slug(freelance-hourly-rate-calculator|hourly-rate-calculator|contractor-day-rate-calculator|margin-markup-calculator)/",
+      "destination": "https://www.freetoolsnosignup.com/tool/freelance-rate-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/:lang(hi|es|pt|fr|de|ar|id|ja|ru|bn|ta|te|mr|ur|pa|vi|th|ko|tr|it|nl|pl|uk|ro|cs|hu|el|he|fa|sw|ha|am|ne|si|km|lo|my|ms|tl)/tool/:slug(freelance-hourly-rate-calculator|hourly-rate-calculator|contractor-day-rate-calculator|margin-markup-calculator)",
+      "destination": "https://www.freetoolsnosignup.com/:lang/tool/freelance-rate-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/:lang(hi|es|pt|fr|de|ar|id|ja|ru|bn|ta|te|mr|ur|pa|vi|th|ko|tr|it|nl|pl|uk|ro|cs|hu|el|he|fa|sw|ha|am|ne|si|km|lo|my|ms|tl)/tool/:slug(freelance-hourly-rate-calculator|hourly-rate-calculator|contractor-day-rate-calculator|margin-markup-calculator)/",
+      "destination": "https://www.freetoolsnosignup.com/:lang/tool/freelance-rate-calculator",
+      "permanent": true
+    },
+    {
       "source": "/en",
       "has": [{ "type": "host", "value": "freetoolsnosignup.com" }],
       "destination": "https://www.freetoolsnosignup.com/",
@@ -160,6 +370,11 @@
       "permanent": true
     }
   ],
+  "functions": {
+    "api/ssr.ts": {
+      "includeFiles": "dist/index.html"
+    }
+  },
   "rewrites": [
     {
       "source": "/manifest.json",
@@ -199,10 +414,28 @@
     },
     {
       "source": "/(.*)",
-      "destination": "/index.html"
+      "destination": "/api/ssr?__path=/$1"
     }
   ],
   "headers": [
+    {
+      "source": "/",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "index, follow"
+        }
+      ]
+    },
+    {
+      "source": "/(sitemap.*\\.xml|robots\\.txt|ads\\.txt|llms\\.txt)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
     {
       "source": "/assets/(.*)",
       "headers": [

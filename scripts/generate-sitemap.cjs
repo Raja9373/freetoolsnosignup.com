@@ -117,6 +117,7 @@ const tier1FinanceToolSlugs = [
   'invoice-generator-global',
   'salary-slip-generator',
   'global-tax-id-checker',
+  'freelance-rate-calculator',
 ];
 
 const tier1FinancePaths = new Set([
