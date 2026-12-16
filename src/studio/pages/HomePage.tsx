@@ -92,6 +92,10 @@ export const HomePage: React.FC<HomePageProps> = ({
       {/* Compact Royal Navy Hero Header */}
       <section className="bg-[#0A1633] text-white border-b border-white/10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 text-center">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-[#C9A227]/45 text-[#E5C158] text-xs font-display font-bold tracking-wide mb-4">
+            <Sparkles className="w-3.5 h-3.5 shrink-0" />
+            <span>511 Free Browser Tools · Zero Signup · 100% Private</span>
+          </div>
           <h1
             className="font-display font-extrabold text-2xl sm:text-5xl tracking-tight text-white max-w-3xl mx-auto leading-[1.12]"
             style={{ textWrap: 'balance' }}

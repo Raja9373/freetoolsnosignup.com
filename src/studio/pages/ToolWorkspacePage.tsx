@@ -665,6 +665,14 @@ import {
   BabyNameGeneratorTool as High51BabyNameGeneratorTool,
   FutureBabyPredictorTool,
 } from '../components/high51';
+import {
+  HevcToMp4ConverterTool,
+  InstagramReelSaverGuideTool,
+  FacebookVideoSaverGuideTool,
+  VideoDownloaderGuideTool,
+  AiHashtagGeneratorTool,
+  YoutubeChannelNameGeneratorTool,
+} from '../components/high52';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -2300,6 +2308,18 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <High51BabyNameGeneratorTool />
         ) : tool.slug === 'future-baby-predictor' ? (
           <FutureBabyPredictorTool />
+        ) : tool.slug === 'hevc-to-mp4-converter' ? (
+          <HevcToMp4ConverterTool />
+        ) : tool.slug === 'instagram-reel-saver-guide' ? (
+          <InstagramReelSaverGuideTool />
+        ) : tool.slug === 'facebook-video-saver-guide' ? (
+          <FacebookVideoSaverGuideTool />
+        ) : tool.slug === 'video-downloader-guide' ? (
+          <VideoDownloaderGuideTool />
+        ) : tool.slug === 'ai-hashtag-generator' ? (
+          <AiHashtagGeneratorTool />
+        ) : tool.slug === 'youtube-channel-name-generator' ? (
+          <YoutubeChannelNameGeneratorTool />
         ) : tool.slug === 'video-compressor' ? (
           <VideoCompressorTool />
         ) : tool.slug === 'video-trimmer' ? (

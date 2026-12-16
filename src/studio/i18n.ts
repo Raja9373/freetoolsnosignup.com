@@ -202,7 +202,7 @@ const EN_BASE: UIStrings = {
     },
   },
   seoHomeTitle: 'freetoolsnosignup.com — Free PDF, Writing SEO, GIF & Notion Tools (No Signup)',
-  seoHomeDesc: 'Use 142 free online browser tools across PDF Studio, Writing & SEO Studio, GIF & Video Studio, and Notion Studio. No signup, no watermark.',
+  seoHomeDesc: 'Use 511 free online browser tools across PDF Studio, Writing & SEO Studio, GIF & Video Studio, and Notion Studio. No signup, no watermark.',
   seoToolTitleSuffix: 'Online Free - Without Signup | freetoolsnosignup.com',
   seoToolDescPrefix: 'Use free',
   seoToolDescSuffix: 'online without signup or watermark. Files stay private in your browser.',

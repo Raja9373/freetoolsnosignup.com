@@ -791,7 +791,7 @@ export default function App() {
     if (isNotFound) {
       const notFoundTitle = '404 Page Not Found | freetoolsnosignup.com';
       const notFoundDesc =
-        'This page has moved or no longer exists. Browse 475+ free browser-based PDF, Writing, SEO, GIF, Video, Image, and Business tools on freetoolsnosignup.com.';
+        'This page has moved or no longer exists. Browse 511 free browser-based PDF, Writing, SEO, GIF, Video, Image, and Business tools on freetoolsnosignup.com.';
       document.title = notFoundTitle;
       setMetaTag('meta[name="robots"]', 'name', 'robots', 'noindex, nofollow');
       setMetaTag('meta[name="description"]', 'name', 'description', notFoundDesc);
@@ -831,7 +831,7 @@ export default function App() {
 
     let title = t.seoHomeTitle;
     let description = t.seoHomeDesc;
-    let appName = 'freetoolsnosignup.com — 475+ Free Browser Tools (No Signup)';
+    let appName = 'freetoolsnosignup.com — 511 Free Browser Tools (No Signup)';
     let ogType = 'website';
 
     if (route.type === 'regionalHub') {
@@ -880,7 +880,7 @@ export default function App() {
         terms: t.footerTerms,
       };
       const descMap = {
-        about: 'Learn about freetoolsnosignup.com — 475+ fast, private, browser-based tools with zero signup required.',
+        about: 'Learn about freetoolsnosignup.com — 511 fast, private, browser-based tools with zero signup required.',
         contact: 'Contact freetoolsnosignup.com for support, feedback, bug reports, or business inquiries.',
         privacy: 'Read the freetoolsnosignup.com Privacy Policy. All tools process files locally in your browser.',
         terms: 'Review the Terms of Service for using freetoolsnosignup.com free browser-based online tools and guides.',

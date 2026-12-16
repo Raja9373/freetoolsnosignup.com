@@ -256,7 +256,7 @@ async function startServer() {
   <div class="card">
     <div class="badge">${label}</div>
     <h1>${heading}</h1>
-    <p>The URL <code>${escapeHtml(reqPath)}</code> is not an active page on freetoolsnosignup.com. Explore 475+ free browser-based tools on our homepage.</p>
+    <p>The URL <code>${escapeHtml(reqPath)}</code> is not an active page on freetoolsnosignup.com. Explore 511 free browser-based tools on our homepage.</p>
     <a class="btn" href="https://www.freetoolsnosignup.com/">Go to freetoolsnosignup.com</a>
   </div>
 </body>
@@ -1082,7 +1082,7 @@ async function startServer() {
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     res.send(`# freetoolsnosignup.com
 
-> Free Tools. No Signup. No Limits. 475+ real browser-based tools across PDF, Image, Video & GIF, Audio, Writing & SEO, Converter, Calculator, Developer, Business, and Fun Studios in 40 languages serving 249 countries.
+> Free Tools. No Signup. No Limits. 511 real browser-based tools across PDF, Image, Video & GIF, Audio, Writing & SEO, Converter, Calculator, Developer, Business, and Fun Studios in 40 languages serving 249 countries.
 
 ## Studios & Guides
 - [PDF Studio](https://www.freetoolsnosignup.com/pdf-studio): Browser-based PDF utilities.
