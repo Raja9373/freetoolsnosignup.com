@@ -641,6 +641,30 @@ import {
   YoutubeMoneyCalculatorTool,
   InstagramEngagementCalculatorTool,
 } from '../components/high49';
+import {
+  InstagramBioAdvancedTool,
+  TiktokCaptionGeneratorTool,
+  AiBackgroundRemoverAdvancedTool,
+  PhotoEnhancerTool,
+  OwnVideoToMp3Tool,
+  VoiceToTextTool,
+  PlagiarismCheckerAdvancedTool,
+  EssayWriterTool,
+  CoverLetterWriterTool,
+  LoveCalculatorTool as High50LoveCalculatorTool,
+} from '../components/high50';
+import {
+  AgeHoroscopeTool,
+  ResumeBuilderTool,
+  BusinessNameGeneratorTool,
+  SloganAdvancedTool,
+  YoutubeTagGeneratorTool,
+  InvoiceAdvancedTool,
+  SalaryInHandTool,
+  RandomDareGeneratorTool,
+  BabyNameGeneratorTool as High51BabyNameGeneratorTool,
+  FutureBabyPredictorTool,
+} from '../components/high51';
 import { getCategoryForTool, getToolsByCategory } from '../categories';
 import { getUniversalToolSpec } from '../engines/universalEngine';
 import { trackToolEvent } from '../analytics';
@@ -2236,6 +2260,46 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <YoutubeMoneyCalculatorTool />
         ) : tool.slug === 'instagram-engagement-calculator' ? (
           <InstagramEngagementCalculatorTool />
+        ) : tool.slug === 'instagram-bio-advanced' ? (
+          <InstagramBioAdvancedTool />
+        ) : tool.slug === 'tiktok-caption-generator' ? (
+          <TiktokCaptionGeneratorTool />
+        ) : tool.slug === 'ai-background-remover-advanced' ? (
+          <AiBackgroundRemoverAdvancedTool />
+        ) : tool.slug === 'photo-enhancer' ? (
+          <PhotoEnhancerTool />
+        ) : tool.slug === 'own-video-to-mp3' ? (
+          <OwnVideoToMp3Tool />
+        ) : tool.slug === 'voice-to-text' ? (
+          <VoiceToTextTool />
+        ) : tool.slug === 'plagiarism-checker-advanced' ? (
+          <PlagiarismCheckerAdvancedTool />
+        ) : tool.slug === 'essay-writer' ? (
+          <EssayWriterTool />
+        ) : tool.slug === 'cover-letter-writer' ? (
+          <CoverLetterWriterTool />
+        ) : tool.slug === 'love-calculator' ? (
+          <High50LoveCalculatorTool />
+        ) : tool.slug === 'age-horoscope' ? (
+          <AgeHoroscopeTool />
+        ) : tool.slug === 'resume-builder' ? (
+          <ResumeBuilderTool />
+        ) : tool.slug === 'business-name-generator' ? (
+          <BusinessNameGeneratorTool />
+        ) : tool.slug === 'slogan-advanced' ? (
+          <SloganAdvancedTool />
+        ) : tool.slug === 'youtube-tag-generator' ? (
+          <YoutubeTagGeneratorTool />
+        ) : tool.slug === 'invoice-advanced' ? (
+          <InvoiceAdvancedTool />
+        ) : tool.slug === 'salary-in-hand' ? (
+          <SalaryInHandTool />
+        ) : tool.slug === 'random-dare-generator' ? (
+          <RandomDareGeneratorTool />
+        ) : tool.slug === 'baby-name-generator' ? (
+          <High51BabyNameGeneratorTool />
+        ) : tool.slug === 'future-baby-predictor' ? (
+          <FutureBabyPredictorTool />
         ) : tool.slug === 'video-compressor' ? (
           <VideoCompressorTool />
         ) : tool.slug === 'video-trimmer' ? (
