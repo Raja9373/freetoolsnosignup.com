@@ -1,12 +1,7 @@
 import type { LangCode } from './i18n';
 import type { StudioTool } from './toolsCatalog';
 import { getTranslatedToolName } from './toolNames';
-import {
-  getHighCtrToolMeta,
-  PRIORITY_LOCALE_CTR,
-  type PriorityLangCode,
-} from './highCtrSeo';
-import { getNativeHighRpmToolOverride } from './regionalHubs';
+import { formatHighCtrToolMeta } from './nativeSeoLocales';
 import { getTier1ToolSeoOverride } from './tier1FinanceSeo';
 
 const LEAKED_KEYWORD_RE = /\bkeyword-(?!research\b|density\b|planner\b|generator\b|finder\b|tracker\b|checker\b|tool\b)[a-z0-9]{8}\b(?!-)/gi;
@@ -163,87 +158,18 @@ export function getToolSeoMeta(
   tool: StudioTool,
   lang: LangCode,
 ): { title: string; h1: string; description: string } {
+  if (lang === 'en' || lang === 'de' || lang === 'fr' || lang === 'ja') {
+    const tier1 = getTier1ToolSeoOverride(tool.slug, lang);
+    if (tier1) {
+      return {
+        title: tier1.title,
+        h1: tier1.h1,
+        description: tier1.description,
+      };
+    }
+  }
   const localName = sanitizeSeoKeyword(getTranslatedToolName(tool, lang));
-  const shortDesc = sanitizeSeoKeyword(lang === 'hi' ? tool.hiShortDesc : tool.shortDesc);
-
-  // 0a. Tier-1 Finance & Business localized SEO overrides (US/EN, UK, DE, FR, JA)
-  const tier1Override = getTier1ToolSeoOverride(tool.slug, lang);
-  if (tier1Override) {
-    return {
-      title: tier1Override.title,
-      h1: tier1Override.h1,
-      description: tier1Override.description,
-    };
-  }
-
-  // 0b. Exact native-speaker high-RPM overrides for Top 6 international markets (FR, DE, ES, JA, RU, PT)
-  const nativeMarketOverride = getNativeHighRpmToolOverride(tool.slug, lang);
-  if (nativeMarketOverride) {
-    return {
-      title: nativeMarketOverride.title,
-      h1: nativeMarketOverride.h1,
-      description: nativeMarketOverride.description,
-    };
-  }
-
-  // 1. High-CTR hand-crafted overrides for all Top 21 GSC winning tools (English + 18 priority languages)
-  const highCtr = getHighCtrToolMeta(tool.slug, lang, localName, shortDesc);
-  if (highCtr) {
-    return highCtr;
-  }
-
-  // 2. Specialized compress-pdf overrides
-  if (tool.slug === 'compress-pdf') {
-    if (lang === 'en') {
-      return {
-        title: 'Compress PDF Online Free — Reduce PDF Size (No Signup)',
-        h1: 'Compress PDF Online Free — Reduce PDF Size',
-        description:
-          'Compress PDF online free with no signup and no watermark. Reduce PDF file size in seconds directly in your browser while keeping files 100% private.',
-      };
-    }
-    if (lang === 'hi') {
-      return {
-        title: 'PDF Compress Online Free — बिना साइनअप पीडीएफ छोटा करें',
-        h1: 'ऑनलाइन मुफ़्त पीडीएफ कंप्रेस करें',
-        description:
-          'बिना साइनअप और बिना वॉटरमार्क के ऑनलाइन मुफ़्त पीडीएफ फ़ाइल का आकार कम करें। 100% प्राइवेट ब्राउज़र प्रोसेसिंग।',
-      };
-    }
-    if (lang === 'es') {
-      return {
-        title: 'Comprimir PDF Online Gratis — Reducir Tamaño (Sin Registro)',
-        h1: 'Comprimir PDF Online Gratis',
-        description:
-          'Comprimir PDF online gratis sin registro y sin marca de agua directamente en tu navegador. Rápido, privado y sin límites.',
-      };
-    }
-  }
-
-  // 3. Clean high-CTR localized template for all remaining 454 tools across all 40 languages
-  const tokens = LOCALE_FREE_WORDS[lang] || LOCALE_FREE_WORDS.en;
-  const priorityCtr = PRIORITY_LOCALE_CTR[lang as PriorityLangCode];
-
-  if (lang === 'en') {
-    const cleanH1 = `Free ${localName} Online`;
-    const cleanTitle = `Free ${localName} Online (${tokens.noSignup})`;
-    return {
-      title: cleanTitle.slice(0, 74),
-      h1: cleanH1,
-      description: `Use ${localName} online free with no signup or watermarks. ${shortDesc} Fast, private 100% browser-based tool.`.slice(0, 160),
-    };
-  }
-
-  const localizedTitle = `${localName} ${tokens.online} ${tokens.free} (${tokens.noSignup})`;
-  const localizedH1 = `${localName} ${tokens.online} ${tokens.free}`;
-  const localizedDesc = priorityCtr
-    ? `${localizedTitle}. ${priorityCtr.descSuffix}`
-    : `${localName} ${tokens.online} ${tokens.free} (${tokens.noSignup}, ${tokens.noWatermark}). ${shortDesc}`;
-
-  return {
-    title: localizedTitle.slice(0, 76),
-    h1: localizedH1,
-    description: localizedDesc.slice(0, 160),
-  };
+  return formatHighCtrToolMeta(localName, lang);
 }
+
 

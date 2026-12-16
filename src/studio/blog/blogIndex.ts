@@ -1,5 +1,7 @@
 import type { LangCode } from '../i18n';
 import type { StudioId } from '../toolsCatalog';
+import { getCachedToolName } from '../toolNames';
+import { formatNativeBlogSeoMeta } from '../nativeSeoLocales';
 
 export type BlogCategory = 'pdf' | 'writing' | 'gif' | 'notion';
 
@@ -837,88 +839,8 @@ export function getRelatedArticlesForTool(
   return combined;
 }
 
-const BLOG_UI_LOCALE_TITLE_PREFIX: Record<LangCode, string> = {
-  en: '',
-  hi: 'गाइड: ',
-  es: 'Guía: ',
-  pt: 'Guia: ',
-  fr: 'Guide : ',
-  de: 'Anleitung: ',
-  ar: 'دليل: ',
-  id: 'Panduan: ',
-  ja: 'ガイド: ',
-  ru: 'Гайд: ',
-  bn: 'গাইড: ',
-  ta: 'வழிகாட்டி: ',
-  te: 'గైడ్: ',
-  mr: 'मार्गदर्शक: ',
-  ur: 'گائیڈ: ',
-  pa: 'ਗਾਈਡ: ',
-  vi: 'Hướng dẫn: ',
-  th: 'คู่มือ: ',
-  ko: '가이드: ',
-  tr: 'Rehber: ',
-  it: 'Guida: ',
-  nl: 'Gids: ',
-  pl: 'Poradnik: ',
-  uk: 'Гайд: ',
-  ro: 'Ghid: ',
-  cs: 'Návod: ',
-  hu: 'Útmutató: ',
-  el: 'Οδηγός: ',
-  he: 'מדריך: ',
-  fa: 'راهنما: ',
-  sw: 'Mwongozo: ',
-  ha: 'Jagora: ',
-  am: 'መመሪያ: ',
-  ne: 'गाइड: ',
-  si: 'මාර්ගෝපදේශය: ',
-  km: 'មគ្គុទ្ទេសក៍: ',
-  lo: 'ຄູ່ມື: ',
-  my: 'လမ်းညွှန်: ',
-  ms: 'Panduan: ',
-  tl: 'Gabay: ',
-};
-
-const BLOG_NO_SIGNUP_SUFFIX: Partial<Record<LangCode, string>> = {
-  en: 'Free, No Signup',
-  fr: 'Gratuit, Sans Inscription',
-  de: 'Kostenlos, Ohne Anmeldung',
-  es: 'Gratis, Sin Registro',
-  pt: 'Grátis, Sem Cadastro',
-  ru: 'Бесплатно, Без Регистрации',
-  ja: '無料・登録不要',
-  ar: 'مجاني بدون تسجيل',
-  nl: 'Gratis, Zonder Registratie',
-  pl: 'Za Darmo, Bez Rejestracji',
-  it: 'Gratis, Senza Registrazione',
-  tr: 'Ücretsiz, Üyeliksiz',
-  vi: 'Miễn Phí, Không Đăng Ký',
-  uk: 'Безкоштовно, Без Реєстрації',
-  cs: 'Zdarma, Bez Registrace',
-  ko: '무료, 회원가입 없음',
-  hi: 'मुफ़्त, बिना साइनअप',
-  id: 'Gratis, Tanpa Daftar',
-  th: 'ฟรี ไม่ต้องสมัคร',
-};
-
 export function getBlogSeoMeta(article: BlogArticleMeta, lang: LangCode) {
-  const prefix = BLOG_UI_LOCALE_TITLE_PREFIX[lang] || '';
-  const suffix = BLOG_NO_SIGNUP_SUFFIX[lang] || 'Free, No Signup';
-  const baseTitle = `${prefix}${article.title}`;
-  const fullTitle =
-    baseTitle.length + suffix.length + 3 <= 76
-      ? `${baseTitle} (${suffix})`
-      : `${baseTitle} | Free Online Guide`;
-
-  const baseDesc = article.metaDescription.trim();
-  const description =
-    baseDesc.toLowerCase().includes('no signup') || baseDesc.length > 135
-      ? baseDesc.slice(0, 160)
-      : `${baseDesc} 100% free browser guide & tool (${suffix}).`.slice(0, 160);
-
-  return {
-    title: fullTitle,
-    description,
-  };
+  const translatedToolName = getCachedToolName(article.mainToolSlug, article.mainToolName, lang);
+  return formatNativeBlogSeoMeta(article, translatedToolName, lang);
 }
+

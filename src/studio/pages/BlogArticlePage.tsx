@@ -7,7 +7,7 @@ import {
   loadBlogArticleContent,
   type BlogArticleContent,
 } from '../blog/blogArticles';
-import { getBlogArticleBySlug, type BlogCategory } from '../blog/blogIndex';
+import { getBlogArticleBySlug, getBlogSeoMeta, type BlogCategory } from '../blog/blogIndex';
 import { EN_BLOG_UI, loadBlogUiStrings, type BlogUiStrings } from '../blog/blogUiI18n';
 import { ToolIcon } from '../components/ToolIcon';
 import { AdSlot } from '../components/AdSlot';
@@ -105,17 +105,20 @@ export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({
   }, [article?.meta, metaPreview]);
 
   const activeMeta = article?.meta || metaPreview;
+  const activeBlogSeo = activeMeta ? getBlogSeoMeta(activeMeta, lang) : null;
 
   useEffect(() => {
-    if (!article || !activeMeta) return;
+    if (!article || !activeMeta || !activeBlogSeo) return;
     const canonicalUrl = `https://www.freetoolsnosignup.com${buildLocalizedPath(`/blog/${activeMeta.slug}`, lang)}`;
     const imageUrl = `https://www.freetoolsnosignup.com${activeMeta.coverImage}`;
+    const displayTitle = lang === 'en' ? activeMeta.title : activeBlogSeo.h1;
+    const displayDesc = activeBlogSeo.description;
     const schemaPayload = [
       {
         '@context': 'https://schema.org',
         '@type': 'Article',
-        headline: activeMeta.title,
-        description: activeMeta.metaDescription,
+        headline: displayTitle,
+        description: displayDesc,
         image: imageUrl,
         dateModified: activeMeta.updatedDate,
         datePublished: activeMeta.publishedAt || activeMeta.updatedDate,
@@ -130,8 +133,8 @@ export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({
       {
         '@context': 'https://schema.org',
         '@type': 'HowTo',
-        name: activeMeta.title,
-        description: activeMeta.metaDescription,
+        name: displayTitle,
+        description: displayDesc,
         image: imageUrl,
         step: article.steps.map((s) => ({
           '@type': 'HowToStep',
@@ -166,7 +169,7 @@ export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({
     return () => {
       document.getElementById('ftns-article-schema')?.remove();
     };
-  }, [article, activeMeta, lang]);
+  }, [article, activeMeta, activeBlogSeo, lang]);
 
   if (article === null || (!activeMeta && article === undefined)) {
     const blogFallbackPath = buildLocalizedPath('/blog', lang);
@@ -190,6 +193,8 @@ export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({
   }
 
   const meta = activeMeta!;
+  const localizedBlogTitle = lang === 'en' ? meta.title : (activeBlogSeo?.h1 || meta.title);
+  const localizedBlogSummary = lang === 'en' ? meta.summary : (activeBlogSeo?.description || meta.summary);
   const studioByCategory: Record<BlogCategory, { studioLabel: string; studioPath: string }> = {
     pdf: { studioLabel: t.studios.pdf.title, studioPath: '/pdf-studio' },
     writing: { studioLabel: t.studios.writing.title, studioPath: '/writing-studio' },
@@ -237,7 +242,7 @@ export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({
             </a>
             <ChevronRight className="w-3.5 h-3.5 text-[#0A1633]/40 shrink-0" aria-hidden="true" />
             <span className="text-[#0A1633] font-semibold truncate max-w-[240px] sm:max-w-md">
-              {meta.title}
+              {localizedBlogTitle}
             </span>
           </nav>
 
@@ -283,11 +288,11 @@ export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({
             className="mt-3 font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl text-white leading-[1.15]"
             style={{ textWrap: 'balance' }}
           >
-            {meta.title}
+            {localizedBlogTitle}
           </h1>
 
           <p className="mt-4 text-base sm:text-lg text-white/80 leading-relaxed max-w-2xl">
-            {meta.summary}
+            {localizedBlogSummary}
           </p>
         </div>
       </section>

@@ -195,7 +195,7 @@ for (const slug of toolSlugs) {
       basePath,
       priority: isHighRpm ? (lang === 'en' ? '0.95' : '0.9') : (lang === 'en' ? '0.85' : '0.8'),
       changefreq: 'weekly',
-      alternateLangs: isHighRpm ? priorityLanguages : null,
+      alternateLangs: priorityLanguages,
     });
   }
 }
@@ -236,46 +236,66 @@ for (const page of infoPages) {
   });
 }
 
-let sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
-sitemapXml += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n`;
+const publicDir = path.join(__dirname, '../public');
 
-for (const item of entries) {
-  sitemapXml += `  <url>\n`;
-  sitemapXml += `    <loc>${item.loc}</loc>\n`;
-  sitemapXml += `    <lastmod>${lastmod}</lastmod>\n`;
-  sitemapXml += `    <changefreq>${item.changefreq}</changefreq>\n`;
-  sitemapXml += `    <priority>${item.priority}</priority>\n`;
+// Clean previous chunked sitemaps if count shrinks
+for (const existing of fs.readdirSync(publicDir)) {
+  if (/^sitemap-\d+\.xml$/i.test(existing)) {
+    fs.unlinkSync(path.join(publicDir, existing));
+  }
+}
+
+function renderEntryXml(item) {
+  let xml = `<url><loc>${item.loc}</loc><lastmod>${lastmod}</lastmod><changefreq>${item.changefreq}</changefreq><priority>${item.priority}</priority>`;
   if (item.customAlternates) {
     for (const alt of item.customAlternates) {
-      sitemapXml += `    <xhtml:link rel="alternate" hreflang="${alt.hreflang}" href="${alt.href}" />\n`;
+      xml += `<xhtml:link rel="alternate" hreflang="${alt.hreflang}" href="${alt.href}"/>`;
     }
   } else if (item.alternateLangs) {
     const langSet = new Set(item.alternateLangs);
     const isTier1Finance = tier1FinancePaths.has(item.basePath);
-    sitemapXml += `    <xhtml:link rel="alternate" hreflang="x-default" href="${localizedUrl(item.basePath, 'en')}" />\n`;
+    xml += `<xhtml:link rel="alternate" hreflang="x-default" href="${localizedUrl(item.basePath, 'en')}"/>`;
     if (langSet.has('en')) {
-      sitemapXml += `    <xhtml:link rel="alternate" hreflang="en-US" href="${localizedUrl(item.basePath, 'en')}" />\n`;
-      sitemapXml += `    <xhtml:link rel="alternate" hreflang="en-GB" href="${localizedUrl(item.basePath, isTier1Finance && langSet.has('uk') ? 'uk' : 'en')}" />\n`;
+      xml += `<xhtml:link rel="alternate" hreflang="en-US" href="${localizedUrl(item.basePath, 'en')}"/>`;
+      xml += `<xhtml:link rel="alternate" hreflang="en-GB" href="${localizedUrl(item.basePath, isTier1Finance && langSet.has('uk') ? 'uk' : 'en')}"/>`;
     }
     for (const altLang of item.alternateLangs) {
-      sitemapXml += `    <xhtml:link rel="alternate" hreflang="${altLang}" href="${localizedUrl(item.basePath, altLang)}" />\n`;
+      xml += `<xhtml:link rel="alternate" hreflang="${altLang}" href="${localizedUrl(item.basePath, altLang)}"/>`;
     }
     for (const [regionalCode, baseLang] of regionalHreflangExtras) {
       if (langSet.has(baseLang)) {
-        sitemapXml += `    <xhtml:link rel="alternate" hreflang="${regionalCode}" href="${localizedUrl(item.basePath, baseLang)}" />\n`;
+        xml += `<xhtml:link rel="alternate" hreflang="${regionalCode}" href="${localizedUrl(item.basePath, baseLang)}"/>`;
       }
     }
   }
-  sitemapXml += `  </url>\n`;
+  xml += `</url>\n`;
+  return xml;
 }
 
-sitemapXml += `</urlset>\n`;
+// Split into sub-sitemaps keeping every file strictly well below 50 MB / 50,000 URLs
+const MAX_CHUNK_URLS = 4500;
+const chunkFiles = [];
+for (let i = 0, part = 1; i < entries.length; i += MAX_CHUNK_URLS, part++) {
+  const slice = entries.slice(i, i + MAX_CHUNK_URLS);
+  const filename = `sitemap-${part}.xml`;
+  let chunkXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n`;
+  for (const item of slice) {
+    chunkXml += renderEntryXml(item);
+  }
+  chunkXml += `</urlset>\n`;
+  fs.writeFileSync(path.join(publicDir, filename), chunkXml, 'utf-8');
+  chunkFiles.push(filename);
+}
 
-fs.writeFileSync(path.join(__dirname, '../public/sitemap.xml'), sitemapXml, 'utf-8');
+let sitemapIndexXml = `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
+for (const filename of chunkFiles) {
+  sitemapIndexXml += `  <sitemap>\n    <loc>${domain}/${filename}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </sitemap>\n`;
+}
+sitemapIndexXml += `</sitemapindex>\n`;
 
-const sitemapIndexXml = `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <sitemap>\n    <loc>${domain}/sitemap.xml</loc>\n    <lastmod>${lastmod}</lastmod>\n  </sitemap>\n</sitemapindex>\n`;
+fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), sitemapIndexXml, 'utf-8');
+fs.writeFileSync(path.join(publicDir, 'sitemap-index.xml'), sitemapIndexXml, 'utf-8');
 
-fs.writeFileSync(path.join(__dirname, '../public/sitemap-index.xml'), sitemapIndexXml, 'utf-8');
+console.log(`Generated ${chunkFiles.length} sub-sitemaps (${chunkFiles.join(', ')}) indexed by sitemap.xml with ${entries.length} total URLs (${regionalHubs.length} regional hubs + ${toolSlugs.length} unique tools x ${priorityLanguages.length} langs + ${blogSlugs.length} blog articles x ${priorityLanguages.length} langs + ${studioPaths.length} studios x ${priorityLanguages.length} langs + ${languages.length} home URLs + ${topCountryRoots.length} country roots + ${infoPages.length} info URLs).`);
 
-console.log(`Generated sitemap.xml with ${entries.length} URLs (${regionalHubs.length} regional hubs + ${toolSlugs.length} unique tools x ${priorityLanguages.length} langs + ${blogSlugs.length} blog articles x ${priorityLanguages.length} langs + ${studioPaths.length} studios x ${priorityLanguages.length} langs + ${languages.length} home URLs + ${topCountryRoots.length} country roots + ${infoPages.length} info URLs).`);
 

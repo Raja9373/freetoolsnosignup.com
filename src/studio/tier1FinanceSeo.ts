@@ -1,5 +1,11 @@
 import type { LangCode } from './i18n';
 import type { ToolFaqItem } from './toolSeo';
+import {
+  FREELANCE_RATE_TIER1_SEO,
+  getTier1DeepContent,
+  type Tier1ComparisonTable,
+  type Tier1WorkedExample,
+} from './tier1DeepGuides';
 
 export type Tier1PresetId = 'us' | 'uk' | 'de' | 'fr' | 'ja';
 
@@ -673,7 +679,10 @@ export interface Tier1ToolSeoEntry {
   editorialIntro: string;
   guideTitle: string;
   guideSections: EditorialGuideSection[];
-  faqs: [ToolFaqItem, ToolFaqItem, ToolFaqItem, ToolFaqItem];
+  faqs: ToolFaqItem[];
+  examplesHeading?: string;
+  workedExamples?: Tier1WorkedExample[];
+  comparisonTable?: Tier1ComparisonTable;
 }
 
 export const TIER1_FINANCE_TOOL_SLUGS = new Set([
@@ -686,6 +695,7 @@ export const TIER1_FINANCE_TOOL_SLUGS = new Set([
   'invoice-generator-global',
   'salary-slip-generator',
   'global-tax-id-checker',
+  'freelance-rate-calculator',
 ]);
 
 type Tier1SeoLocale = 'en' | 'uk' | 'de' | 'fr' | 'ja';
@@ -2369,24 +2379,41 @@ const BUSINESS_TOOL_SLUGS = new Set([
   'invoice-generator-global',
   'salary-slip-generator',
   'global-tax-id-checker',
+  'freelance-rate-calculator',
 ]);
 
 export function getTier1ToolSeoOverride(slug: string, lang: LangCode): Tier1ToolSeoEntry | null {
   const locale = lang as Tier1SeoLocale;
-  const byLocale = TIER1_TOOL_SEO[locale];
-  if (!byLocale) return null;
-  const entry = byLocale[slug];
-  if (!entry) return null;
+  const baseEntry: Tier1ToolSeoEntry | undefined =
+    slug === 'freelance-rate-calculator'
+      ? FREELANCE_RATE_TIER1_SEO[locale]
+      : TIER1_TOOL_SEO[locale]?.[slug];
+  if (!baseEntry) return null;
+
   const bucket = BUSINESS_TOOL_SLUGS.has(slug) ? 'business' : 'calculator';
   const supplemental = TIER1_SUPPLEMENTAL_GUIDE[locale]?.[bucket];
-  if (!supplemental) return entry;
-  // Insert supplemental checklist right before the final Privacy Guarantee section
-  const sections = [...entry.guideSections];
-  const insertAt = Math.max(0, sections.length - 1);
-  sections.splice(insertAt, 0, supplemental);
+  const sections = [...baseEntry.guideSections];
+  if (supplemental) {
+    // Insert supplemental checklist right before the final Privacy Guarantee section
+    const insertAt = Math.max(0, sections.length - 1);
+    sections.splice(insertAt, 0, supplemental);
+  }
+
+  const deep = getTier1DeepContent(slug, lang);
+  const faqs =
+    baseEntry.faqs.length >= 5
+      ? baseEntry.faqs.slice(0, 5)
+      : deep
+      ? [...baseEntry.faqs, deep.fifthFaq]
+      : baseEntry.faqs;
+
   return {
-    ...entry,
+    ...baseEntry,
     guideSections: sections,
+    faqs,
+    examplesHeading: deep?.examplesHeading,
+    workedExamples: deep?.workedExamples,
+    comparisonTable: deep?.comparisonTable,
   };
 }
 
@@ -2618,8 +2645,8 @@ const STUDIO_HUB_COPY: Record<'calculator' | 'business', Record<Tier1SeoLocale, 
         'invoice-generator-global',
         'salary-slip-generator',
         'global-tax-id-checker',
+        'freelance-rate-calculator',
         'quotation-generator',
-        'invoice-generator-pro-gst',
         'resume-builder-pro',
       ],
       regionalSwitchHeading: 'Regional Business & Invoicing Hubs',
@@ -2657,9 +2684,9 @@ const STUDIO_HUB_COPY: Record<'calculator' | 'business', Record<Tier1SeoLocale, 
         'invoice-generator-global',
         'salary-slip-generator',
         'global-tax-id-checker',
+        'freelance-rate-calculator',
         'quotation-generator',
         'resume-builder-pro',
-        'budget-planner-maker',
       ],
       regionalSwitchHeading: 'Explore International Business Hubs',
       privacyNote: '100% browser-side calculation — zero financial data uploaded.',
@@ -2696,9 +2723,9 @@ const STUDIO_HUB_COPY: Record<'calculator' | 'business', Record<Tier1SeoLocale, 
         'invoice-generator-global',
         'salary-slip-generator',
         'global-tax-id-checker',
+        'freelance-rate-calculator',
         'quotation-generator',
         'resume-builder-pro',
-        'budget-planner-maker',
       ],
       regionalSwitchHeading: 'Internationale Business-Hubs',
       privacyNote: '100% browser-side calculation — zero financial data uploaded.',
@@ -2735,9 +2762,9 @@ const STUDIO_HUB_COPY: Record<'calculator' | 'business', Record<Tier1SeoLocale, 
         'invoice-generator-global',
         'salary-slip-generator',
         'global-tax-id-checker',
+        'freelance-rate-calculator',
         'quotation-generator',
         'resume-builder-pro',
-        'budget-planner-maker',
       ],
       regionalSwitchHeading: 'Hubs Business Internationaux',
       privacyNote: '100% browser-side calculation — zero financial data uploaded.',
@@ -2774,9 +2801,9 @@ const STUDIO_HUB_COPY: Record<'calculator' | 'business', Record<Tier1SeoLocale, 
         'invoice-generator-global',
         'salary-slip-generator',
         'global-tax-id-checker',
+        'freelance-rate-calculator',
         'quotation-generator',
         'resume-builder-pro',
-        'budget-planner-maker',
       ],
       regionalSwitchHeading: '各国のビジネス・請求書ハブ',
       privacyNote: '100% browser-side calculation — zero financial data uploaded.',

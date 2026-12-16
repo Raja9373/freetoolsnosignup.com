@@ -9,6 +9,7 @@ import {
   type CategoryId,
 } from '../categories';
 import { getTier1StudioHubCopy, getTier1ToolSeoOverride } from '../tier1FinanceSeo';
+import { getHighValueFinanceDirectory } from '../tier1DeepGuides';
 import { ToolIcon } from '../components/ToolIcon';
 import { AdSlot } from '../components/AdSlot';
 
@@ -48,6 +49,11 @@ export const StudioPage: React.FC<StudioPageProps> = ({ studio, lang, t, onNavig
       .filter((item): item is NonNullable<typeof item> => Boolean(item));
   }, [tier1HubCopy]);
 
+  const highValueDir = useMemo(
+    () => (isTier1Hub ? getHighValueFinanceDirectory(lang) : null),
+    [isTier1Hub, lang],
+  );
+
   const allStudioTools = useMemo(() => getToolsByCategory(categoryMeta.id), [categoryMeta.id]);
   const tools = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -83,7 +89,7 @@ export const StudioPage: React.FC<StudioPageProps> = ({ studio, lang, t, onNavig
           name: getTier1ToolSeoOverride(tool.slug, lang)?.h1 || getLocalizedToolName(tool, lang),
           url: `${SITE_ORIGIN}${buildLocalizedPath(`/tool/${tool.slug}`, lang)}`,
           applicationCategory: categoryMeta.id === 'calculator' ? 'FinanceApplication' : 'BusinessApplication',
-          operatingSystem: 'All',
+          operatingSystem: 'Any',
           offers: {
             '@type': 'Offer',
             price: '0',
@@ -96,7 +102,7 @@ export const StudioPage: React.FC<StudioPageProps> = ({ studio, lang, t, onNavig
         '@type': 'SoftwareApplication',
         name: tier1HubCopy.h1,
         applicationCategory: categoryMeta.id === 'calculator' ? 'FinanceApplication' : 'BusinessApplication',
-        operatingSystem: 'All',
+        operatingSystem: 'Any',
         inLanguage: lang,
         url: canonicalUrl,
         description: tier1HubCopy.metaDescription,
@@ -329,6 +335,41 @@ export const StudioPage: React.FC<StudioPageProps> = ({ studio, lang, t, onNavig
                 </a>
               </nav>
             </div>
+
+            {highValueDir && (
+              <div className="mt-5 pt-5 border-t border-[#0A1633]/10">
+                <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 mb-3">
+                  <h3 className="font-display font-bold text-xs sm:text-sm uppercase tracking-wider text-[#0A1633]/75">
+                    {highValueDir.heading}
+                  </h3>
+                  <span className="text-xs text-[#0A1633]/60">{highValueDir.subtitle}</span>
+                </div>
+                <nav aria-label={highValueDir.heading} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                  {highValueDir.items.map((item) => {
+                    const targetPath = buildLocalizedPath(`/tool/${item.slug}`, lang);
+                    return (
+                      <a
+                        key={item.slug}
+                        href={targetPath}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          onNavigate(targetPath);
+                        }}
+                        className="group flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-[#FAF8F3] hover:bg-white border border-[#0A1633]/12 hover:border-[#C9A227] transition-all"
+                      >
+                        <div className="min-w-0">
+                          <div className="font-display font-semibold text-xs sm:text-sm text-[#0A1633] group-hover:text-[#1D4ED8] truncate">
+                            {item.label}
+                          </div>
+                          <div className="text-[11px] text-[#0A1633]/60 truncate">{item.tag}</div>
+                        </div>
+                        <ArrowRight className="w-3.5 h-3.5 text-[#0A1633]/40 group-hover:text-[#0A1633] shrink-0" />
+                      </a>
+                    );
+                  })}
+                </nav>
+              </div>
+            )}
           </div>
         </section>
       )}

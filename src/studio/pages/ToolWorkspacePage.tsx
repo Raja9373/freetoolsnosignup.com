@@ -34,6 +34,8 @@ import {
 import { getToolSeoContent, loadHowToLocale } from '../toolSeo';
 import { getToolSeoMeta } from '../toolSeoMeta';
 import { getPaaHeadingStrings } from '../highCtrSeo';
+import { getHighValueFinanceDirectory } from '../tier1DeepGuides';
+import { getToolBySlug } from '../toolsCatalog';
 import type { BlogArticleMeta } from '../blog/blogIndex';
 import type { NotionPreviewBlock, NotionTodoItem } from '../engines/notionEngine';
 import type {
@@ -80,6 +82,7 @@ import {
   Tier1InvestmentSipTool,
   Tier1IncomeTaxTool,
   Tier1InvoiceGeneratorTool,
+  Tier1SalarySlipTool,
   Tier1TaxIdCheckerTool,
 } from '../components/Tier1FinanceTools';
 import {
@@ -172,11 +175,9 @@ import {
   PetNameGeneratorTool,
 } from '../components/fun10';
 import {
-  SipCalculatorTool,
   FdCalculatorTool,
   PercentageCalculatorTool,
   DiscountCalculatorTool,
-  GstCalculatorTool,
   IncomeTaxIndiaTool,
   TipCalculatorTool,
   CalorieCalculatorTool,
@@ -457,7 +458,6 @@ import {
 import {
   InvoiceGeneratorTool,
   QuotationGeneratorTool,
-  SalarySlipGeneratorTool,
   ProfitMarginCalculatorTool,
   DiscountCalculatorAdvancedTool,
   GstInvoiceCheckerTool,
@@ -951,7 +951,7 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
         name: seoMeta.h1,
         alternateName: localToolName,
         applicationCategory: 'UtilitiesApplication',
-        operatingSystem: 'All',
+        operatingSystem: 'Any',
         url: canonicalUrl,
         inLanguage: lang,
         isAccessibleForFree: true,
@@ -970,7 +970,7 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
       {
         '@context': 'https://schema.org',
         '@type': 'HowTo',
-        name: t.howToUseHeading.replace('{tool}', localToolName),
+        name: seoContent.howToHeading,
         description: seoMeta.description,
         step: seoContent.howToSteps.map((s) => ({
           '@type': 'HowToStep',
@@ -983,14 +983,16 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
       {
         '@context': 'https://schema.org',
         '@type': 'FAQPage',
-        mainEntity: seoContent.faqs.map((faq) => ({
-          '@type': 'Question',
-          name: faq.question,
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: faq.answer,
-          },
-        })),
+        mainEntity: seoContent.faqs
+          .slice(0, seoContent.isTier1Flagship ? 5 : 4)
+          .map((faq) => ({
+            '@type': 'Question',
+            name: faq.question,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: faq.answer,
+            },
+          })),
       },
     ];
     scriptEl.textContent = JSON.stringify(payload);
@@ -999,7 +1001,7 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
       const existing = document.getElementById(schemaId);
       if (existing) existing.remove();
     };
-  }, [tool.slug, lang, localToolName, seoMeta.h1, seoMeta.description, seoContent, t.howToUseHeading]);
+  }, [tool.slug, lang, localToolName, seoMeta.h1, seoMeta.description, seoContent]);
 
   const handleReset = () => {
     revokePreview();
@@ -1532,7 +1534,7 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
     extraTools.push(otherPool[seedShift % otherPool.length]);
     extraTools.push(otherPool[(seedShift + 17) % otherPool.length]);
   }
-  const relatedTools = [...sameCategoryTools, ...extraTools].slice(0, 6);
+  const relatedTools = [...sameCategoryTools, ...extraTools].slice(0, 4);
 
   return (
     <main className="flex-1">
@@ -1600,7 +1602,28 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
 
       {/* Main Tool Card */}
       <section className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
-        {tool.slug === 'pdf-editor-online' || tool.slug === 'edit-pdf' ? (
+        {/* Slot A (Top Leaderboard): Above tool workspace, CLS-safe min-height when active */}
+        <AdSlot variant="top-leaderboard" label={t.advertisement} />
+
+        {tool.slug === 'emi-loan-calculator' ||
+        tool.slug === 'home-loan-emi-calculator' ||
+        tool.slug === 'car-loan-emi-calculator-global' ? (
+          <Tier1LoanEmiTool lang={lang} />
+        ) : tool.slug === 'sip-calculator' ? (
+          <Tier1InvestmentSipTool lang={lang} />
+        ) : tool.slug === 'salary-calculator' ? (
+          <Tier1IncomeTaxTool lang={lang} mode="salary" />
+        ) : tool.slug === 'gst-tax-calculator' ? (
+          <Tier1IncomeTaxTool lang={lang} mode="vat" />
+        ) : tool.slug === 'invoice-generator-global' ? (
+          <Tier1InvoiceGeneratorTool lang={lang} />
+        ) : tool.slug === 'salary-slip-generator' ? (
+          <Tier1SalarySlipTool lang={lang} />
+        ) : tool.slug === 'global-tax-id-checker' ? (
+          <Tier1TaxIdCheckerTool lang={lang} />
+        ) : tool.slug === 'freelance-rate-calculator' ? (
+          <FreelanceRateCalculatorTool lang={lang} />
+        ) : tool.slug === 'pdf-editor-online' || tool.slug === 'edit-pdf' ? (
           <PdfEditorOnlineTool />
         ) : tool.slug === 'merge-pdf' ? (
           <MergePdfTool />
@@ -1962,8 +1985,6 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <InvoiceGeneratorTool />
         ) : tool.slug === 'quotation-generator' ? (
           <QuotationGeneratorTool />
-        ) : tool.slug === 'salary-slip-generator' ? (
-          <SalarySlipGeneratorTool />
         ) : tool.slug === 'profit-margin-calculator' ? (
           <ProfitMarginCalculatorTool />
         ) : tool.slug === 'discount-calculator-advanced' ? (
@@ -1976,8 +1997,6 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <LoanEligibilityTool />
         ) : tool.slug === 'break-even-calculator' ? (
           <BreakEvenCalculatorTool />
-        ) : tool.slug === 'freelance-rate-calculator' ? (
-          <FreelanceRateCalculatorTool />
         ) : tool.slug === 'bmi-advanced' ? (
           <BmiAdvancedTool />
         ) : tool.slug === 'bmr-calculator' ? (
@@ -2454,10 +2473,7 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <AgeCalculatorTool />
         ) : tool.slug === 'bmi-calculator' ? (
           <BmiCalculatorTool />
-        ) : tool.slug === 'emi-loan-calculator' ||
-          tool.slug === 'home-loan-emi-calculator' ||
-          tool.slug === 'car-loan-emi-calculator-global' ||
-          tool.slug === 'bike-loan-emi-calculator' ? (
+        ) : tool.slug === 'bike-loan-emi-calculator' ? (
           <EmiCalculatorTool />
         ) : tool.slug === 'qr-code-generator' ? (
           <QrCodeGeneratorTool />
@@ -2513,17 +2529,13 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <BabyNameGeneratorTool />
         ) : tool.slug === 'pet-name-generator' ? (
           <PetNameGeneratorTool />
-        ) : tool.slug === 'sip-calculator' ? (
-          <SipCalculatorTool />
         ) : tool.slug === 'fd-calculator' ? (
           <FdCalculatorTool />
         ) : tool.slug === 'percentage-calculator' ? (
           <PercentageCalculatorTool />
         ) : tool.slug === 'discount-calculator-pro' || tool.slug === 'gst-discount-calculator' ? (
           <DiscountCalculatorTool />
-        ) : tool.slug === 'gst-tax-calculator' ? (
-          <GstCalculatorTool />
-        ) : tool.slug === 'income-tax-calculator' || tool.slug === 'salary-calculator' ? (
+        ) : tool.slug === 'income-tax-calculator' ? (
           <IncomeTaxIndiaTool />
         ) : tool.slug === 'tip-calculator-global' || tool.slug === 'split-bill-calculator' ? (
           <TipCalculatorTool />
@@ -2643,10 +2655,6 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
           <PdfToJpgCanvasTool />
         ) : tool.slug === 'jpg-to-png' ? (
           <JpgToPngCanvasTool />
-        ) : tool.slug === 'invoice-generator-global' ? (
-          <Tier1InvoiceGeneratorTool lang={lang} />
-        ) : tool.slug === 'global-tax-id-checker' ? (
-          <Tier1TaxIdCheckerTool lang={lang} />
         ) : universalSpec ? (
           <UniversalToolRunner tool={tool} spec={universalSpec} />
         ) : (
@@ -4793,219 +4801,251 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
         </div>
         )}
 
-        {/* SECTION 2: HOW TO USE — Directly BELOW the tool on every tool page */}
+        {/* Slot B (In-Tool Result Zone): Positioned >= 24px below interactive workspace controls/results */}
+        <AdSlot variant="result-zone" label={t.advertisement} />
+
+        {/* COLLAPSIBLE NATIVE TOOL GUIDE: 3 Steps, Key Features, Privacy, Deep Guides, Worked Examples & 2026 Rules Table */}
+        <details open className="mt-6 bg-white rounded-2xl border border-[#0A1633]/12 shadow-xs group">
+          <summary className="px-6 sm:px-8 py-5 cursor-pointer list-none flex items-center justify-between gap-3 select-none border-b border-[#0A1633]/10">
+            <span className="font-display font-extrabold text-base sm:text-lg text-[#0A1633]">
+              {seoContent.guideToggleTitle}
+            </span>
+            <ChevronRight className="w-5 h-5 text-[#0A1633]/60 transition-transform group-open:rotate-90 shrink-0" />
+          </summary>
+
+          <div className="p-6 sm:p-8 space-y-8">
+            {/* How to Use in 3 Simple Steps */}
+            <section aria-labelledby="how-to-use-heading">
+              <h2
+                id="how-to-use-heading"
+                className="font-display font-extrabold text-xl sm:text-2xl text-[#0A1633] mb-5"
+              >
+                {seoContent.howToHeading}
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                {seoContent.howToSteps.slice(0, 3).map((step) => (
+                  <div
+                    key={step.stepNumber}
+                    id={`step-${step.stepNumber}`}
+                    className="rounded-xl bg-[#FAF8F3] border border-[#0A1633]/10 p-4 flex items-start gap-3.5"
+                  >
+                    <div className="relative shrink-0">
+                      <div className="w-11 h-11 rounded-xl bg-[#0A1633] text-white flex items-center justify-center shadow-xs">
+                        <svg
+                          width="22"
+                          height="22"
+                          viewBox="0 0 26 26"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                          aria-hidden="true"
+                        >
+                          {step.kind === 'upload' && (
+                            <>
+                              <path d="M13 5V16M13 5L8.5 9.5M13 5L17.5 9.5" stroke="#C9A227" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                              <path d="M5.5 20.5H20.5" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" />
+                            </>
+                          )}
+                          {step.kind === 'configure' && (
+                            <>
+                              <path d="M5 7.5H21M5 13H21M5 18.5H21" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" />
+                              <circle cx="9.5" cy="7.5" r="2.3" fill="#C9A227" />
+                              <circle cx="16.5" cy="13" r="2.3" fill="#C9A227" />
+                              <circle cx="11" cy="18.5" r="2.3" fill="#C9A227" />
+                            </>
+                          )}
+                          {step.kind === 'download' && (
+                            <>
+                              <path d="M13 15.5V4.5M13 15.5L8.5 11M13 15.5L17.5 11" stroke="#C9A227" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                              <path d="M6 20.5H20" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" />
+                            </>
+                          )}
+                        </svg>
+                      </div>
+                      <span
+                        aria-hidden="true"
+                        className="absolute -top-1.5 -start-1.5 w-6 h-6 rounded-full bg-[#0A1633] text-[#E5C158] border-2 border-white text-xs font-extrabold flex items-center justify-center tabular-nums shadow-xs"
+                      >
+                        {step.stepNumber}
+                      </span>
+                    </div>
+
+                    <div className="min-w-0">
+                      <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#0A1633] tabular-nums">
+                        {step.stepLabel || `Step ${step.stepNumber}`}
+                      </div>
+                      <h3 className="font-display font-bold text-sm sm:text-base text-[#0A1633] mt-0.5 leading-snug">
+                        {step.title}
+                      </h3>
+                      <p className="mt-1 text-xs sm:text-sm text-[#0A1633]/75 leading-snug">
+                        {step.description}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* Key Features + Privacy Guarantee */}
+            <section className="pt-6 border-t border-[#0A1633]/10 space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <h2 className="font-display font-bold text-lg text-[#0A1633] mb-3">
+                    {seoContent.featuresHeading}
+                  </h2>
+                  <ul className="space-y-2">
+                    {seoContent.features.map((feat, idx) => (
+                      <li key={idx} className="flex items-start gap-2.5 text-sm text-[#0A1633]/80">
+                        <CheckCircle2 className="w-4 h-4 text-[#1D4ED8] mt-0.5 shrink-0" />
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div>
+                  <h2 className="font-display font-bold text-lg text-[#0A1633] mb-3">
+                    {seoContent.privacyHeading}
+                  </h2>
+                  <div className="rounded-xl bg-[#FAF8F3] border border-[#0A1633]/10 p-4 flex items-start gap-3">
+                    <ShieldCheck className="w-5 h-5 text-[#9A7812] mt-0.5 shrink-0" />
+                    <p className="text-sm text-[#0A1633]/80 leading-relaxed">
+                      {seoContent.privacyBody}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <p className="pt-4 border-t border-[#0A1633]/10 text-sm sm:text-base text-[#0A1633]/80 leading-relaxed">
+                {seoContent.introParagraph}
+              </p>
+
+              {seoContent.editorialGuide && (
+                <article className="pt-6 border-t border-[#0A1633]/10 space-y-5">
+                  <h2 className="font-display font-extrabold text-xl sm:text-2xl text-[#0A1633] leading-snug">
+                    {seoContent.editorialGuide.title}
+                  </h2>
+                  <div className="space-y-4">
+                    {seoContent.editorialGuide.sections.map((sec, idx) => (
+                      <div key={idx} className="space-y-1.5">
+                        <h3 className="font-display font-bold text-base sm:text-lg text-[#0A1633]">
+                          {sec.heading}
+                        </h3>
+                        <p className="text-sm sm:text-base text-[#0A1633]/80 leading-relaxed">
+                          {sec.body}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </article>
+              )}
+
+              {/* Worked Numerical Examples (Tier-1 Markets) */}
+              {seoContent.workedExamples && seoContent.workedExamples.length > 0 && (
+                <section aria-labelledby="worked-examples-heading" className="pt-6 border-t border-[#0A1633]/10 space-y-4">
+                  <h2
+                    id="worked-examples-heading"
+                    className="font-display font-extrabold text-lg sm:text-xl text-[#0A1633]"
+                  >
+                    {seoContent.examplesHeading}
+                  </h2>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {seoContent.workedExamples.map((ex, idx) => (
+                      <div
+                        key={idx}
+                        className="rounded-xl border border-[#0A1633]/12 bg-[#FAF8F3] p-4 space-y-2"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#9A7812]">
+                            {ex.regionLabel}
+                          </span>
+                          <span className="font-display font-extrabold text-sm text-[#0A1633] tabular-nums">
+                            {ex.resultHighlight}
+                          </span>
+                        </div>
+                        <h3 className="font-display font-bold text-sm text-[#0A1633] leading-snug">
+                          {ex.scenarioTitle}
+                        </h3>
+                        <p className="text-xs text-[#0A1633]/75 tabular-nums">{ex.inputsSummary}</p>
+                        <p className="text-xs font-medium text-[#0A1633]/85 pt-1 border-t border-[#0A1633]/8 tabular-nums">
+                          {ex.breakdownNote}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {/* Country-Specific Tax & Calculation Rules (2026) Comparison Table */}
+              {seoContent.comparisonTable && (
+                <section aria-labelledby="country-rules-heading" className="pt-6 border-t border-[#0A1633]/10 space-y-3">
+                  <div>
+                    <h2
+                      id="country-rules-heading"
+                      className="font-display font-extrabold text-lg sm:text-xl text-[#0A1633]"
+                    >
+                      {seoContent.comparisonTable.heading}
+                    </h2>
+                    <p className="mt-1 text-xs sm:text-sm text-[#0A1633]/70">
+                      {seoContent.comparisonTable.subtitle}
+                    </p>
+                  </div>
+                  <div className="overflow-x-auto rounded-xl border border-[#0A1633]/12 bg-white">
+                    <table className="w-full text-xs sm:text-sm text-left">
+                      <thead className="bg-[#0A1633] text-white text-[11px] uppercase tracking-wider">
+                        <tr>
+                          {seoContent.comparisonTable.columns.map((col, idx) => (
+                            <th key={idx} className="px-3.5 py-3 font-bold whitespace-nowrap">
+                              {col}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#0A1633]/10 tabular-nums">
+                        {seoContent.comparisonTable.rows.map((row, idx) => (
+                          <tr key={idx} className={idx % 2 === 1 ? 'bg-[#FAF8F3]/70' : 'bg-white'}>
+                            <td className="px-3.5 py-2.5 font-bold text-[#0A1633] whitespace-nowrap">
+                              {row.country}
+                            </td>
+                            <td className="px-3.5 py-2.5 text-[#0A1633]/80">{row.standardRule}</td>
+                            <td className="px-3.5 py-2.5 text-[#0A1633]/80">{row.authorityOrId}</td>
+                            <td className="px-3.5 py-2.5 font-semibold text-[#0A1633]">
+                              {row.benchmark2026}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+              )}
+            </section>
+          </div>
+        </details>
+
+        {/* Slot C (Mid-Content Anchor): Between How-to-Use Guide and FAQ Section */}
+        <AdSlot variant="mid-content" label={t.advertisement} />
+
+        {/* Standalone FAQ Section (5 High-Intent FAQs for Tier-1 Flagships, 4 FAQs otherwise) */}
         <section
-          aria-labelledby="how-to-use-heading"
+          aria-labelledby="people-also-ask-heading"
           className="mt-6 bg-white rounded-2xl border border-[#0A1633]/12 p-6 sm:p-8 shadow-xs"
         >
-          <h2
-            id="how-to-use-heading"
-            className="font-display font-extrabold text-xl sm:text-2xl text-[#0A1633] mb-5"
-          >
-            {t.howToUseHeading.replace('{tool}', localToolName)}
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {seoContent.howToSteps.map((step) => (
-              <div
-                key={step.stepNumber}
-                id={`step-${step.stepNumber}`}
-                className="rounded-xl bg-[#FAF8F3] border border-[#0A1633]/10 p-4 flex items-start gap-3.5"
-              >
-                <div className="relative shrink-0">
-                  <div className="w-12 h-12 rounded-xl bg-[#0A1633] text-white flex items-center justify-center shadow-xs">
-                    <svg
-                      width="26"
-                      height="26"
-                      viewBox="0 0 26 26"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                      aria-hidden="true"
-                    >
-                      {step.kind === 'upload' && (
-                        <>
-                          <path d="M13 5V16M13 5L8.5 9.5M13 5L17.5 9.5" stroke="#C9A227" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-                          <path d="M5.5 20.5H20.5" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" />
-                        </>
-                      )}
-                      {step.kind === 'configure' && (
-                        <>
-                          <path d="M5 7.5H21M5 13H21M5 18.5H21" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" />
-                          <circle cx="9.5" cy="7.5" r="2.3" fill="#C9A227" />
-                          <circle cx="16.5" cy="13" r="2.3" fill="#C9A227" />
-                          <circle cx="11" cy="18.5" r="2.3" fill="#C9A227" />
-                        </>
-                      )}
-                      {step.kind === 'process' && (
-                        <path d="M14.5 3.5L7.5 14H13L11.5 22.5L18.5 12H13L14.5 3.5Z" fill="#C9A227" stroke="#FFFFFF" strokeWidth="1.2" strokeLinejoin="round" />
-                      )}
-                      {step.kind === 'download' && (
-                        <>
-                          <path d="M13 15.5V4.5M13 15.5L8.5 11M13 15.5L17.5 11" stroke="#C9A227" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-                          <path d="M6 20.5H20" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" />
-                        </>
-                      )}
-                    </svg>
-                  </div>
-                  <span
-                    aria-hidden="true"
-                    className="absolute -top-1.5 -start-1.5 w-6 h-6 rounded-full bg-[#0A1633] text-[#E5C158] border-2 border-white text-xs font-extrabold flex items-center justify-center tabular-nums shadow-xs"
-                  >
-                    {step.stepNumber}
-                  </span>
-                </div>
-
-                <div className="min-w-0">
-                  <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#0A1633] tabular-nums">
-                    {step.stepLabel || `Step ${step.stepNumber}`}
-                  </div>
-                  <h3 className="font-display font-bold text-sm sm:text-base text-[#0A1633] mt-0.5 leading-snug">
-                    {step.title}
-                  </h3>
-                  <p className="mt-1 text-xs sm:text-sm text-[#0A1633]/75 leading-snug">
-                    {step.description}
-                  </p>
-                </div>
-              </div>
-            ))}
+          <div className="mb-5">
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#9A7812] mb-1">
+              <HelpCircle className="w-4 h-4 text-[#C9A227] shrink-0" />
+              <span>{paaHeader.heading}</span>
+            </div>
+            <h2
+              id="people-also-ask-heading"
+              className="font-display font-extrabold text-xl text-[#0A1633]"
+            >
+              {seoContent.faqHeading}
+            </h2>
           </div>
-        </section>
-
-        {/* SECTION 3: FEATURES + WHY USE (+ Overview) */}
-        <section className="mt-8 bg-white rounded-2xl border border-[#0A1633]/12 p-6 sm:p-8 space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <h2 className="font-display font-bold text-lg text-[#0A1633] mb-3">
-                {t.featuresHeading.replace('{tool}', localToolName)}
-              </h2>
-              <ul className="space-y-2">
-                {seoContent.features.map((feat, idx) => (
-                  <li key={idx} className="flex items-start gap-2.5 text-sm text-[#0A1633]/80">
-                    <CheckCircle2 className="w-4 h-4 text-[#1D4ED8] mt-0.5 shrink-0" />
-                    <span>{feat}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div>
-              <h2 className="font-display font-bold text-lg text-[#0A1633] mb-3">
-                {t.whyUseHeading.replace('{tool}', localToolName)}
-              </h2>
-              <ul className="space-y-2">
-                {seoContent.whyUseReasons.map((reason, idx) => (
-                  <li key={idx} className="flex items-start gap-2.5 text-sm text-[#0A1633]/80">
-                    <ShieldCheck className="w-4 h-4 text-[#9A7812] mt-0.5 shrink-0" />
-                    <span>{reason}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          <p className="pt-4 border-t border-[#0A1633]/10 text-sm sm:text-base text-[#0A1633]/80 leading-relaxed">
-            {seoContent.introParagraph}
-          </p>
-
-          {seoContent.editorialGuide && (
-            <article className="pt-6 border-t border-[#0A1633]/10 space-y-5">
-              <h2 className="font-display font-extrabold text-xl sm:text-2xl text-[#0A1633] leading-snug">
-                {seoContent.editorialGuide.title}
-              </h2>
-              <div className="space-y-4">
-                {seoContent.editorialGuide.sections.map((sec, idx) => (
-                  <div key={idx} className="space-y-1.5">
-                    <h3 className="font-display font-bold text-base sm:text-lg text-[#0A1633]">
-                      {sec.heading}
-                    </h3>
-                    <p className="text-sm sm:text-base text-[#0A1633]/80 leading-relaxed">
-                      {sec.body}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </article>
-          )}
-        </section>
-
-        {/* Non-blocking Middle Ad Box (300x250) */}
-        <AdSlot variant="middle-box" label={t.advertisement} />
-
-        {/* SECTION 4 & 5: RELATED ARTICLE CARD + 6 GOOGLE-STYLE FAQS */}
-        <div className="mt-8 space-y-8">
-          {primaryArticle && (
-            <div className="bg-white rounded-2xl border border-[#0A1633]/12 overflow-hidden shadow-xs">
-              <div className="px-6 pt-5 pb-3 border-b border-[#0A1633]/8 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#1D4ED8]">
-                  <BookOpen className="w-4 h-4" />
-                  <span>{t.recommendedGuideLabel}</span>
-                </div>
-                <a
-                  href={buildLocalizedPath('/blog', lang)}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate(buildLocalizedPath('/blog', lang));
-                  }}
-                  className="text-xs font-semibold text-[#0A1633]/70 hover:text-[#1D4ED8]"
-                >
-                  {t.navBlog} →
-                </a>
-              </div>
-              <a
-                href={buildLocalizedPath(`/blog/${primaryArticle.slug}`, lang)}
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigate(buildLocalizedPath(`/blog/${primaryArticle.slug}`, lang));
-                }}
-                className="group grid grid-cols-1 sm:grid-cols-12 items-stretch hover:bg-[#FAF8F3]/60 transition-colors"
-              >
-                <div className="sm:col-span-4 bg-[#FAF8F3]">
-                  <BlogCoverPicture
-                    src={primaryArticle.coverImage}
-                    alt={primaryArticle.title}
-                    sizes="(max-width: 640px) 600px, 600px"
-                    className="w-full h-44 sm:h-full object-cover"
-                  />
-                </div>
-                <div className="sm:col-span-8 p-5 sm:p-6 flex flex-col justify-between">
-                  <div>
-                    <h3 className="font-display font-bold text-base sm:text-lg text-[#0A1633] group-hover:text-[#1D4ED8] leading-snug">
-                      {primaryArticle.title}
-                    </h3>
-                    <p className="mt-2 text-xs sm:text-sm text-[#0A1633]/70 leading-relaxed">
-                      {primaryArticle.summary}
-                    </p>
-                  </div>
-                  <div className="mt-4 inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#1D4ED8]">
-                    <span>{t.readMoreLabel}</span>
-                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
-                  </div>
-                </div>
-              </a>
-            </div>
-          )}
-
-          {/* Structured "People Also Ask" FAQ Block */}
-          <section
-            aria-labelledby="people-also-ask-heading"
-            className="bg-white rounded-2xl border border-[#0A1633]/12 p-6 sm:p-8"
-          >
-            <div className="mb-5">
-              <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#9A7812] mb-1">
-                <HelpCircle className="w-4 h-4 text-[#C9A227] shrink-0" />
-                <span>{paaHeader.heading}</span>
-              </div>
-              <h2
-                id="people-also-ask-heading"
-                className="font-display font-extrabold text-xl text-[#0A1633]"
-              >
-                {t.faqHeading.replace('{tool}', localToolName)}
-              </h2>
-              <p className="mt-1 text-xs sm:text-sm text-[#0A1633]/65">
-                {paaHeader.subheading}
-              </p>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {seoContent.faqs.map((faq, idx) => (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {seoContent.faqs
+              .slice(0, seoContent.isTier1Flagship ? 5 : 4)
+              .map((faq, idx) => (
                 <div
                   key={idx}
                   className="rounded-xl bg-[#FAF8F3] border border-[#0A1633]/10 p-4 space-y-1.5"
@@ -5018,17 +5058,130 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
                   </p>
                 </div>
               ))}
-            </div>
-          </section>
-        </div>
+          </div>
+        </section>
 
-        {/* RELATED TOOLS: 3 Same Studio + 3 Other Studios */}
+        {/* Related Blog Guide Card */}
+        {primaryArticle && (
+          <div className="mt-8 bg-white rounded-2xl border border-[#0A1633]/12 overflow-hidden shadow-xs">
+            <div className="px-6 pt-5 pb-3 border-b border-[#0A1633]/8 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#1D4ED8]">
+                <BookOpen className="w-4 h-4" />
+                <span>{t.recommendedGuideLabel}</span>
+              </div>
+              <a
+                href={buildLocalizedPath('/blog', lang)}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate(buildLocalizedPath('/blog', lang));
+                }}
+                className="text-xs font-semibold text-[#0A1633]/70 hover:text-[#1D4ED8]"
+              >
+                {t.navBlog} →
+              </a>
+            </div>
+            <a
+              href={buildLocalizedPath(`/blog/${primaryArticle.slug}`, lang)}
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate(buildLocalizedPath(`/blog/${primaryArticle.slug}`, lang));
+              }}
+              className="group grid grid-cols-1 sm:grid-cols-12 items-stretch hover:bg-[#FAF8F3]/60 transition-colors"
+            >
+              <div className="sm:col-span-4 bg-[#FAF8F3]">
+                <BlogCoverPicture
+                  src={primaryArticle.coverImage}
+                  alt={primaryArticle.title}
+                  sizes="(max-width: 640px) 600px, 600px"
+                  className="w-full h-44 sm:h-full object-cover"
+                />
+              </div>
+              <div className="sm:col-span-8 p-5 sm:p-6 flex flex-col justify-between">
+                <div>
+                  <h3 className="font-display font-bold text-base sm:text-lg text-[#0A1633] group-hover:text-[#1D4ED8] leading-snug">
+                    {primaryArticle.title}
+                  </h3>
+                  <p className="mt-2 text-xs sm:text-sm text-[#0A1633]/70 leading-relaxed">
+                    {primaryArticle.summary}
+                  </p>
+                </div>
+                <div className="mt-4 inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#1D4ED8]">
+                  <span>{t.readMoreLabel}</span>
+                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                </div>
+              </div>
+            </a>
+          </div>
+        )}
+
+        {/* Cross-Link Block: High-Value Finance & Business Tools (Same Language) */}
+        {seoContent.isTier1Flagship && (() => {
+          const dir = getHighValueFinanceDirectory(lang);
+          return (
+            <section
+              aria-labelledby="high-value-suite-heading"
+              className="mt-8 bg-white rounded-2xl border border-[#0A1633]/12 p-6 sm:p-7 shadow-xs"
+            >
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-4 border-b border-[#0A1633]/10">
+                <div>
+                  <h2
+                    id="high-value-suite-heading"
+                    className="font-display font-extrabold text-lg text-[#0A1633]"
+                  >
+                    {dir.heading}
+                  </h2>
+                  <p className="mt-1 text-xs sm:text-sm text-[#0A1633]/70">{dir.subtitle}</p>
+                </div>
+              </div>
+              <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                {dir.items.map((item) => {
+                  const targetPath = buildLocalizedPath(`/tool/${item.slug}`, lang);
+                  const catalogItem = getToolBySlug(item.slug);
+                  const isCurrent = item.slug === tool.slug;
+                  const displayName = ['en', 'uk', 'de', 'fr', 'ja'].includes(lang)
+                    ? item.label
+                    : catalogItem
+                    ? getLocalizedToolName(catalogItem, lang)
+                    : item.label;
+                  return (
+                    <a
+                      key={item.slug}
+                      href={targetPath}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate(targetPath);
+                      }}
+                      className={`rounded-xl border p-3.5 transition-colors flex flex-col justify-between ${
+                        isCurrent
+                          ? 'bg-[#0A1633] text-white border-[#C9A227]'
+                          : 'bg-[#FAF8F3]/75 hover:bg-white border-[#0A1633]/12 hover:border-[#C9A227] text-[#0A1633]'
+                      }`}
+                    >
+                      <div className="font-display font-bold text-xs sm:text-sm leading-snug">
+                        {displayName}
+                      </div>
+                      <div
+                        className={`mt-1.5 text-[11px] font-semibold ${
+                          isCurrent ? 'text-[#E5C158]' : 'text-[#9A7812]'
+                        }`}
+                      >
+                        {item.tag}
+                      </div>
+                    </a>
+                  );
+                })}
+              </div>
+            </section>
+          );
+        })()}
+
+        {/* RELATED TOOLS: 4 Related Tools in the Same Locale */}
         <div className="mt-8 pt-6 border-t border-[#0A1633]/10">
           <h2 className="font-display font-bold text-lg text-[#0A1633] mb-4">
-            {t.relatedToolsHeading}
+            {seoContent.relatedHeading || t.relatedToolsHeading}
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-            {relatedTools.map((rt) => {
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            {relatedTools.slice(0, 4).map((rt) => {
               const relatedPath = buildLocalizedPath(`/tool/${rt.slug}`, lang);
               const rtIconBg =
                 rt.studio === 'pdf'

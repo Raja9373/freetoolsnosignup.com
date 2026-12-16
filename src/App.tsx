@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, Suspense, lazy, useRef } from 'react';
+import React, { useState, useEffect, useCallback, Suspense, lazy } from 'react';
 import {
   ALL_LANG_CODES,
   EN_UI,
@@ -551,21 +551,17 @@ export default function App() {
 
   const route = matchRoute(pathname);
 
-  // Sync URL language prefix ONCE using ref to prevent any infinite loops
-  const hasSyncedLangRef = useRef(false);
+  // Keep URL language prefix synchronized across direct loads and client navigation
   useEffect(() => {
-    if (hasSyncedLangRef.current) return;
     if (route.urlLang && route.urlLang !== lang) {
       setLang(route.urlLang);
-      hasSyncedLangRef.current = true;
     } else if (route.type === 'country' && route.isStandaloneRoot) {
       const countryLang = TOP_COUNTRY_BY_CODE[route.countryCode]?.lang;
       if (countryLang && countryLang !== lang) {
         setLang(countryLang);
-        hasSyncedLangRef.current = true;
       }
     }
-  }, [route.type, route.urlLang, route.type === 'country' ? route.countryCode : '']);
+  }, [route.type, route.urlLang, route.type === 'country' ? route.countryCode : '', lang]);
 
   // Dynamically load ONLY the user's current language chunk
   useEffect(() => {
@@ -820,13 +816,18 @@ export default function App() {
     );
 
     const currentBasePath = route.basePath;
+    const effectiveLang: LangCode =
+      route.urlLang ||
+      (route.type === 'country' && route.isStandaloneRoot
+        ? TOP_COUNTRY_BY_CODE[route.countryCode]?.lang || 'en'
+        : lang);
 
     const canonicalPath =
       route.type === 'regionalHub'
         ? route.hub.path
         : route.type === 'country'
         ? `/${route.countryCode}/`
-        : buildLocalizedPath(currentBasePath, lang);
+        : buildLocalizedPath(currentBasePath, effectiveLang);
     const canonicalUrl = `${SITE_ORIGIN}${canonicalPath}`;
 
     let title = t.seoHomeTitle;
@@ -905,7 +906,7 @@ export default function App() {
     setMetaTag('meta[name="twitter:description"]', 'name', 'twitter:description', description);
     setMetaTag('meta[name="twitter:image"]', 'name', 'twitter:image', ogImage);
     setCanonicalLink(canonicalUrl);
-    if (route.type === 'info' || isThinCountryRoute) {
+    if (isThinCountryRoute) {
       document.querySelectorAll('link[rel="alternate"][hreflang]').forEach((node) => node.remove());
     } else if (route.type === 'regionalHub') {
       syncRegionalHubHreflangTags();
@@ -919,8 +920,8 @@ export default function App() {
       '@context': 'https://schema.org',
       '@type': 'WebSite',
       name: 'freetoolsnosignup.com',
-      url: `${SITE_ORIGIN}${buildLocalizedPath('/', lang)}`,
-      inLanguage: lang,
+      url: `${SITE_ORIGIN}${buildLocalizedPath('/', effectiveLang)}`,
+      inLanguage: effectiveLang,
       potentialAction: {
         '@type': 'SearchAction',
         target: `${SITE_ORIGIN}/?q={search_term_string}`,
@@ -943,8 +944,8 @@ export default function App() {
           '@type': 'SoftwareApplication',
           name: appName,
           applicationCategory: 'UtilitiesApplication',
-          operatingSystem: 'All',
-          inLanguage: lang,
+          operatingSystem: 'Any',
+          inLanguage: effectiveLang,
           url: canonicalUrl,
           description,
           offers: {
@@ -997,7 +998,7 @@ export default function App() {
         onNavigate={navigate}
       />
 
-      <AdSlot variant="top-banner" label={t.advertisement} />
+      {route.type !== 'tool' && <AdSlot variant="top-banner" label={t.advertisement} />}
 
       {route.type === 'home' && (
         <Suspense fallback={null}>

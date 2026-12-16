@@ -29,6 +29,7 @@ import {
 import { getTopPopularTools, TRENDING_SEARCHES } from '../analytics';
 import { type TopCountryConfig } from '../topCountries';
 import { REGIONAL_HUBS, getRegionalHubByLang } from '../regionalHubs';
+import { getHighValueFinanceDirectory } from '../tier1DeepGuides';
 import { ToolIcon } from '../components/ToolIcon';
 
 interface HomePageProps {
@@ -79,6 +80,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
   const activeCountryLabel = countryHighlight?.countryName || detectedCountryName || null;
   const regionalHub = getRegionalHubByLang(lang);
+  const highValueDir = useMemo(() => getHighValueFinanceDirectory(lang), [lang]);
 
   const go = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
     if (onNavigate) {
@@ -148,6 +150,36 @@ export const HomePage: React.FC<HomePageProps> = ({
               </span>
               <ArrowRight className="w-3.5 h-3.5" />
             </a>
+          </div>
+
+          <div className="mt-7 pt-6 border-t border-white/12 text-left max-w-5xl mx-auto">
+            <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 mb-3">
+              <h2 className="font-display font-bold text-xs sm:text-sm uppercase tracking-wider text-[#E5C158]">
+                {highValueDir.heading}
+              </h2>
+              <p className="text-[11px] sm:text-xs text-white/65">{highValueDir.subtitle}</p>
+            </div>
+            <nav aria-label={highValueDir.heading} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              {highValueDir.items.map((item) => {
+                const itemPath = buildLocalizedPath(`/tool/${item.slug}`, lang);
+                return (
+                  <a
+                    key={item.slug}
+                    href={itemPath}
+                    onClick={(e) => go(e, itemPath)}
+                    className="group flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-white/6 hover:bg-white/12 border border-white/12 hover:border-[#C9A227]/60 transition-colors"
+                  >
+                    <div className="min-w-0">
+                      <div className="font-display font-semibold text-xs sm:text-sm text-white group-hover:text-[#E5C158] truncate transition-colors">
+                        {item.label}
+                      </div>
+                      <div className="text-[11px] text-white/60 truncate">{item.tag}</div>
+                    </div>
+                    <ArrowRight className="w-3.5 h-3.5 text-[#E5C158]/70 group-hover:text-[#E5C158] shrink-0" />
+                  </a>
+                );
+              })}
+            </nav>
           </div>
         </div>
       </section>

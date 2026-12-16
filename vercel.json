@@ -1,14 +1,162 @@
 {
   "redirects": [
     {
+      "source": "/en",
+      "has": [{ "type": "host", "value": "freetoolsnosignup.com" }],
+      "destination": "https://www.freetoolsnosignup.com/",
+      "permanent": true
+    },
+    {
+      "source": "/en/",
+      "has": [{ "type": "host", "value": "freetoolsnosignup.com" }],
+      "destination": "https://www.freetoolsnosignup.com/",
+      "permanent": true
+    },
+    {
+      "source": "/en/:cc([a-z]{2})",
+      "has": [{ "type": "host", "value": "freetoolsnosignup.com" }],
+      "destination": "https://www.freetoolsnosignup.com/:cc/",
+      "permanent": true
+    },
+    {
+      "source": "/en/:cc([a-z]{2})/",
+      "has": [{ "type": "host", "value": "freetoolsnosignup.com" }],
+      "destination": "https://www.freetoolsnosignup.com/:cc/",
+      "permanent": true
+    },
+    {
+      "source": "/en/:rest(.+)/",
+      "has": [{ "type": "host", "value": "freetoolsnosignup.com" }],
+      "destination": "https://www.freetoolsnosignup.com/:rest",
+      "permanent": true
+    },
+    {
+      "source": "/en/:rest(.+)",
+      "has": [{ "type": "host", "value": "freetoolsnosignup.com" }],
+      "destination": "https://www.freetoolsnosignup.com/:rest",
+      "permanent": true
+    },
+    {
+      "source": "/vn",
+      "has": [{ "type": "host", "value": "freetoolsnosignup.com" }],
+      "destination": "https://www.freetoolsnosignup.com/vi/",
+      "permanent": true
+    },
+    {
+      "source": "/vn/",
+      "has": [{ "type": "host", "value": "freetoolsnosignup.com" }],
+      "destination": "https://www.freetoolsnosignup.com/vi/",
+      "permanent": true
+    },
+    {
+      "source": "/vn/:rest(.+)/",
+      "has": [{ "type": "host", "value": "freetoolsnosignup.com" }],
+      "destination": "https://www.freetoolsnosignup.com/vi/:rest",
+      "permanent": true
+    },
+    {
+      "source": "/vn/:rest(.+)",
+      "has": [{ "type": "host", "value": "freetoolsnosignup.com" }],
+      "destination": "https://www.freetoolsnosignup.com/vi/:rest",
+      "permanent": true
+    },
+    {
+      "source": "/:cc([a-z]{2})",
+      "has": [{ "type": "host", "value": "freetoolsnosignup.com" }],
+      "destination": "https://www.freetoolsnosignup.com/:cc/",
+      "permanent": true
+    },
+    {
+      "source": "/:seg([a-z0-9-]{3,})/",
+      "has": [{ "type": "host", "value": "freetoolsnosignup.com" }],
+      "destination": "https://www.freetoolsnosignup.com/:seg",
+      "permanent": true
+    },
+    {
+      "source": "/:a([a-z0-9-]+)/:b(.+)/",
+      "has": [{ "type": "host", "value": "freetoolsnosignup.com" }],
+      "destination": "https://www.freetoolsnosignup.com/:a/:b",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
-      "has": [
-        {
-          "type": "host",
-          "value": "freetoolsnosignup.com"
-        }
-      ],
+      "has": [{ "type": "host", "value": "freetoolsnosignup.com" }],
       "destination": "https://www.freetoolsnosignup.com/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/en",
+      "destination": "https://www.freetoolsnosignup.com/",
+      "permanent": true
+    },
+    {
+      "source": "/en/",
+      "destination": "https://www.freetoolsnosignup.com/",
+      "permanent": true
+    },
+    {
+      "source": "/en/:cc([a-z]{2})",
+      "destination": "https://www.freetoolsnosignup.com/:cc/",
+      "permanent": true
+    },
+    {
+      "source": "/en/:cc([a-z]{2})/",
+      "destination": "https://www.freetoolsnosignup.com/:cc/",
+      "permanent": true
+    },
+    {
+      "source": "/en/:rest(.+)/",
+      "destination": "https://www.freetoolsnosignup.com/:rest",
+      "permanent": true
+    },
+    {
+      "source": "/en/:rest(.+)",
+      "destination": "https://www.freetoolsnosignup.com/:rest",
+      "permanent": true
+    },
+    {
+      "source": "/vn",
+      "destination": "https://www.freetoolsnosignup.com/vi/",
+      "permanent": true
+    },
+    {
+      "source": "/vn/",
+      "destination": "https://www.freetoolsnosignup.com/vi/",
+      "permanent": true
+    },
+    {
+      "source": "/vn/:rest(.+)/",
+      "destination": "https://www.freetoolsnosignup.com/vi/:rest",
+      "permanent": true
+    },
+    {
+      "source": "/vn/:rest(.+)",
+      "destination": "https://www.freetoolsnosignup.com/vi/:rest",
+      "permanent": true
+    },
+    {
+      "source": "/tools/:slug([^/]+)/",
+      "destination": "https://www.freetoolsnosignup.com/tool/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/tools/:slug([^/]+)",
+      "destination": "https://www.freetoolsnosignup.com/tool/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/:cc(hi|es|pt|fr|de|ar|id|ja|ru|bn|ta|te|mr|ur|pa|vi|th|ko|tr|it|nl|pl|uk|ro|cs|hu|el|he|fa|sw|ha|am|ne|si|km|lo|my|ms|tl|us|in|br|mx|ng|pk|bd|ph|eg|jp|kr)",
+      "destination": "https://www.freetoolsnosignup.com/:cc/",
+      "permanent": true
+    },
+    {
+      "source": "/:seg([a-z0-9-]{3,})/",
+      "destination": "https://www.freetoolsnosignup.com/:seg",
+      "permanent": true
+    },
+    {
+      "source": "/:a([a-z0-9-]+)/:b(.+)/",
+      "destination": "https://www.freetoolsnosignup.com/:a/:b",
       "permanent": true
     }
   ],

@@ -5,18 +5,25 @@ import { createServer as createViteServer } from 'vite';
 import dotenv from 'dotenv';
 import { GoogleGenAI } from '@google/genai';
 import { checkRateLimit, validateSubmission, sendContactEmail } from './src/server/emailService';
-import { ALL_LANG_CODES, type LangCode } from './src/studio/i18n';
+import { ALL_LANG_CODES, buildLocalizedPath, getUiStrings, isRtlLang, loadUiStrings, type LangCode } from './src/studio/i18n';
 import { COUNTRY_MAP, getCountryDefaultLocale, getCountryName } from './src/studio/geoCountries';
 import { STUDIO_TOOLS, AUXILIARY_TOOLS, getToolBySlug } from './src/studio/toolsCatalog';
 import { getToolSeoMeta } from './src/studio/toolSeoMeta';
+import { getTranslatedToolName, preloadAllToolNames } from './src/studio/toolNames';
+import { getToolSeoContent } from './src/studio/toolSeo';
 import { BLOG_ARTICLES, getBlogArticleBySlug, getBlogSeoMeta } from './src/studio/blog/blogIndex';
 import { TOP_COUNTRY_BY_CODE, STANDALONE_COUNTRY_ROOTS } from './src/studio/topCountries';
-import { REGIONAL_HUBS, getRegionalHubByPath } from './src/studio/regionalHubs';
+import { REGIONAL_HUBS, REGIONAL_HREFLANG_MAP, getRegionalHubByPath } from './src/studio/regionalHubs';
 import { getTier1StudioHubCopy, TIER1_FINANCE_TOOL_SLUGS } from './src/studio/tier1FinanceSeo';
 
 dotenv.config();
 
 async function startServer() {
+  await Promise.all([
+    preloadAllToolNames(),
+    Promise.all(ALL_LANG_CODES.map((l) => loadUiStrings(l))),
+  ]);
+
   const app = express();
   const PORT = 3000;
 
@@ -283,23 +290,82 @@ async function startServer() {
   type EvaluatedSpaRoute =
     | {
         status: 200;
+        lang: LangCode;
         canonicalPath: string;
+        hreflangBasePath: string | null;
         robots?: string;
         title?: string;
         description?: string;
         isRegionalHub?: boolean;
+        toolSchemaPayload?: object[];
+        articleSchemaPayload?: object[];
       }
     | { status: 301; location: string }
     | { status: 404 | 410 };
 
-  const evaluateSpaRoute = (rawPathname: string): EvaluatedSpaRoute => {
-    const rawClean = (rawPathname.split('?')[0].split('#')[0] || '/').toLowerCase();
+  const isTier1FinanceRoute = (p: string): boolean => {
+    if (p === '/calculator-studio' || p === '/business-studio') return true;
+    if (p.startsWith('/tool/')) {
+      return TIER1_FINANCE_TOOL_SLUGS.has(p.slice('/tool/'.length));
+    }
+    return false;
+  };
+
+  const evaluateSpaRoute = (rawPathname: string, depth = 0): EvaluatedSpaRoute => {
+    const preClean = (rawPathname.split('?')[0].split('#')[0] || '/').toLowerCase();
+    const rawClean = preClean.replace(/\/{2,}/g, '/');
+
+    const resolveFinalRedirect = (candidate: string): EvaluatedSpaRoute => {
+      if (depth < 4) {
+        const inner = evaluateSpaRoute(candidate, depth + 1);
+        if (inner.status === 301) return inner;
+        if (inner.status === 200) return { status: 301, location: inner.canonicalPath };
+      }
+      return { status: 301, location: candidate };
+    };
+
+    if (preClean !== rawClean) {
+      return resolveFinalRedirect(rawClean);
+    }
 
     // Immediately return 410 Gone for leaked spam keyword-xxxxxxxx paths (never matches valid tool slugs)
     if (LEAKED_KEYWORD_PATH_RE.test(rawClean)) {
       return { status: 410 };
     }
 
+    // Single-hop /vn -> /vi normalization
+    if (/^\/vn(\/|$)/.test(rawClean)) {
+      const rest = rawClean.slice(3).replace(/^\/+|\/+$/g, '');
+      return resolveFinalRedirect(rest ? `/vi/${rest}` : '/vi/');
+    }
+
+    // Single-hop /en -> / normalization
+    if (rawClean === '/en' || rawClean === '/en/') {
+      return { status: 301, location: '/' };
+    }
+    if (rawClean.startsWith('/en/')) {
+      const rest = rawClean.slice(3).replace(/^\/+|\/+$/g, '');
+      return resolveFinalRedirect(rest ? `/${rest}` : '/');
+    }
+
+    // /en-gb -> /uk or /
+    const enGbMatch = rawClean.match(/^\/en-gb(?:\/(.*))?$/);
+    if (enGbMatch) {
+      const cleanBody = (enGbMatch[1] || '').replace(/^\/+|\/+$/g, '');
+      const cleanRest = cleanBody ? `/${cleanBody}` : '/';
+      return resolveFinalRedirect(
+        isTier1FinanceRoute(cleanRest) ? `/uk${cleanRest === '/' ? '/' : cleanRest}` : cleanRest,
+      );
+    }
+
+    // /us/* -> /*
+    const usSubMatch = rawClean.match(/^\/us\/(.+)$/);
+    if (usSubMatch) {
+      const cleanRest = usSubMatch[1].replace(/^\/+|\/+$/g, '');
+      return resolveFinalRedirect(cleanRest ? `/${cleanRest}` : '/');
+    }
+
+    // Add trailing slash on 2-letter language or country roots (/fr -> /fr/, /us -> /us/)
     const rootNoSlashMatch = rawClean.match(/^\/([a-z]{2})$/);
     if (
       rootNoSlashMatch &&
@@ -309,13 +375,22 @@ async function startServer() {
       return { status: 301, location: `/${rootNoSlashMatch[1]}/` };
     }
 
+    // Strip trailing slash from ANY non-root, non-2-letter-root path in one hop
+    const isTwoLetterRootWithSlash = /^\/[a-z]{2}\/$/.test(rawClean);
+    if (rawClean !== '/' && !isTwoLetterRootWithSlash && rawClean.endsWith('/')) {
+      const strippedSlash = rawClean.replace(/\/+$/, '');
+      return resolveFinalRedirect(strippedSlash);
+    }
+
     const normalized = rawClean === '/' ? '/' : rawClean.replace(/\/+$/, '');
 
     const regionalHub = getRegionalHubByPath(normalized);
     if (regionalHub) {
       return {
         status: 200,
+        lang: regionalHub.lang,
         canonicalPath: regionalHub.path,
+        hreflangBasePath: null,
         title: regionalHub.seoTitle,
         description: regionalHub.metaDescription,
         isRegionalHub: true,
@@ -324,31 +399,14 @@ async function startServer() {
 
     const bareTop = normalized.replace(/^\//, '');
     if (STANDALONE_COUNTRY_ROOTS.has(bareTop) && TOP_COUNTRY_BY_CODE[bareTop]) {
-      return { status: 200, canonicalPath: `/${bareTop}/` };
-    }
-
-    const isTier1FinanceRoute = (p: string): boolean => {
-      if (p === '/calculator-studio' || p === '/business-studio') return true;
-      if (p.startsWith('/tool/')) {
-        return TIER1_FINANCE_TOOL_SLUGS.has(p.slice('/tool/'.length));
-      }
-      return false;
-    };
-
-    const enGbMatch = normalized.match(/^\/en-gb(?:\/(.*))?$/);
-    if (enGbMatch) {
-      const rest = enGbMatch[1] ? `/${enGbMatch[1]}` : '/';
+      const cConfig = TOP_COUNTRY_BY_CODE[bareTop];
       return {
-        status: 301,
-        location: isTier1FinanceRoute(rest) ? `/uk${rest}` : rest,
-      };
-    }
-
-    const usSubMatch = normalized.match(/^\/us\/(.+)$/);
-    if (usSubMatch) {
-      return {
-        status: 301,
-        location: `/${usSubMatch[1]}`,
+        status: 200,
+        lang: cConfig.lang,
+        canonicalPath: `/${bareTop}/`,
+        hreflangBasePath: '/',
+        title: cConfig.seoTitle,
+        description: cConfig.seoDescription,
       };
     }
 
@@ -363,13 +421,27 @@ async function startServer() {
     const langPrefix = urlLang && urlLang !== 'en' ? `/${urlLang}` : '';
     const toCanonical = (base: string) =>
       base === '/' ? (langPrefix ? `${langPrefix}/` : '/') : `${langPrefix}${base}`;
+    const uiPack = getUiStrings(activeLang);
 
     if (strippedPath === '/' || strippedPath === '/index.html') {
-      return { status: 200, canonicalPath: toCanonical('/') };
+      if (strippedPath === '/index.html') {
+        return { status: 301, location: toCanonical('/') };
+      }
+      return {
+        status: 200,
+        lang: activeLang,
+        canonicalPath: toCanonical('/'),
+        hreflangBasePath: '/',
+        title: uiPack.seoHomeTitle,
+        description: uiPack.seoHomeDesc,
+      };
     }
 
     const studioClean = strippedPath.replace(/\.html$/, '');
     if (VALID_STUDIO_PATHS.has(studioClean)) {
+      if (strippedPath.endsWith('.html')) {
+        return { status: 301, location: toCanonical(studioClean) };
+      }
       if (studioClean === '/calculator-studio' || studioClean === '/business-studio') {
         const hubCopy = getTier1StudioHubCopy(
           studioClean === '/calculator-studio' ? 'calculator' : 'business',
@@ -377,27 +449,72 @@ async function startServer() {
         );
         return {
           status: 200,
+          lang: activeLang,
           canonicalPath: toCanonical(studioClean),
+          hreflangBasePath: studioClean,
           title: hubCopy.seoTitle,
           description: hubCopy.metaDescription,
         };
       }
-      return { status: 200, canonicalPath: toCanonical(studioClean) };
+      return {
+        status: 200,
+        lang: activeLang,
+        canonicalPath: toCanonical(studioClean),
+        hreflangBasePath: studioClean,
+      };
     }
     if (strippedPath === '/blog' || strippedPath === '/blog.html') {
-      return { status: 200, canonicalPath: toCanonical('/blog') };
+      if (strippedPath === '/blog.html') {
+        return { status: 301, location: toCanonical('/blog') };
+      }
+      return {
+        status: 200,
+        lang: activeLang,
+        canonicalPath: toCanonical('/blog'),
+        hreflangBasePath: '/blog',
+        title: `${uiPack.navBlog} — freetoolsnosignup.com`,
+        description: uiPack.seoHomeDesc,
+      };
     }
     if (strippedPath === '/about' || strippedPath === '/about.html') {
-      return { status: 200, canonicalPath: '/about' };
+      if (strippedPath.endsWith('.html')) return { status: 301, location: toCanonical('/about') };
+      return {
+        status: 200,
+        lang: activeLang,
+        canonicalPath: toCanonical('/about'),
+        hreflangBasePath: '/about',
+        title: `${uiPack.footerAbout} | freetoolsnosignup.com`,
+      };
     }
     if (strippedPath === '/contact' || strippedPath === '/contact.html') {
-      return { status: 200, canonicalPath: '/contact' };
+      if (strippedPath.endsWith('.html')) return { status: 301, location: toCanonical('/contact') };
+      return {
+        status: 200,
+        lang: activeLang,
+        canonicalPath: toCanonical('/contact'),
+        hreflangBasePath: '/contact',
+        title: `${uiPack.footerContact} | freetoolsnosignup.com`,
+      };
     }
     if (strippedPath === '/privacy' || strippedPath === '/privacy.html' || strippedPath === '/privacy-policy') {
-      return { status: 200, canonicalPath: '/privacy' };
+      if (strippedPath !== '/privacy') return { status: 301, location: toCanonical('/privacy') };
+      return {
+        status: 200,
+        lang: activeLang,
+        canonicalPath: toCanonical('/privacy'),
+        hreflangBasePath: '/privacy',
+        title: `${uiPack.footerPrivacy} | freetoolsnosignup.com`,
+      };
     }
     if (strippedPath === '/terms' || strippedPath === '/terms.html' || strippedPath === '/terms-of-service') {
-      return { status: 200, canonicalPath: '/terms' };
+      if (strippedPath !== '/terms') return { status: 301, location: toCanonical('/terms') };
+      return {
+        status: 200,
+        lang: activeLang,
+        canonicalPath: toCanonical('/terms'),
+        hreflangBasePath: '/terms',
+        title: `${uiPack.footerTerms} | freetoolsnosignup.com`,
+      };
     }
 
     // Thin /country/[code] & /[lang]/country/[code] routes -> noindex, follow + canonical to /[code]/
@@ -405,21 +522,51 @@ async function startServer() {
     if (countryMatch && TOP_COUNTRY_BY_CODE[countryMatch[1]]) {
       return {
         status: 200,
+        lang: activeLang,
         canonicalPath: `/${countryMatch[1]}/`,
+        hreflangBasePath: null,
         robots: 'noindex, follow',
       };
     }
 
     const blogMatch = strippedPath.match(/^\/blog\/([a-z0-9-]+)(?:\.html)?$/);
     if (blogMatch) {
+      if (strippedPath.endsWith('.html') && VALID_BLOG_SLUGS.has(blogMatch[1])) {
+        return { status: 301, location: toCanonical(`/blog/${blogMatch[1]}`) };
+      }
       if (!VALID_BLOG_SLUGS.has(blogMatch[1])) return { status: 404 };
       const article = getBlogArticleBySlug(blogMatch[1]);
       const meta = article ? getBlogSeoMeta(article, activeLang) : undefined;
+      const canonicalPath = toCanonical(`/blog/${blogMatch[1]}`);
+      const canonicalFull = `https://www.freetoolsnosignup.com${canonicalPath}`;
+      const articleSchemaPayload = article && meta
+        ? [
+            {
+              '@context': 'https://schema.org',
+              '@type': 'Article',
+              headline: activeLang === 'en' ? article.title : meta.h1,
+              description: meta.description,
+              image: `https://www.freetoolsnosignup.com${article.coverImage}`,
+              dateModified: article.updatedDate,
+              datePublished: article.publishedAt || article.updatedDate,
+              inLanguage: activeLang,
+              mainEntityOfPage: canonicalFull,
+              publisher: {
+                '@type': 'Organization',
+                name: 'freetoolsnosignup.com',
+                url: 'https://www.freetoolsnosignup.com/',
+              },
+            },
+          ]
+        : undefined;
       return {
         status: 200,
-        canonicalPath: toCanonical(`/blog/${blogMatch[1]}`),
+        lang: activeLang,
+        canonicalPath,
+        hreflangBasePath: `/blog/${blogMatch[1]}`,
         title: meta?.title,
         description: meta?.description,
+        articleSchemaPayload,
       };
     }
 
@@ -435,17 +582,76 @@ async function startServer() {
     const toolMatch = strippedPath.match(/^\/tool\/([a-z0-9-]+)(?:\.html)?$/);
     if (toolMatch) {
       const resolved = TOOL_SLUG_ALIASES[toolMatch[1]] || toolMatch[1];
-      if (resolved !== toolMatch[1] && VALID_TOOL_SLUGS.has(resolved)) {
+      if ((resolved !== toolMatch[1] || strippedPath.endsWith('.html')) && VALID_TOOL_SLUGS.has(resolved)) {
         return { status: 301, location: `${langPrefix}/tool/${resolved}` };
       }
       if (!VALID_TOOL_SLUGS.has(resolved)) return { status: 410 };
       const toolObj = getToolBySlug(resolved);
       const toolMeta = toolObj ? getToolSeoMeta(toolObj, activeLang) : undefined;
+      const toolSeo = toolObj ? getToolSeoContent(toolObj, activeLang) : undefined;
+      const localToolName = toolObj ? getTranslatedToolName(toolObj, activeLang) : '';
+      const canonicalPath = toCanonical(`/tool/${resolved}`);
+      const canonicalFull = `https://www.freetoolsnosignup.com${canonicalPath}`;
+      const toolSchemaPayload =
+        toolObj && toolMeta && toolSeo
+          ? [
+              {
+                '@context': 'https://schema.org',
+                '@type': 'SoftwareApplication',
+                name: toolMeta.h1,
+                alternateName: localToolName,
+                applicationCategory: 'UtilitiesApplication',
+                operatingSystem: 'Any',
+                url: canonicalFull,
+                inLanguage: activeLang,
+                isAccessibleForFree: true,
+                description: toolMeta.description,
+                offers: {
+                  '@type': 'Offer',
+                  price: '0',
+                  priceCurrency: 'USD',
+                },
+                publisher: {
+                  '@type': 'Organization',
+                  name: 'freetoolsnosignup.com',
+                  url: 'https://www.freetoolsnosignup.com/',
+                },
+              },
+              {
+                '@context': 'https://schema.org',
+                '@type': 'HowTo',
+                name: toolSeo.howToHeading,
+                description: toolMeta.description,
+                step: toolSeo.howToSteps.map((s) => ({
+                  '@type': 'HowToStep',
+                  position: s.stepNumber,
+                  name: s.title,
+                  text: s.description,
+                  url: `${canonicalFull}#step-${s.stepNumber}`,
+                })),
+              },
+              {
+                '@context': 'https://schema.org',
+                '@type': 'FAQPage',
+                mainEntity: toolSeo.faqs.slice(0, toolSeo.isTier1Flagship ? 5 : 4).map((faq) => ({
+                  '@type': 'Question',
+                  name: faq.question,
+                  acceptedAnswer: {
+                    '@type': 'Answer',
+                    text: faq.answer,
+                  },
+                })),
+              },
+            ]
+          : undefined;
       return {
         status: 200,
-        canonicalPath: toCanonical(`/tool/${resolved}`),
+        lang: activeLang,
+        canonicalPath,
+        hreflangBasePath: `/tool/${resolved}`,
         title: toolMeta?.title,
         description: toolMeta?.description,
+        toolSchemaPayload,
       };
     }
 
@@ -456,30 +662,53 @@ async function startServer() {
     const bareSlug = strippedPath.replace(/^\//, '').replace(/\.html$/, '');
     const resolvedBare = TOOL_SLUG_ALIASES[bareSlug] || bareSlug;
     if (VALID_TOOL_SLUGS.has(resolvedBare)) {
-      const toolObj = getToolBySlug(resolvedBare);
-      const toolMeta = toolObj ? getToolSeoMeta(toolObj, activeLang) : undefined;
-      return {
-        status: 200,
-        canonicalPath: toCanonical(`/tool/${resolvedBare}`),
-        title: toolMeta?.title,
-        description: toolMeta?.description,
-      };
+      return { status: 301, location: `${langPrefix}/tool/${resolvedBare}` };
     }
 
     return { status: 404 };
   };
 
+  const STATIC_FILE_EXT_RE = /\.(?:js|mjs|css|png|jpg|jpeg|webp|svg|ico|woff2?|wasm|json|txt|xml|map)$/i;
+
+  // Single-hop canonical host + path 301 redirect middleware (zero redirect chains or loops)
   app.use((req, res, next) => {
     const rawHost = (req.headers['x-forwarded-host'] || req.headers.host || '')
       .toString()
       .split(':')[0]
       .toLowerCase();
-    if (rawHost === 'freetoolsnosignup.com') {
+    const isApexHost = rawHost === 'freetoolsnosignup.com';
+    const isProdCanonicalHost = isApexHost || rawHost === 'www.freetoolsnosignup.com';
+    const queryIdx = req.originalUrl.indexOf('?');
+    const qs = queryIdx >= 0 ? req.originalUrl.slice(queryIdx) : '';
+
+    if (req.method === 'GET' || req.method === 'HEAD') {
+      const p = req.path;
+      const isStaticOrApi =
+        p.startsWith('/api/') ||
+        p.startsWith('/assets/') ||
+        p.startsWith('/@') ||
+        p.startsWith('/src/') ||
+        p.startsWith('/node_modules/') ||
+        p.startsWith('/blog-images/') ||
+        STATIC_FILE_EXT_RE.test(p);
+
+      if (!isStaticOrApi) {
+        const evaluated = evaluateSpaRoute(p);
+        if (evaluated.status === 301) {
+          const target = isProdCanonicalHost
+            ? `https://www.freetoolsnosignup.com${evaluated.location}${qs}`
+            : `${evaluated.location}${qs}`;
+          return res.redirect(301, target);
+        }
+        if (isApexHost) {
+          const destPath = evaluated.status === 200 ? evaluated.canonicalPath : p;
+          return res.redirect(301, `https://www.freetoolsnosignup.com${destPath}${qs}`);
+        }
+      } else if (isApexHost) {
+        return res.redirect(301, `https://www.freetoolsnosignup.com${req.originalUrl}`);
+      }
+    } else if (isApexHost) {
       return res.redirect(301, `https://www.freetoolsnosignup.com${req.originalUrl}`);
-    }
-    if (/^\/vn(\/|$)/i.test(req.path)) {
-      const newPath = req.path.replace(/^\/vn/i, '/vi');
-      return res.redirect(301, `https://www.freetoolsnosignup.com${newPath}${req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : ''}`);
     }
 
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -1062,6 +1291,18 @@ async function startServer() {
     res.sendFile(fs.existsSync(file) ? file : path.join(process.cwd(), 'public', 'sitemap-index.xml'));
   });
 
+  app.get(/^\/sitemap-([a-z0-9-]+)\.xml$/i, (req, res, next) => {
+    const safeName = path.basename(req.path);
+    const prodFile = path.join(process.cwd(), 'dist', safeName);
+    const pubFile = path.join(process.cwd(), 'public', safeName);
+    const target = process.env.NODE_ENV === 'production' && fs.existsSync(prodFile) ? prodFile : pubFile;
+    if (!fs.existsSync(target)) return next();
+    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    res.sendFile(target);
+  });
+
   app.get('/robots.txt', (_req, res) => {
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=3600');
@@ -1100,7 +1341,164 @@ All files are processed locally in your browser and never uploaded to third-part
 `);
   });
 
-  // Enforce 301 for valid legacy /tools|t/, /lang root slashes, 410 Gone for removed/leaked URLs, and X-Robots-Tag on thin /country/ routes
+  const buildHreflangTagsHtml = (
+    basePath: string | null,
+    isRegionalHub?: boolean,
+  ): string => {
+    if (isRegionalHub) {
+      return [
+        `    <link rel="alternate" hreflang="x-default" href="https://www.freetoolsnosignup.com/" />`,
+        ...REGIONAL_HUBS.flatMap((hub) =>
+          hub.hreflangs.map(
+            (code) =>
+              `    <link rel="alternate" hreflang="${code}" href="https://www.freetoolsnosignup.com${hub.path}" />`,
+          ),
+        ),
+      ].join('\n');
+    }
+    if (!basePath) return '';
+    const defaultUrl = `https://www.freetoolsnosignup.com${buildLocalizedPath(basePath, 'en')}`;
+    const enGbUrl = `https://www.freetoolsnosignup.com${buildLocalizedPath(
+      basePath,
+      isTier1FinanceRoute(basePath) ? 'uk' : 'en',
+    )}`;
+    const lines = [
+      `    <link rel="alternate" hreflang="x-default" href="${defaultUrl}" />`,
+      `    <link rel="alternate" hreflang="en-US" href="${defaultUrl}" />`,
+      `    <link rel="alternate" hreflang="en-GB" href="${enGbUrl}" />`,
+      ...ALL_LANG_CODES.map(
+        (code) =>
+          `    <link rel="alternate" hreflang="${code}" href="https://www.freetoolsnosignup.com${buildLocalizedPath(basePath, code)}" />`,
+      ),
+      ...Object.entries(REGIONAL_HREFLANG_MAP).map(
+        ([regCode, targetLang]) =>
+          `    <link rel="alternate" hreflang="${regCode}" href="https://www.freetoolsnosignup.com${buildLocalizedPath(basePath, targetLang)}" />`,
+      ),
+    ];
+    return lines.join('\n');
+  };
+
+  const injectSsrSeoHtml = (
+    baseHtml: string,
+    evaluated: Extract<EvaluatedSpaRoute, { status: 200 }>,
+    reqOriginalUrl: string,
+  ): { html: string; robotsDirective?: string } => {
+    const robotsDirective =
+      evaluated.robots ||
+      (LEAKED_KEYWORD_PATH_RE.test(reqOriginalUrl || '') ? 'noindex, follow' : undefined);
+    const canonicalFull = `https://www.freetoolsnosignup.com${evaluated.canonicalPath}`;
+    const hreflangHtml = buildHreflangTagsHtml(evaluated.hreflangBasePath, evaluated.isRegionalHub);
+    const htmlLang =
+      evaluated.lang === 'uk' && isTier1FinanceRoute(evaluated.hreflangBasePath || '')
+        ? 'en-GB'
+        : evaluated.lang;
+    const htmlDir = isRtlLang(evaluated.lang) ? 'rtl' : 'ltr';
+
+    let html = baseHtml
+      .replace(/<html\s+lang="[^"]*"\s+dir="[^"]*"\s*>/i, `<html lang="${htmlLang}" dir="${htmlDir}">`)
+      // Strip all existing canonical + alternate hreflang tags so every page gets strictly self-referencing canonical + accurate hreflangs
+      .replace(/<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/gi, '')
+      .replace(/<link\s+rel="alternate"\s+hreflang="[^"]*"\s+href="[^"]*"\s*\/?>/gi, '')
+      .replace(
+        /<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/i,
+        `<meta property="og:url" content="${canonicalFull}" />`,
+      );
+
+    const headCanonicalBlock = hreflangHtml
+      ? `<link rel="canonical" href="${canonicalFull}" />\n${hreflangHtml}`
+      : `<link rel="canonical" href="${canonicalFull}" />`;
+    html = html.replace('</head>', `    ${headCanonicalBlock}\n  </head>`);
+
+    if (robotsDirective) {
+      html = html.replace(
+        '<meta name="viewport"',
+        `<meta name="robots" content="${robotsDirective}" />\n    <meta name="viewport"`,
+      );
+    }
+
+    if (evaluated.title) {
+      const safeTitle = escapeHtml(evaluated.title);
+      html = html
+        .replace(/<title>[\s\S]*?<\/title>/, `<title>${safeTitle}</title>`)
+        .replace(
+          /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/,
+          `<meta property="og:title" content="${safeTitle}" />`,
+        )
+        .replace(
+          /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/,
+          `<meta name="twitter:title" content="${safeTitle}" />`,
+        );
+    }
+
+    if (evaluated.description) {
+      const safeDesc = escapeHtml(evaluated.description);
+      html = html
+        .replace(
+          /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/,
+          `<meta name="description" content="${safeDesc}" />`,
+        )
+        .replace(
+          /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/,
+          `<meta property="og:description" content="${safeDesc}" />`,
+        )
+        .replace(
+          /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/,
+          `<meta name="twitter:description" content="${safeDesc}" />`,
+        );
+    }
+
+    const safeJsonStringify = (obj: unknown) => JSON.stringify(obj).replace(/</g, '\\u003c');
+    const websiteSchema = {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: 'freetoolsnosignup.com',
+      url: `https://www.freetoolsnosignup.com${buildLocalizedPath('/', evaluated.lang)}`,
+      inLanguage: evaluated.lang,
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: 'https://www.freetoolsnosignup.com/?q={search_term_string}',
+        'query-input': 'required name=search_term_string',
+      },
+    };
+    const defaultAppSchema = {
+      '@context': 'https://schema.org',
+      '@type': 'SoftwareApplication',
+      name: evaluated.title || 'freetoolsnosignup.com — 511 Free Online Tools',
+      applicationCategory: 'UtilitiesApplication',
+      operatingSystem: 'Any',
+      url: canonicalFull,
+      inLanguage: evaluated.lang,
+      description:
+        evaluated.description ||
+        'Free browser-based tools across PDF, SEO, Writing, GIF, Video, Image, Audio, Converter, Calculator, and Business studios.',
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'USD',
+      },
+    };
+
+    if (evaluated.toolSchemaPayload) {
+      html = html.replace(
+        /<script id="ftns-jsonld" type="application\/ld\+json">[\s\S]*?<\/script>/,
+        `<script id="ftns-jsonld" type="application/ld+json">${safeJsonStringify([websiteSchema])}</script>\n    <script id="ftns-tool-schema" type="application/ld+json">${safeJsonStringify(evaluated.toolSchemaPayload)}</script>`,
+      );
+    } else if (evaluated.articleSchemaPayload) {
+      html = html.replace(
+        /<script id="ftns-jsonld" type="application\/ld\+json">[\s\S]*?<\/script>/,
+        `<script id="ftns-jsonld" type="application/ld+json">${safeJsonStringify([websiteSchema])}</script>\n    <script id="ftns-article-schema" type="application/ld+json">${safeJsonStringify(evaluated.articleSchemaPayload)}</script>`,
+      );
+    } else {
+      html = html.replace(
+        /<script id="ftns-jsonld" type="application\/ld\+json">[\s\S]*?<\/script>/,
+        `<script id="ftns-jsonld" type="application/ld+json">${safeJsonStringify([websiteSchema, defaultAppSchema])}</script>`,
+      );
+    }
+
+    return { html, robotsDirective };
+  };
+
+  // Handle legacy/410/404/X-Robots-Tag headers on page routes
   app.use((req, res, next) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') return next();
     const p = req.path.toLowerCase();
@@ -1108,31 +1506,11 @@ All files are processed locally in your browser and never uploaded to third-part
     if (LEAKED_KEYWORD_PATH_RE.test(p)) {
       return sendGoneOrNotFound(res, 410, req.path);
     }
-
     if (LEAKED_KEYWORD_PATH_RE.test(req.originalUrl || '')) {
       res.setHeader('X-Robots-Tag', 'noindex, follow');
     }
-
     if (/^\/(?:[a-z]{2}\/)?country\/[a-z]{2}\/?$/.test(p)) {
       res.setHeader('X-Robots-Tag', 'noindex, follow');
-    }
-
-    const isRootNoSlash = /^\/[a-z]{2}$/.test(p);
-    const isLegacyOrToolCheck =
-      isRootNoSlash ||
-      /^\/en-gb(\/|$)/.test(p) ||
-      /^\/us\/.+/.test(p) ||
-      /^\/(?:[a-z]{2}\/)?(?:tools|t)\//.test(p) ||
-      /^\/(?:[a-z]{2}\/)?tool\//.test(p) ||
-      LEGACY_GONE_PATHS.has(p.replace(/\/+$/, ''));
-    if (!isLegacyOrToolCheck) return next();
-
-    const evaluated = evaluateSpaRoute(req.path);
-    if (evaluated.status === 301) {
-      return res.redirect(301, evaluated.location);
-    }
-    if (evaluated.status === 410 || evaluated.status === 404) {
-      return sendGoneOrNotFound(res, evaluated.status, req.path);
     }
     return next();
   });
@@ -1146,6 +1524,41 @@ All files are processed locally in your browser and never uploaded to third-part
       server: { middlewareMode: true },
       appType: 'spa',
     });
+
+    // Dev SSR HTML handler so curl/crawlers hitting localhost:3000 get exact canonicals, hreflangs, native titles & JSON-LD
+    app.get('*', async (req, res, next) => {
+      const p = req.path;
+      const isViteOrAsset =
+        p.startsWith('/api/') ||
+        p.startsWith('/@') ||
+        p.startsWith('/src/') ||
+        p.startsWith('/node_modules/') ||
+        p.startsWith('/assets/') ||
+        p.startsWith('/blog-images/') ||
+        STATIC_FILE_EXT_RE.test(p);
+      if (isViteOrAsset) return next();
+
+      const evaluated = evaluateSpaRoute(p);
+      if (evaluated.status === 301) {
+        return res.redirect(301, evaluated.location);
+      }
+      if (evaluated.status !== 200) {
+        return sendGoneOrNotFound(res, evaluated.status, p);
+      }
+
+      try {
+        const rawTemplate = fs.readFileSync(path.join(process.cwd(), 'index.html'), 'utf-8');
+        const transformed = await vite.transformIndexHtml(req.originalUrl, rawTemplate);
+        const { html, robotsDirective } = injectSsrSeoHtml(transformed, evaluated, req.originalUrl);
+        if (robotsDirective) {
+          res.setHeader('X-Robots-Tag', robotsDirective);
+        }
+        return res.status(200).type('html').send(html);
+      } catch (err) {
+        return next(err);
+      }
+    });
+
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(process.cwd(), 'dist');
@@ -1176,70 +1589,10 @@ All files are processed locally in your browser and never uploaded to third-part
         return sendGoneOrNotFound(res, evaluated.status, req.path);
       }
       res.setHeader('Cache-Control', 'public, max-age=3600, must-revalidate');
-      const robotsDirective =
-        evaluated.robots ||
-        (LEAKED_KEYWORD_PATH_RE.test(req.originalUrl || '') ? 'noindex, follow' : undefined);
-      if (robotsDirective) {
-        res.setHeader('X-Robots-Tag', robotsDirective);
-      }
       if (cachedIndexHtml) {
-        const canonicalFull = `https://www.freetoolsnosignup.com${evaluated.canonicalPath}`;
-        const regionalHreflangBlock = evaluated.isRegionalHub
-          ? [
-              `    <link rel="alternate" hreflang="x-default" href="https://www.freetoolsnosignup.com/" />`,
-              ...REGIONAL_HUBS.flatMap((hub) =>
-                hub.hreflangs.map(
-                  (code) =>
-                    `    <link rel="alternate" hreflang="${code}" href="https://www.freetoolsnosignup.com${hub.path}" />`,
-                ),
-              ),
-            ].join('\n')
-          : '';
-        let html = cachedIndexHtml
-          .replace(
-            '<link rel="canonical" href="https://www.freetoolsnosignup.com/" />',
-            regionalHreflangBlock
-              ? `<link rel="canonical" href="${canonicalFull}" />\n${regionalHreflangBlock}`
-              : `<link rel="canonical" href="${canonicalFull}" />`,
-          )
-          .replace(
-            '<meta property="og:url" content="https://www.freetoolsnosignup.com/" />',
-            `<meta property="og:url" content="${canonicalFull}" />`,
-          );
+        const { html, robotsDirective } = injectSsrSeoHtml(cachedIndexHtml, evaluated, req.originalUrl);
         if (robotsDirective) {
-          html = html.replace(
-            '<meta name="viewport"',
-            `<meta name="robots" content="${robotsDirective}" />\n    <meta name="viewport"`,
-          );
-        }
-        if (evaluated.title) {
-          const safeTitle = escapeHtml(evaluated.title);
-          html = html
-            .replace(/<title>[\s\S]*?<\/title>/, `<title>${safeTitle}</title>`)
-            .replace(
-              /<meta property="og:title" content="[^"]*" \/>/,
-              `<meta property="og:title" content="${safeTitle}" />`,
-            )
-            .replace(
-              /<meta name="twitter:title" content="[^"]*" \/>/,
-              `<meta name="twitter:title" content="${safeTitle}" />`,
-            );
-        }
-        if (evaluated.description) {
-          const safeDesc = escapeHtml(evaluated.description);
-          html = html
-            .replace(
-              /<meta\s+name="description"\s+content="[^"]*"\s*\/>/,
-              `<meta name="description" content="${safeDesc}" />`,
-            )
-            .replace(
-              /<meta\s+property="og:description"\s+content="[^"]*"\s*\/>/,
-              `<meta property="og:description" content="${safeDesc}" />`,
-            )
-            .replace(
-              /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/,
-              `<meta name="twitter:description" content="${safeDesc}" />`,
-            );
+          res.setHeader('X-Robots-Tag', robotsDirective);
         }
         return res.type('html').send(html);
       }

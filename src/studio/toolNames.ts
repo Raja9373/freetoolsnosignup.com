@@ -1,5 +1,6 @@
 import type { LangCode } from './i18n';
 import type { StudioTool } from './toolsCatalog';
+import { translateToolNameNatively } from './nativeSeoLocales';
 
 type ToolNameMap = Record<string, string>;
 
@@ -68,10 +69,29 @@ export async function loadToolNames(lang: LangCode): Promise<ToolNameMap> {
   return INFLIGHT[lang] as Promise<ToolNameMap>;
 }
 
+export async function preloadAllToolNames(): Promise<void> {
+  const langs = Object.keys(TOOL_NAME_LOADERS) as Exclude<LangCode, 'en'>[];
+  await Promise.all(langs.map((l) => loadToolNames(l)));
+}
+
+export function getCachedToolName(slug: string, englishFallback: string, lang: LangCode): string {
+  if (lang === 'en') return englishFallback;
+  const cached = CACHE[lang]?.[slug];
+  if (cached && cached.trim().toLowerCase() !== englishFallback.trim().toLowerCase()) {
+    return cached;
+  }
+  return translateToolNameNatively(englishFallback, lang);
+}
+
 export function getTranslatedToolName(tool: StudioTool, lang: LangCode): string {
   if (lang === 'en') return tool.name;
   const cached = CACHE[lang]?.[tool.slug];
-  if (cached) return cached;
-  if (lang === 'hi' && tool.hiName) return tool.hiName;
-  return tool.name;
+  if (cached && cached.trim().toLowerCase() !== tool.name.trim().toLowerCase()) {
+    return cached;
+  }
+  if (lang === 'hi' && tool.hiName && tool.hiName.trim().toLowerCase() !== tool.name.trim().toLowerCase()) {
+    return tool.hiName;
+  }
+  return translateToolNameNatively(tool.name, lang);
 }
+
