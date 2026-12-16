@@ -60,16 +60,23 @@ async function startServer() {
         STATIC_FILE_EXT_RE.test(p);
 
       if (!isStaticOrApi) {
-        const evaluated = evaluateSpaRoute(p);
-        if (evaluated.status === 301) {
-          const target = isProdCanonicalHost
-            ? `https://www.freetoolsnosignup.com${evaluated.location}${qs}`
-            : `${evaluated.location}${qs}`;
-          return res.redirect(301, target);
-        }
-        if (isApexHost) {
-          const destPath = evaluated.status === 200 ? evaluated.canonicalPath : p;
-          return res.redirect(301, `https://www.freetoolsnosignup.com${destPath}${qs}`);
+        try {
+          const evaluated = evaluateSpaRoute(p);
+          if (evaluated.status === 301) {
+            const target = isProdCanonicalHost
+              ? `https://www.freetoolsnosignup.com${evaluated.location}${qs}`
+              : `${evaluated.location}${qs}`;
+            return res.redirect(301, target);
+          }
+          if (isApexHost) {
+            const destPath = evaluated.status === 200 ? evaluated.canonicalPath : p;
+            return res.redirect(301, `https://www.freetoolsnosignup.com${destPath}${qs}`);
+          }
+        } catch (err) {
+          console.error('[server] Redirect middleware SSR error:', p, err);
+          if (isApexHost) {
+            return res.redirect(301, `https://www.freetoolsnosignup.com${req.originalUrl}`);
+          }
         }
       } else if (isApexHost) {
         return res.redirect(301, `https://www.freetoolsnosignup.com${req.originalUrl}`);
@@ -748,20 +755,33 @@ All files are processed locally in your browser and never uploaded to third-part
         STATIC_FILE_EXT_RE.test(p);
       if (isViteOrAsset) return next();
 
-      const evaluated = evaluateSpaRoute(p);
-      if (evaluated.status === 301) {
+      let evaluated: ReturnType<typeof evaluateSpaRoute> | null = null;
+      try {
+        evaluated = evaluateSpaRoute(p);
+      } catch (err) {
+        console.error('[server-dev] evaluateSpaRoute error:', p, err);
+      }
+      if (evaluated?.status === 301) {
         return res.redirect(301, evaluated.location);
       }
-      if (evaluated.status !== 200) {
+      if (evaluated && evaluated.status !== 200) {
         return sendGoneOrNotFound(res, evaluated.status, p);
       }
 
       try {
         const rawTemplate = fs.readFileSync(path.join(process.cwd(), 'index.html'), 'utf-8');
         const transformed = await vite.transformIndexHtml(req.originalUrl, rawTemplate);
-        const { html, robotsDirective } = injectSsrSeoHtml(transformed, evaluated, req.originalUrl);
-        res.setHeader('X-Robots-Tag', robotsDirective || 'index, follow');
-        return res.status(200).type('html').send(html);
+        if (evaluated && evaluated.status === 200) {
+          try {
+            const { html, robotsDirective } = injectSsrSeoHtml(transformed, evaluated, req.originalUrl);
+            res.setHeader('X-Robots-Tag', robotsDirective || 'index, follow');
+            return res.status(200).type('html').send(html);
+          } catch (ssrErr) {
+            console.error('[server-dev] injectSsrSeoHtml fallback:', p, ssrErr);
+          }
+        }
+        res.setHeader('X-Robots-Tag', 'index, follow');
+        return res.status(200).type('html').send(transformed);
       } catch (err) {
         return next(err);
       }
@@ -789,21 +809,32 @@ All files are processed locally in your browser and never uploaded to third-part
       }),
     );
     app.get('*', (req, res) => {
-      const evaluated = evaluateSpaRoute(req.path);
-      if (evaluated.status === 301) {
-        return res.redirect(301, evaluated.location);
-      }
-      if (evaluated.status !== 200) {
-        return sendGoneOrNotFound(res, evaluated.status, req.path);
+      try {
+        const evaluated = evaluateSpaRoute(req.path);
+        if (evaluated.status === 301) {
+          return res.redirect(301, evaluated.location);
+        }
+        if (evaluated.status !== 200) {
+          return sendGoneOrNotFound(res, evaluated.status, req.path);
+        }
+        res.setHeader('Cache-Control', 'public, max-age=3600, must-revalidate');
+        if (cachedIndexHtml) {
+          const { html, robotsDirective } = injectSsrSeoHtml(cachedIndexHtml, evaluated, req.originalUrl);
+          res.setHeader('X-Robots-Tag', robotsDirective || 'index, follow');
+          return res.status(200).type('html').send(html);
+        }
+      } catch (err) {
+        console.error('[server-prod] SSR fallback triggered:', req.path, err);
       }
       res.setHeader('Cache-Control', 'public, max-age=3600, must-revalidate');
-      if (cachedIndexHtml) {
-        const { html, robotsDirective } = injectSsrSeoHtml(cachedIndexHtml, evaluated, req.originalUrl);
-        res.setHeader('X-Robots-Tag', robotsDirective || 'index, follow');
-        return res.status(200).type('html').send(html);
-      }
       res.setHeader('X-Robots-Tag', 'index, follow');
-      res.sendFile(distIndexPath);
+      if (cachedIndexHtml) {
+        return res.status(200).type('html').send(cachedIndexHtml);
+      }
+      if (fs.existsSync(distIndexPath)) {
+        return res.sendFile(distIndexPath);
+      }
+      return res.status(200).type('html').send(fs.readFileSync(path.join(process.cwd(), 'index.html'), 'utf-8'));
     });
   }
 

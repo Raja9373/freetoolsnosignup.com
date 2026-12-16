@@ -372,7 +372,7 @@
   ],
   "functions": {
     "api/ssr.ts": {
-      "includeFiles": "dist/index.html"
+      "includeFiles": "{dist/index.html,api/_ssrEngine.cjs,api/_indexTemplate.cjs}"
     }
   },
   "rewrites": [

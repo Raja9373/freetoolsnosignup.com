@@ -87,9 +87,13 @@ let localizationReadyPromise: Promise<void> | null = null;
 export function ensureSsrLocalizationReady(): Promise<void> {
   if (!localizationReadyPromise) {
     localizationReadyPromise = Promise.all([
-      preloadAllToolNames(),
-      Promise.all(ALL_LANG_CODES.map((l) => loadUiStrings(l))),
-    ]).then(() => undefined);
+      preloadAllToolNames().catch(() => undefined),
+      Promise.all(ALL_LANG_CODES.map((l) => loadUiStrings(l).catch(() => undefined))),
+    ])
+      .then(() => undefined)
+      .catch((err) => {
+        console.error('[ssr] localization preload warning:', err);
+      });
   }
   return localizationReadyPromise;
 }
