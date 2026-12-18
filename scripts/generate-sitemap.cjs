@@ -139,7 +139,7 @@ const topHighRpmToolSlugs = new Set([
 
 const entries = [];
 
-// 1. Homepage (all 40 languages = 40 URLs with full 40-language + regional alternates)
+// 1. Homepage
 for (const lang of languages) {
   entries.push({
     loc: localizedUrl('/', lang),
@@ -147,10 +147,11 @@ for (const lang of languages) {
     priority: lang === 'en' ? '1.0' : '0.9',
     changefreq: 'daily',
     alternateLangs: languages,
+    tier: 1,
   });
 }
 
-// 1b. Dedicated High-RPM International Landing Hubs (FR, DE, ES, JA, RU, PT) with reciprocal regional hreflang
+// 1b. Regional Hubs
 for (const hub of regionalHubs) {
   entries.push({
     loc: `${domain}${hub.path}`,
@@ -159,10 +160,11 @@ for (const hub of regionalHubs) {
     changefreq: 'weekly',
     alternateLangs: null,
     customAlternates: regionalHubAlternates,
+    tier: 1,
   });
 }
 
-// 2. Canonical Top Country Root Landing Pages (/us/, /in/, /br/, ... — excludes thin /country/[code] routes)
+// 2. Country Roots
 for (const cc of topCountryRoots) {
   entries.push({
     loc: `${domain}/${cc}/`,
@@ -170,10 +172,11 @@ for (const cc of topCountryRoots) {
     priority: '0.92',
     changefreq: 'weekly',
     alternateLangs: null,
+    tier: 2,
   });
 }
 
-// 3. All 10 Studio pages x 19 priority languages = 190 URLs
+// 3. Studio Pages
 for (const studio of studioPaths) {
   for (const lang of priorityLanguages) {
     entries.push({
@@ -182,11 +185,12 @@ for (const studio of studioPaths) {
       priority: studio.priority,
       changefreq: studio.changefreq,
       alternateLangs: priorityLanguages,
+      tier: 1,
     });
   }
 }
 
-// 4. All unique tools from toolsCatalog.ts x 19 priority languages
+// 4. Tools
 for (const slug of toolSlugs) {
   const basePath = `/tool/${slug}`;
   const isHighRpm = topHighRpmToolSlugs.has(slug);
@@ -197,11 +201,12 @@ for (const slug of toolSlugs) {
       priority: isHighRpm ? (lang === 'en' ? '0.95' : '0.9') : (lang === 'en' ? '0.85' : '0.8'),
       changefreq: 'weekly',
       alternateLangs: priorityLanguages,
+      tier: isHighRpm ? 1 : 2,
     });
   }
 }
 
-// 5. Blog Homepage (/blog across 19 priority languages)
+// 5. Blog Homepage
 for (const lang of priorityLanguages) {
   entries.push({
     loc: localizedUrl('/blog', lang),
@@ -209,10 +214,11 @@ for (const lang of priorityLanguages) {
     priority: lang === 'en' ? '0.9' : '0.8',
     changefreq: 'weekly',
     alternateLangs: priorityLanguages,
+    tier: 2,
   });
 }
 
-// 6. All SEO Blog Articles x 19 priority languages
+// 6. Blog Articles
 for (const slug of blogSlugs) {
   const basePath = `/blog/${slug}`;
   for (const lang of priorityLanguages) {
@@ -222,11 +228,12 @@ for (const slug of blogSlugs) {
       priority: lang === 'en' ? '0.85' : '0.8',
       changefreq: 'monthly',
       alternateLangs: priorityLanguages,
+      tier: 2,
     });
   }
 }
 
-// 7. Core Legal / Info Pages
+// 7. Legal Pages
 for (const page of infoPages) {
   entries.push({
     loc: localizedUrl(page.basePath, 'en'),
@@ -234,12 +241,25 @@ for (const page of infoPages) {
     priority: page.priority,
     changefreq: page.changefreq,
     alternateLangs: null,
+    tier: 3,
   });
 }
 
+// Strictly Deduplicate Entries via Set<string> on loc
+const uniqueEntries = [];
+const seenLocs = new Set();
+for (const entry of entries) {
+  if (!seenLocs.has(entry.loc)) {
+    seenLocs.add(entry.loc);
+    uniqueEntries.push(entry);
+  }
+}
+
+// Sort by tier
+uniqueEntries.sort((a, b) => (a.tier || 2) - (b.tier || 2));
+
 const publicDir = path.join(__dirname, '../public');
 
-// Clean previous chunked sitemaps if count shrinks
 for (const existing of fs.readdirSync(publicDir)) {
   if (/^sitemap-\d+\.xml$/i.test(existing)) {
     fs.unlinkSync(path.join(publicDir, existing));
@@ -273,11 +293,10 @@ function renderEntryXml(item) {
   return xml;
 }
 
-// Split into sub-sitemaps keeping every file strictly well below 50 MB / 50,000 URLs
-const MAX_CHUNK_URLS = 4500;
+const MAX_CHUNK_URLS = 3000;
 const chunkFiles = [];
-for (let i = 0, part = 1; i < entries.length; i += MAX_CHUNK_URLS, part++) {
-  const slice = entries.slice(i, i + MAX_CHUNK_URLS);
+for (let i = 0, part = 1; i < uniqueEntries.length; i += MAX_CHUNK_URLS, part++) {
+  const slice = uniqueEntries.slice(i, i + MAX_CHUNK_URLS);
   const filename = `sitemap-${part}.xml`;
   let chunkXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n`;
   for (const item of slice) {
@@ -297,6 +316,4 @@ sitemapIndexXml += `</sitemapindex>\n`;
 fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), sitemapIndexXml, 'utf-8');
 fs.writeFileSync(path.join(publicDir, 'sitemap-index.xml'), sitemapIndexXml, 'utf-8');
 
-console.log(`Generated ${chunkFiles.length} sub-sitemaps (${chunkFiles.join(', ')}) indexed by sitemap.xml with ${entries.length} total URLs (${regionalHubs.length} regional hubs + ${toolSlugs.length} unique tools x ${priorityLanguages.length} langs + ${blogSlugs.length} blog articles x ${priorityLanguages.length} langs + ${studioPaths.length} studios x ${priorityLanguages.length} langs + ${languages.length} home URLs + ${topCountryRoots.length} country roots + ${infoPages.length} info URLs).`);
-
-
+console.log(`Generated ${chunkFiles.length} deduplicated sub-sitemaps with ${uniqueEntries.length} unique canonical URLs.`);

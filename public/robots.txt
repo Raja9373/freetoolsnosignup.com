@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /admin/
+Disallow: /assets/aistudio/
 
-Sitemap: https://www.freetoolsnosignup.com/sitemap.xml
+Sitemap: https://www.freetoolsnosignup.com/sitemap-index.xml
