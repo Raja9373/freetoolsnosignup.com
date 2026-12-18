@@ -11,6 +11,7 @@ import { ALL_DIRECTORY_TOOLS } from '../data/allToolsDirectory';
 import { MASTER_CATEGORIES } from '../data/masterCategoryData';
 import { SEOHead } from '../components/SEOHead';
 import { SingleToolWorkspace } from '../components/tools/SingleToolWorkspace';
+import { getToolSeoMeta } from '../lib/getToolSeoMeta';
 
 interface ToolPageProps {
   toolSlug: string;
@@ -105,9 +106,10 @@ export const ToolPage: React.FC<ToolPageProps> = ({
     }
   };
 
-  // Invalidate / Inject Structured Data JSON-LD for WebApplication, BreadcrumbList, HowTo, and FAQPage Schema
+  // Invalidate / Inject Structured Data JSON-LD and Batch 2 SEO Metadata
   useEffect(() => {
-    document.title = seoData.title;
+    const metaInfo = getToolSeoMeta(toolSlug, 'en');
+    document.title = metaInfo.title;
     window.scrollTo(0, 0);
 
     // Update Meta Description
@@ -117,7 +119,33 @@ export const ToolPage: React.FC<ToolPageProps> = ({
       metaDesc.setAttribute('name', 'description');
       document.head.appendChild(metaDesc);
     }
-    metaDesc.setAttribute('content', seoData.description);
+    metaDesc.setAttribute('content', metaInfo.description);
+
+    // Update OG tags
+    let ogTitle = document.querySelector('meta[property="og:title"]');
+    if (!ogTitle) {
+      ogTitle = document.createElement('meta');
+      ogTitle.setAttribute('property', 'og:title');
+      document.head.appendChild(ogTitle);
+    }
+    ogTitle.setAttribute('content', metaInfo.title);
+
+    let ogDesc = document.querySelector('meta[property="og:description"]');
+    if (!ogDesc) {
+      ogDesc = document.createElement('meta');
+      ogDesc.setAttribute('property', 'og:description');
+      document.head.appendChild(ogDesc);
+    }
+    ogDesc.setAttribute('content', metaInfo.description);
+
+    // Update Canonical
+    let canonical = document.querySelector('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.setAttribute('rel', 'canonical');
+      document.head.appendChild(canonical);
+    }
+    canonical.setAttribute('href', metaInfo.canonicalUrl);
 
     const scriptId = 'ftns-tool-seo-schemas';
     let scriptTag = document.getElementById(scriptId) as HTMLScriptElement | null;

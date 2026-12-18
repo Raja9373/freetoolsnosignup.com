@@ -1,0 +1,302 @@
+{
+  "locales": ["en", "es", "de", "fr", "tr", "ha"],
+  "tools": {
+    "compress-image-to-20kb": {
+      "category": "image",
+      "en": {
+        "title": "Compress Image to 20KB Online (Free, No Signup) | FreeToolsNoSignup",
+        "description": "Reduce JPG, PNG, or WebP image size to exactly 20KB or less for government forms and portals. Instant browser-side compression with zero uploads."
+      },
+      "es": {
+        "title": "Comprimir Imagen a 20KB Gratis Sin Registro | FreeToolsNoSignup",
+        "description": "Reduce el peso de fotos JPG, PNG o WebP a 20KB exactos para trámites y formularios online. Compresión local rápida en tu navegador sin subir archivos."
+      },
+      "de": {
+        "title": "Bild auf 20KB komprimieren (Kostenlos, Ohne Anmeldung) | FreeToolsNoSignup",
+        "description": "Verkleinere JPG-, PNG- oder WebP-Bilder lokal im Browser auf unter 20KB für Online-Formulare und Bewerbungen. Schnell, privat und ohne Upload."
+      },
+      "fr": {
+        "title": "Compresser une Image à 20 Ko Gratuitement Sans Inscription | FreeToolsNoSignup",
+        "description": "Réduisez la taille de vos images JPG, PNG ou WebP à 20 Ko ou moins pour les formulaires officiels. Traitement rapide 100 % local dans le navigateur."
+      },
+      "tr": {
+        "title": "Resim Boyutu Küçültme 20KB (Ücretsiz, Üyeliksiz) | FreeToolsNoSignup",
+        "description": "JPG, PNG veya WebP görselleri resmi formlar için tarayıcınızda anında 20KB altına düşürün. Dosya yüklemeden hızlı ve güvenli sıkıştırma."
+      },
+      "ha": {
+        "title": "Rage Girman Hoto zuwa 20KB Kyauta Ba Tare da Rajista Ba | FreeToolsNoSignup",
+        "description": "Rage girman hotunan JPG, PNG ko WebP zuwa ƙasa da 20KB don cike fom na gwamnati. Ana yi kai tsaye a cikin browser cikin sauri da tsaro."
+      }
+    },
+    "compress-image-to-50kb": {
+      "category": "image",
+      "en": {
+        "title": "Compress Image to 50KB Online Free (No Signup) | FreeToolsNoSignup",
+        "description": "Resize and compress photos to under 50KB without losing clarity. Perfect for exam portals and online applications. Runs locally in your browser."
+      },
+      "es": {
+        "title": "Comprimir Imagen a 50KB Online Gratis | FreeToolsNoSignup",
+        "description": "Reduce fotos JPG o PNG por debajo de 50KB manteniendo buena calidad. Ideal para solicitudes y formularios web sin crear cuenta."
+      },
+      "de": {
+        "title": "Bild auf 50KB komprimieren – Kostenlos & Direkt | FreeToolsNoSignup",
+        "description": "Fotos für Online-Anträge blitzschnell auf unter 50KB verkleinern. Keine Registrierung, kein Server-Upload, direkt im Browser nutzbar."
+      },
+      "fr": {
+        "title": "Compresser une Image à 50 Ko en Ligne Gratuit | FreeToolsNoSignup",
+        "description": "Allégez vos photos JPG, PNG ou WebP sous la barre des 50 Ko sans perdre en netteté. Zéro inscription et traitement local sécurisé."
+      },
+      "tr": {
+        "title": "Resim Boyutu 50KB Yapma (Ücretsiz & Hızlı) | FreeToolsNoSignup",
+        "description": "Sınav ve başvuru formları için fotoğraflarınızı kalite kaybı olmadan 50KB altına indirin. Üyelik gerekmez, tarayıcıda çalışır."
+      },
+      "ha": {
+        "title": "Rage Girman Hoto zuwa 50KB Kai Tsaye | FreeToolsNoSignup",
+        "description": "Rage girman hoto zuwa ƙasa da 50KB ba tare da ya ɓata kyan hoto ba. Ya dace da fom na jarabawa da neman aiki ba tare da rajista ba."
+      }
+    },
+    "compress-pdf-to-100kb": {
+      "category": "pdf",
+      "en": {
+        "title": "Compress PDF to 100KB Online (Free, Private, No Signup) | FreeToolsNoSignup",
+        "description": "Shrink PDF files down to 100KB right inside your browser for portal uploads and emails. No file uploads, no watermarks, and no signup required."
+      },
+      "es": {
+        "title": "Comprimir PDF a 100KB Gratis Sin Subir Archivos | FreeToolsNoSignup",
+        "description": "Reduce el tamaño de cualquier PDF a 100KB directamente en tu navegador. Sin marcas de agua, privado y sin necesidad de registrarse."
+      },
+      "de": {
+        "title": "PDF auf 100KB komprimieren (Kostenlos, Ohne Upload) | FreeToolsNoSignup",
+        "description": "Verkleinere PDF-Dateien sicher und lokal im Browser auf unter 100KB. Ideal für Behörden-Uploads und E-Mails ohne Wasserzeichen."
+      },
+      "fr": {
+        "title": "Compresser PDF à 100 Ko Gratuitement Sans Inscription | FreeToolsNoSignup",
+        "description": "Réduisez vos fichiers PDF à moins de 100 Ko directement dans votre navigateur. Confidentiel, sans filigrane et sans création de compte."
+      },
+      "tr": {
+        "title": "PDF Boyutu Küçültme 100KB (Ücretsiz & Güvenli) | FreeToolsNoSignup",
+        "description": "PDF dosyalarınızı e-posta ve başvuru sistemleri için tarayıcınızda 100KB altına düşürün. Filigransız ve üyeliksiz hızlı çözüm."
+      },
+      "ha": {
+        "title": "Rage Girman PDF zuwa 100KB Kyauta | FreeToolsNoSignup",
+        "description": "Rage girman fayilolin PDF zuwa ƙasa da 100KB kai tsaye a cikin browser ɗinka. Ba a buƙatar rajista ko aika fayil zuwa uwar garke."
+      }
+    },
+    "passport-size-photo-maker": {
+      "category": "image",
+      "en": {
+        "title": "Passport Size Photo Maker Online (India, US, UK Presets) | FreeToolsNoSignup",
+        "description": "Create printable passport photos in seconds with official presets for India (3.5x4.5cm), US (2x2in), and UK (35x45mm). Export A4 or 4x6 sheets free."
+      },
+      "es": {
+        "title": "Creador de Fotos Tamaño Pasaporte Gratis (A4 / 4x6) | FreeToolsNoSignup",
+        "description": "Haz fotos de pasaporte y carnet con plantillas oficiales (EE. UU., Reino Unido, India) listas para imprimir en hojas A4 o 4x6 sin registro."
+      },
+      "de": {
+        "title": "Passfoto Generator Online Kostenlos (Biometrisch & A4) | FreeToolsNoSignup",
+        "description": "Erstelle druckfertige Passfotos im Browser mit Standardmaßen für Deutschland/UK (35x45mm), USA (2x2in) und Indien. Ohne Upload."
+      },
+      "fr": {
+        "title": "Créateur de Photo d'Identité & Passeport Gratuit | FreeToolsNoSignup",
+        "description": "Générez des photos de passeport aux normes (35x45mm, 2x2in) prêtes à imprimer sur planche A4 ou 4x6. Gratuit et sans inscription."
+      },
+      "tr": {
+        "title": "Vesikalık & Pasaport Fotoğrafı Yapma Aracı (Ücretsiz) | FreeToolsNoSignup",
+        "description": "Resmi ölçülerde (35x45mm, 2x2in) yazdırılabilir A4 veya 4x6 pasaport fotoğrafı şablonu oluşturun. Üyeliksiz ve tarayıcı tabanlı."
+      },
+      "ha": {
+        "title": "Mai Hada Hoton Fasfo Online Kyauta (A4 / 4x6) | FreeToolsNoSignup",
+        "description": "Hada hoton fasfo mai kyau da ma'aunin ƙasa (35x45mm, 2x2in) a shirye don bugawa a takardar A4 ko 4x6. Ba tare da rajista ba."
+      }
+    },
+    "signature-resizer": {
+      "category": "image",
+      "en": {
+        "title": "Signature Resizer & Background Cleaner Online (Free) | FreeToolsNoSignup",
+        "description": "Crop, resize, and clean your scanned signature to a crisp white background with exact KB/pixel limits for exam and government forms."
+      },
+      "es": {
+        "title": "Redimensionar Firma Online y Limpiar Fondo Blanco | FreeToolsNoSignup",
+        "description": "Recorta, ajusta el tamaño en KB y limpia el fondo de tu firma digital para formularios oficiales. Rápido, privado y gratis."
+      },
+      "de": {
+        "title": "Unterschrift zuschneiden & Hintergrund aufhellen (Kostenlos) | FreeToolsNoSignup",
+        "description": "Passe Größe und Kontrast deiner gescannten Unterschrift lokal im Browser an. Sauberer weißer Hintergrund für Online-Anträge."
+      },
+      "fr": {
+        "title": "Redimensionner une Signature & Nettoyer le Fond | FreeToolsNoSignup",
+        "description": "Recadrez, ajustez le poids en Ko et blanchissez le fond de votre signature scannée pour vos démarches en ligne. Sans inscription."
+      },
+      "tr": {
+        "title": "İmza Boyutlandırma ve Arka Plan Temizleme (Ücretsiz) | FreeToolsNoSignup",
+        "description": "Taranmış imzanızı kırpın, arka planını beyaza çevirin ve resmi formlar için istenen KB boyutuna anında getirin."
+      },
+      "ha": {
+        "title": "Gyara Girman Sa Hannu (Signature Resizer) Kyauta | FreeToolsNoSignup",
+        "description": "Yanke, gyara girman KB kuma ka tsaftace bayan hoton sa hannunka zuwa fari don cike fom na gwamnati kai tsaye a browser."
+      }
+    },
+    "cron-expression-generator": {
+      "category": "developer",
+      "en": {
+        "title": "Cron Expression Generator & Explainer (Next 5 Run Times) | FreeToolsNoSignup",
+        "description": "Build, validate, and decode cron schedules visually with human-readable explanations and upcoming execution times. Free developer utility."
+      },
+      "es": {
+        "title": "Generador de Expresiones Cron y Explicador Online | FreeToolsNoSignup",
+        "description": "Crea y valida tareas cron de forma visual con explicación en español y las próximas 5 fechas de ejecución. Gratis y sin registro."
+      },
+      "de": {
+        "title": "Cron Expression Generator & Tester (Mit Vorschau) | FreeToolsNoSignup",
+        "description": "Erstelle und prüfe Cronjobs visuell im Browser inklusive leicht verständlicher Erklärung und den nächsten 5 Ausführungszeiten."
+      },
+      "fr": {
+        "title": "Générateur d'Expressions Cron & Testeur en Ligne | FreeToolsNoSignup",
+        "description": "Construisez et comprenez vos tâches cron visuellement avec aperçu des 5 prochaines exécutions. Outil développeur gratuit."
+      },
+      "tr": {
+        "title": "Cron İfadesi Oluşturucu ve Açıklayıcı (Ücretsiz) | FreeToolsNoSignup",
+        "description": "Cron zamanlamalarını görsel olarak oluşturun, anlamını görün ve sonraki 5 çalışma zamanını anında kontrol edin."
+      },
+      "ha": {
+        "title": "Cron Expression Generator & Mai Bayani Kyauta | FreeToolsNoSignup",
+        "description": "Gina kuma ka gwada jadawalin cron cikin sauƙi tare da bayani mai sauƙin fahimta da lokutan gudanarwa 5 masu zuwa."
+      }
+    },
+    "regex-tester": {
+      "category": "developer",
+      "en": {
+        "title": "Online Regex Tester & Match Highlighter (Live Debug) | FreeToolsNoSignup",
+        "description": "Test regular expressions in real time with live match highlighting, flag toggles (g, i, m, s), and capture group breakdown. Zero backend."
+      },
+      "es": {
+        "title": "Probador de Regex Online en Tiempo Real (Gratis) | FreeToolsNoSignup",
+        "description": "Depura expresiones regulares con resaltado en vivo, banderas (g, i, m) y desglose de grupos de captura directamente en el navegador."
+      },
+      "de": {
+        "title": "Regex Tester Online – Live Debug & Highlighting | FreeToolsNoSignup",
+        "description": "Teste reguläre Ausdrücke (Regex) in Echtzeit mit Treffer-Hervorhebung, Flags und Capture-Group-Analyse. Kostenlos und lokal."
+      },
+      "fr": {
+        "title": "Testeur Regex en Ligne (Surlignage en Direct) | FreeToolsNoSignup",
+        "description": "Testez et déboguez vos expressions régulières en temps réel avec gestion des drapeaux (g, i, m) et groupes de capture."
+      },
+      "tr": {
+        "title": "Canlı Regex Test Aracı (Eşleşme Vurgulayıcı) | FreeToolsNoSignup",
+        "description": "Düzenli ifadeleri (Regex) bayrak seçenekleri ve yakalama gruplarıyla tarayıcınızda anlık test edin. Ücretsiz ve hızlı."
+      },
+      "ha": {
+        "title": "Mai Gwada Regex Kai Tsaye Online (Kyauta) | FreeToolsNoSignup",
+        "description": "Gwada regular expressions kai tsaye tare da nuna matches, flags da capture groups a cikin browser ba tare da rajista ba."
+      }
+    },
+    "diff-checker": {
+      "category": "developer",
+      "en": {
+        "title": "Online Diff Checker – Compare Text & Code Side by Side | FreeToolsNoSignup",
+        "description": "Compare two text blocks or code files instantly with side-by-side and inline diff highlighting. Runs 100% locally for private code."
+      },
+      "es": {
+        "title": "Comparador de Texto y Código Online (Diff Checker) | FreeToolsNoSignup",
+        "description": "Encuentra diferencias entre dos textos o archivos de código lado a lado en segundos. Procesamiento privado sin subir tus datos."
+      },
+      "de": {
+        "title": "Diff Checker Online – Text & Code vergleichen | FreeToolsNoSignup",
+        "description": "Vergleiche zwei Texte oder Quellcode-Dateien direkt im Browser nebeneinander. Privat, kostenlos und ohne Registrierung."
+      },
+      "fr": {
+        "title": "Comparateur de Texte & Code en Ligne (Diff Checker) | FreeToolsNoSignup",
+        "description": "Identifiez rapidement les différences entre deux textes ou codes côte à côte. Traitement local confidentiel sans inscription."
+      },
+      "tr": {
+        "title": "Metin ve Kod Karşılaştırma Aracı (Diff Checker) | FreeToolsNoSignup",
+        "description": "İki metin veya kod dosyasını yan yana karşılaştırıp farkları anında görün. Verileriniz tarayıcınızdan dışarı çıkmaz."
+      },
+      "ha": {
+        "title": "Mai Kwatanta Rubutu da Code (Diff Checker) Kyauta | FreeToolsNoSignup",
+        "description": "Kwatanta rubutu guda biyu ko fayilolin code a gefe guda don gano bambanci nan take. Komai yana faruwa a cikin browser."
+      }
+    },
+    "auto-loan-calculator": {
+      "category": "calculator",
+      "en": {
+        "title": "Auto Loan & Car Payment Calculator (With Trade-In & Tax) | FreeToolsNoSignup",
+        "description": "Estimate monthly car payments, total interest, trade-in value, and sales tax with a full amortization breakdown. Free and instant."
+      },
+      "es": {
+        "title": "Calculadora de Préstamo de Auto y Cuota Mensual | FreeToolsNoSignup",
+        "description": "Calcula tu pago mensual de coche incluyendo entrada, impuestos, intereses y tabla de amortización. Gratis y sin registro."
+      },
+      "de": {
+        "title": "Autokredit Rechner – Monatliche Rate & Zinsen berechnen | FreeToolsNoSignup",
+        "description": "Berechne Autokredit-Raten, Gesamtzinsen und Anzahlung inklusive Tilgungsübersicht direkt im Browser. Kostenlos und anonym."
+      },
+      "fr": {
+        "title": "Calculateur de Crédit Auto (Mensualités & Intérêts) | FreeToolsNoSignup",
+        "description": "Estimez vos mensualités de voiture, le coût total des intérêts et l'apport personnel en un clic. Outil gratuit sans inscription."
+      },
+      "tr": {
+        "title": "Taşıt Kredisi Hesaplama Aracı (Taksit ve Faiz) | FreeToolsNoSignup",
+        "description": "Araç kredisi aylık taksit tutarını, toplam faizi ve ödeme tablosunu peşinat dahil anında hesaplayın. Ücretsiz ve üyeliksiz."
+      },
+      "ha": {
+        "title": "Kalkuleta na Bashin Mota (Auto Loan Calculator) | FreeToolsNoSignup",
+        "description": "Ƙididdige kuɗin biya na wata-wata, riba da haraji don siyan mota cikin sauƙi. Kyauta ne kuma ba tare da rajista ba."
+      }
+    },
+    "hourly-to-salary-converter": {
+      "category": "calculator",
+      "en": {
+        "title": "Hourly to Salary Converter (Annual, Monthly & Weekly) | FreeToolsNoSignup",
+        "description": "Convert your hourly wage to annual, monthly, bi-weekly, and daily pay instantly with customizable work hours per week."
+      },
+      "es": {
+        "title": "Convertidor de Pago por Hora a Salario Anual y Mensual | FreeToolsNoSignup",
+        "description": "Convierte tu tarifa por hora en sueldo diario, semanal, mensual y anual ajustando tus horas trabajadas por semana."
+      },
+      "de": {
+        "title": "Stundenlohn in Jahresgehalt Umrechner (Kostenlos) | FreeToolsNoSignup",
+        "description": "Rechne deinen Stundenlohn sofort in Monats-, Wochen- und Jahresgehalt um. Mit anpassbarer Wochenarbeitszeit."
+      },
+      "fr": {
+        "title": "Convertisseur Taux Horaire en Salaire Annuel & Mensuel | FreeToolsNoSignup",
+        "description": "Transformez votre salaire horaire en revenu hebdomadaire, mensuel et annuel selon votre volume d'heures par semaine."
+      },
+      "tr": {
+        "title": "Saatlik Ücretten Maaşa Çevirici (Aylık ve Yıllık) | FreeToolsNoSignup",
+        "description": "Saatlik ücretinizi haftalık çalışma süresine göre günlük, aylık ve yıllık maaş karşılığına anında dönüştürün."
+      },
+      "ha": {
+        "title": "Mai Juya Albashin Sa'a zuwa na Wata da Shekara | FreeToolsNoSignup",
+        "description": "Juya kuɗin da kake samu a kowace sa'a zuwa na rana, mako, wata da shekara bisa ga adadin sa'o'in aikinka."
+      }
+    },
+    "age-calculator": {
+      "category": "calculator",
+      "en": {
+        "title": "Age Calculator – Exact Years, Months, Days & Birthday | FreeToolsNoSignup",
+        "description": "Calculate your exact age from date of birth in years, months, days, and total days lived, plus a countdown to your next birthday."
+      },
+      "es": {
+        "title": "Calculadora de Edad Exacta (Años, Meses y Días) | FreeToolsNoSignup",
+        "description": "Descubre tu edad exacta desde tu fecha de nacimiento en años, meses y días totales, junto con la cuenta regresiva a tu próximo cumpleaños."
+      },
+      "de": {
+        "title": "Altersrechner – Exaktes Alter in Jahren, Monaten & Tagen | FreeToolsNoSignup",
+        "description": "Berechne dein genaues Alter anhand des Geburtsdatums inklusive gelebter Tage und Countdown bis zum nächsten Geburtstag."
+      },
+      "fr": {
+        "title": "Calculateur d'Âge Exact (Années, Mois et Jours) | FreeToolsNoSignup",
+        "description": "Calculez votre âge précis à partir de votre date de naissance ainsi que le compte à rebours jusqu'à votre prochain anniversaire."
+      },
+      "tr": {
+        "title": "Yaş Hesaplama Aracı (Gün, Ay, Yıl Olarak Tam Yaş) | FreeToolsNoSignup",
+        "description": "Doğum tarihinizden tam yaşınızı yıl, ay ve gün olarak hesaplayın. Bir sonraki doğum gününüze kalan süreyi anında görün."
+      },
+      "ha": {
+        "title": "Kalkuleta na Shekaru (Age Calculator) Kyauta | FreeToolsNoSignup",
+        "description": "Ƙididdige ainihin shekarunka da watanni da kwanaki daga ranar haihuwarka, tare da ƙirga kwanaki zuwa ranar haihuwarka ta gaba."
+      }
+    }
+  }
+}
