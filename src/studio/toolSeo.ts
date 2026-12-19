@@ -7,6 +7,7 @@ import { getNativeHighRpmToolOverride } from './regionalHubs';
 import { getTier1ToolSeoOverride, TIER1_FINANCE_TOOL_SLUGS, type EditorialGuideSection } from './tier1FinanceSeo';
 import type { Tier1ComparisonTable, Tier1WorkedExample } from './tier1DeepGuides';
 import { getNativeHowTo3Steps, getNativeSeoLocalePack } from './nativeSeoLocales';
+import { getGscPriorityToolSeo } from './gscPrioritySeo2026';
 
 export { getToolSeoMeta, getToolKeywords, TOOL_KEYWORDS_MAP } from './toolSeoMeta';
 export { getTranslatedToolName } from './toolNames';
@@ -31,6 +32,10 @@ export interface ToolSeoContentBundle {
     sections: EditorialGuideSection[];
   };
   isTier1Flagship?: boolean;
+  isGscPriority?: boolean;
+  quickAnswer?: string;
+  gscGuideHeading?: string;
+  faqCount?: number;
   examplesHeading?: string;
   workedExamples?: Tier1WorkedExample[];
   comparisonTable?: Tier1ComparisonTable;
@@ -160,16 +165,25 @@ export function getToolSeoContent(tool: StudioTool, lang: LangCode): ToolSeoCont
   const whyUseReasons = [pack.privacyBody];
 
   let faqs: ToolFaqItem[];
+  let faqCount: number | undefined;
   const localizedPaa = getLocalizedPaaFaqs(tool.slug, name, lang, !isTextOrForm);
+  const gscPriority = getGscPriorityToolSeo(tool.slug, lang, name, !isTextOrForm);
 
   if (tier1Override?.faqs?.length && tier1Override.faqs.length >= 4) {
     faqs = tier1Override.faqs.slice(0, 5);
+    faqCount = 5;
+  } else if (gscPriority) {
+    faqs = gscPriority.faqs.slice(0, 3);
+    faqCount = 3;
   } else if (nativeOverride?.faqs?.length && nativeOverride.faqs.length >= 4) {
     faqs = nativeOverride.faqs.slice(0, 4);
-  } else if (lang !== 'en' && localizedPaa && localizedPaa.length >= 4) {
+    faqCount = 4;
+  } else if (localizedPaa && localizedPaa.length >= 4) {
     faqs = localizedPaa.slice(0, 4);
+    faqCount = 4;
   } else if (lang !== 'en') {
     faqs = pack.faqs4(name, !isTextOrForm);
+    faqCount = 4;
   } else if (tool.slug === 'compress-pdf') {
     faqs = [
       {
@@ -189,6 +203,7 @@ export function getToolSeoContent(tool: StudioTool, lang: LangCode): ToolSeoCont
         answer: 'Yes. Open freetoolsnosignup.com on Chrome, Safari, or any Android/iOS browser, tap Choose File to select a document from Files or Drive, and download the compressed PDF directly.',
       },
     ];
+    faqCount = 4;
   } else if (tool.slug === 'merge-pdf') {
     faqs = [
       { question: 'How do I merge multiple PDF files into one?', answer: 'Select two or more PDF files in the upload box above, check the file list order, and click Process Now to download a single combined PDF.' },
@@ -196,14 +211,20 @@ export function getToolSeoContent(tool: StudioTool, lang: LangCode): ToolSeoCont
       { question: 'Does merging PDF files reduce page quality?', answer: 'No. Original page dimensions, embedded fonts, hyperlinks, and crisp vector graphics stay identical in the merged PDF.' },
       { question: 'Can I merge PDFs on iPhone or Android without an app?', answer: 'Yes. The browser-based PDF merger works directly on mobile Safari and Chrome with no app installation required.' },
     ];
+    faqCount = 4;
   } else {
     faqs = pack.faqs4(name, !isTextOrForm);
+    faqCount = 4;
   }
 
   return {
-    introParagraph,
+    introParagraph: gscPriority?.quickAnswer || introParagraph,
     editorialGuide,
     isTier1Flagship: TIER1_FINANCE_TOOL_SLUGS.has(tool.slug),
+    isGscPriority: Boolean(gscPriority),
+    quickAnswer: gscPriority?.quickAnswer,
+    gscGuideHeading: gscPriority?.guideHeading,
+    faqCount,
     examplesHeading: tier1Override?.examplesHeading,
     workedExamples: tier1Override?.workedExamples,
     comparisonTable: tier1Override?.comparisonTable,
@@ -212,7 +233,7 @@ export function getToolSeoContent(tool: StudioTool, lang: LangCode): ToolSeoCont
     featuresHeading: pack.featuresHeading.replace(/\{tool\}/g, name),
     privacyHeading: pack.privacyHeading,
     privacyBody: pack.privacyBody,
-    faqHeading: pack.faqHeading.replace(/\{tool\}/g, name),
+    faqHeading: gscPriority?.guideHeading || pack.faqHeading.replace(/\{tool\}/g, name),
     relatedHeading: pack.relatedHeading,
     features,
     whyUseReasons,

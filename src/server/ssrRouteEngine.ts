@@ -22,6 +22,7 @@ import { TOP_COUNTRY_BY_CODE, STANDALONE_COUNTRY_ROOTS } from '../studio/topCoun
 import { REGIONAL_HUBS, REGIONAL_HREFLANG_MAP, getRegionalHubByPath } from '../studio/regionalHubs';
 import { getTier1StudioHubCopy, TIER1_FINANCE_TOOL_SLUGS } from '../studio/tier1FinanceSeo';
 import { getHighValueFinanceDirectory } from '../studio/tier1DeepGuides';
+import { TRENDING_GSC_TOOLS_2026 } from '../studio/gscPrioritySeo2026';
 
 export const SITE_ORIGIN = 'https://www.freetoolsnosignup.com';
 
@@ -176,7 +177,8 @@ function renderToolSsrBody(toolObj: StudioTool, lang: LangCode, canonicalPath: s
   const studioCat = CATEGORY_BY_ID[toolObj.studio === 'gif' ? 'video' : toolObj.studio === 'notion' ? 'business' : (toolObj.studio as CategoryId)] || CATEGORY_BY_ID.pdf;
   const studioUrl = buildLocalizedPath(studioCat.path, lang);
   const homeUrl = buildLocalizedPath('/', lang);
-  const visibleFaqs = toolSeo.faqs.slice(0, toolSeo.isTier1Flagship ? 5 : 4);
+  const faqLimit = toolSeo.faqCount ?? (toolSeo.isTier1Flagship ? 5 : 4);
+  const visibleFaqs = toolSeo.faqs.slice(0, faqLimit);
   const related = getToolsByCategory(studioCat.id)
     .filter((item) => item.slug !== toolObj.slug)
     .slice(0, 6);
@@ -252,7 +254,12 @@ function renderToolSsrBody(toolObj: StudioTool, lang: LangCode, canonicalPath: s
 
     <section class="bg-[#0A1633] text-white rounded-2xl p-6 sm:p-8">
       <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-white">${escapeHtml(toolMeta.h1)}</h1>
-      <p class="mt-2.5 text-sm text-white/85 leading-relaxed">${escapeHtml(toolMeta.description)}</p>
+      ${toolSeo.quickAnswer
+        ? `<div role="region" aria-label="Quick Answer" class="mt-3 rounded-xl bg-white/10 border border-[#C9A227]/45 p-3.5 sm:p-4 text-xs sm:text-sm text-white/95 leading-relaxed">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#E5C158] mb-1">Quick Answer</div>
+            <p>${escapeHtml(toolSeo.quickAnswer)}</p>
+          </div>`
+        : `<p class="mt-2.5 text-sm text-white/85 leading-relaxed">${escapeHtml(toolMeta.description)}</p>`}
       <p class="mt-2 text-xs text-[#E5C158] font-semibold">${escapeHtml(ui.freeBadge)} · ${escapeHtml(guideTitle)}</p>
     </section>
 
@@ -285,14 +292,19 @@ function renderToolSsrBody(toolObj: StudioTool, lang: LangCode, canonicalPath: s
     ${comparisonHtml}
 
     <section class="mt-6 bg-white rounded-xl border border-[#0A1633]/12 p-5">
-      <h2 class="font-display font-bold text-lg text-[#0A1633]">${escapeHtml(toolSeo.faqHeading)}</h2>
-      <div class="mt-3 space-y-4">
+      <h2 class="font-display font-bold text-lg text-[#0A1633]">${escapeHtml(toolSeo.gscGuideHeading || toolSeo.faqHeading)}</h2>
+      <div class="mt-3 space-y-3">
         ${visibleFaqs
-          .map(
-            (faq) => `<article class="border-b border-[#0A1633]/8 pb-3 last:border-b-0">
-              <h3 class="font-bold text-sm text-[#0A1633]">${escapeHtml(faq.question)}</h3>
-              <p class="mt-1 text-xs sm:text-sm text-[#0A1633]/75 leading-relaxed">${escapeHtml(faq.answer)}</p>
-            </article>`,
+          .map((faq) =>
+            toolSeo.isGscPriority
+              ? `<details open class="rounded-xl bg-[#FAF8F3] border border-[#0A1633]/10 p-4">
+                  <summary class="font-bold text-sm text-[#0A1633]">${escapeHtml(faq.question)}</summary>
+                  <p class="mt-1.5 text-xs sm:text-sm text-[#0A1633]/75 leading-relaxed">${escapeHtml(faq.answer)}</p>
+                </details>`
+              : `<article class="border-b border-[#0A1633]/8 pb-3 last:border-b-0">
+                  <h3 class="font-bold text-sm text-[#0A1633]">${escapeHtml(faq.question)}</h3>
+                  <p class="mt-1 text-xs sm:text-sm text-[#0A1633]/75 leading-relaxed">${escapeHtml(faq.answer)}</p>
+                </article>`,
           )
           .join('\n')}
       </div>
@@ -334,6 +346,15 @@ function renderHomeSsrBody(lang: LangCode, canonicalPath: string, title: string,
             .join('\n')}
         </ul>
       </div>
+    </section>
+    <section class="mt-6 bg-white rounded-xl border border-[#0A1633]/12 p-5">
+      <h2 class="font-display font-bold text-lg text-[#0A1633]">Trending Tools</h2>
+      <ul class="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs font-semibold">
+        ${TRENDING_GSC_TOOLS_2026.map(
+          (item) =>
+            `<li><a class="block p-3 rounded-xl border border-[#0A1633]/10 text-[#0A1633]" href="${escapeHtml(`${SITE_ORIGIN}${buildLocalizedPath(`/tool/${item.slug}`, lang)}`)}">${escapeHtml(item.label)}</a></li>`,
+        ).join('\n')}
+      </ul>
     </section>
     <section class="mt-6 bg-white rounded-xl border border-[#0A1633]/12 p-5">
       <h2 class="font-display font-bold text-lg text-[#0A1633]">All 10 Free Online Tool Studios</h2>
@@ -787,7 +808,9 @@ export function evaluateSpaRoute(rawPathname: string, depth = 0): EvaluatedSpaRo
       {
         '@context': 'https://schema.org',
         '@type': 'FAQPage',
-        mainEntity: toolSeo.faqs.slice(0, toolSeo.isTier1Flagship ? 5 : 4).map((faq) => ({
+        mainEntity: toolSeo.faqs
+          .slice(0, toolSeo.faqCount ?? (toolSeo.isTier1Flagship ? 5 : 4))
+          .map((faq) => ({
           '@type': 'Question',
           name: faq.question,
           acceptedAnswer: {

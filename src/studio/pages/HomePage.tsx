@@ -30,6 +30,7 @@ import { getTopPopularTools, TRENDING_SEARCHES } from '../analytics';
 import { type TopCountryConfig } from '../topCountries';
 import { REGIONAL_HUBS, getRegionalHubByLang } from '../regionalHubs';
 import { getHighValueFinanceDirectory } from '../tier1DeepGuides';
+import { TRENDING_GSC_TOOLS_2026 } from '../gscPrioritySeo2026';
 import { ToolIcon } from '../components/ToolIcon';
 
 interface HomePageProps {
@@ -252,6 +253,55 @@ export const HomePage: React.FC<HomePageProps> = ({
                     <ArrowRight className="w-3.5 h-3.5 ml-1" />
                   </span>
                 </div>
+              </a>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* TRENDING TOOLS (TOP 12 UPGRADED CANONICAL PAGES) */}
+      <section
+        aria-labelledby="trending-tools-heading"
+        className="max-w-7xl mx-auto px-3 sm:px-6 pt-2 pb-6 sm:pb-8"
+      >
+        <div className="flex items-center justify-between gap-2 mb-4">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-lg bg-[#0A1633] text-[#E5C158] flex items-center justify-center shrink-0">
+              <TrendingUp className="w-4 h-4" />
+            </div>
+            <div>
+              <h2
+                id="trending-tools-heading"
+                className="font-display font-bold text-lg sm:text-xl text-[#0A1633]"
+              >
+                Trending Tools
+              </h2>
+              <p className="text-xs text-[#0A1633]/65">
+                Fast, browser-side utilities with zero signup and instant results.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {TRENDING_GSC_TOOLS_2026.map((item) => {
+            const localPath = buildLocalizedPath(`/tool/${item.slug}`, lang);
+            const canonicalHref = `https://www.freetoolsnosignup.com${localPath}`;
+            return (
+              <a
+                key={item.slug}
+                href={canonicalHref}
+                onClick={(e) => go(e, localPath)}
+                className="group flex items-center justify-between gap-3 px-4 py-3 bg-white rounded-xl border border-[#0A1633]/12 hover:border-[#C9A227] shadow-xs hover:shadow-sm transition-all"
+              >
+                <div className="min-w-0">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-[#9A7812]">
+                    {item.clusterLabel}
+                  </div>
+                  <div className="font-display font-semibold text-sm text-[#0A1633] group-hover:text-[#1D4ED8] truncate transition-colors">
+                    {item.label}
+                  </div>
+                </div>
+                <ArrowRight className="w-4 h-4 text-[#0A1633]/35 group-hover:text-[#1D4ED8] shrink-0" />
               </a>
             );
           })}

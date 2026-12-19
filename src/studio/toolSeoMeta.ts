@@ -3,6 +3,7 @@ import type { StudioTool } from './toolsCatalog';
 import { getTranslatedToolName } from './toolNames';
 import { formatHighCtrToolMeta } from './nativeSeoLocales';
 import { getTier1ToolSeoOverride } from './tier1FinanceSeo';
+import { getGscPriorityToolSeo } from './gscPrioritySeo2026';
 
 const LEAKED_KEYWORD_RE = /\bkeyword-(?!research\b|density\b|planner\b|generator\b|finder\b|tracker\b|checker\b|tool\b)[a-z0-9]{8}\b(?!-)/gi;
 
@@ -169,6 +170,19 @@ export function getToolSeoMeta(
     }
   }
   const localName = sanitizeSeoKeyword(getTranslatedToolName(tool, lang));
+  const gscPriority = getGscPriorityToolSeo(
+    tool.slug,
+    lang,
+    localName,
+    tool.inputMode !== 'text' && tool.inputMode !== 'form',
+  );
+  if (gscPriority) {
+    return {
+      title: gscPriority.title,
+      h1: gscPriority.h1,
+      description: gscPriority.description,
+    };
+  }
   return formatHighCtrToolMeta(localName, lang);
 }
 

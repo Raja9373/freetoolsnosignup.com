@@ -984,7 +984,7 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
         '@context': 'https://schema.org',
         '@type': 'FAQPage',
         mainEntity: seoContent.faqs
-          .slice(0, seoContent.isTier1Flagship ? 5 : 4)
+          .slice(0, seoContent.faqCount ?? (seoContent.isTier1Flagship ? 5 : 4))
           .map((faq) => ({
             '@type': 'Question',
             name: faq.question,
@@ -1592,9 +1592,22 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
               <h1 className="font-display font-extrabold text-2xl sm:text-3xl text-white leading-tight">
                 {seoMeta.h1}
               </h1>
-              <p className="mt-1.5 text-sm sm:text-base text-white/75">
-                {getLocalizedToolDesc(tool, lang)}
-              </p>
+              {seoContent.quickAnswer ? (
+                <div
+                  role="region"
+                  aria-label="Quick Answer"
+                  className="mt-3 rounded-xl bg-white/10 border border-[#C9A227]/45 p-3.5 sm:p-4 text-xs sm:text-sm text-white/95 leading-relaxed"
+                >
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#E5C158] mb-1">
+                    Quick Answer
+                  </div>
+                  <p>{seoContent.quickAnswer}</p>
+                </div>
+              ) : (
+                <p className="mt-1.5 text-sm sm:text-base text-white/75">
+                  {getLocalizedToolDesc(tool, lang)}
+                </p>
+              )}
             </div>
           </div>
         </div>
@@ -5025,7 +5038,7 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
         {/* Slot C (Mid-Content Anchor): Between How-to-Use Guide and FAQ Section */}
         <AdSlot variant="mid-content" label={t.advertisement} />
 
-        {/* Standalone FAQ Section (5 High-Intent FAQs for Tier-1 Flagships, 4 FAQs otherwise) */}
+        {/* Standalone FAQ Section (3 for GSC Priority, 5 for Tier-1 Flagships, 4 otherwise) */}
         <section
           aria-labelledby="people-also-ask-heading"
           className="mt-6 bg-white rounded-2xl border border-[#0A1633]/12 p-6 sm:p-8 shadow-xs"
@@ -5037,28 +5050,52 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({
             </div>
             <h2
               id="people-also-ask-heading"
-              className="font-display font-extrabold text-xl text-[#0A1633]"
+              className="font-display font-extrabold text-xl sm:text-2xl text-[#0A1633]"
             >
-              {seoContent.faqHeading}
+              {seoContent.gscGuideHeading || seoContent.faqHeading}
             </h2>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {seoContent.faqs
-              .slice(0, seoContent.isTier1Flagship ? 5 : 4)
-              .map((faq, idx) => (
-                <div
-                  key={idx}
-                  className="rounded-xl bg-[#FAF8F3] border border-[#0A1633]/10 p-4 space-y-1.5"
-                >
-                  <h3 className="font-display font-bold text-sm sm:text-base text-[#0A1633] leading-snug">
-                    {faq.question}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-[#0A1633]/75 leading-relaxed">
-                    {faq.answer}
-                  </p>
-                </div>
-              ))}
-          </div>
+          {seoContent.isGscPriority ? (
+            <div className="space-y-3">
+              {seoContent.faqs
+                .slice(0, seoContent.faqCount ?? 3)
+                .map((faq, idx) => (
+                  <details
+                    key={idx}
+                    open
+                    className="group rounded-xl bg-[#FAF8F3] border border-[#0A1633]/10 p-4"
+                  >
+                    <summary className="cursor-pointer list-none flex items-center justify-between gap-3 font-display font-bold text-sm sm:text-base text-[#0A1633] leading-snug">
+                      <span>{faq.question}</span>
+                      <span className="text-[#9A7812] text-xs font-bold shrink-0 group-open:rotate-180 transition-transform">
+                        ▾
+                      </span>
+                    </summary>
+                    <p className="mt-2 text-xs sm:text-sm text-[#0A1633]/75 leading-relaxed">
+                      {faq.answer}
+                    </p>
+                  </details>
+                ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {seoContent.faqs
+                .slice(0, seoContent.faqCount ?? (seoContent.isTier1Flagship ? 5 : 4))
+                .map((faq, idx) => (
+                  <div
+                    key={idx}
+                    className="rounded-xl bg-[#FAF8F3] border border-[#0A1633]/10 p-4 space-y-1.5"
+                  >
+                    <h3 className="font-display font-bold text-sm sm:text-base text-[#0A1633] leading-snug">
+                      {faq.question}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-[#0A1633]/75 leading-relaxed">
+                      {faq.answer}
+                    </p>
+                  </div>
+                ))}
+            </div>
+          )}
         </section>
 
         {/* Related Blog Guide Card */}
