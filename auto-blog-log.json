@@ -3,6 +3,18 @@
     "tag": "Auto-generated",
     "status": "published",
     "id": 31,
+    "slug": "how-to-prevent-people-from-editing-your-signed-pdf",
+    "title": "How to Lock Edits on Your Signed PDF Using Flattening",
+    "category": "pdf",
+    "relatedToolSlug": "flatten-pdf",
+    "coverImage": "/blog-images/how-to-prevent-people-from-editing-your-signed-pdf.jpg",
+    "wordCount": 1012,
+    "publishedAt": "2026-12-22T04:31:41.223Z"
+  },
+  {
+    "tag": "Auto-generated",
+    "status": "published",
+    "id": 31,
     "slug": "how-to-print-pdf-in-black-and-white-to-save-toner",
     "title": "How to Convert PDF to Grayscale Before Printing",
     "category": "pdf",
