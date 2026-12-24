@@ -198,8 +198,8 @@ export const BlogArticlePage: React.FC<BlogArticlePageProps> = ({
   const studioByCategory: Record<BlogCategory, { studioLabel: string; studioPath: string }> = {
     pdf: { studioLabel: t.studios.pdf.title, studioPath: '/pdf-studio' },
     writing: { studioLabel: t.studios.writing.title, studioPath: '/writing-studio' },
-    gif: { studioLabel: t.studios.gif.title, studioPath: '/gif-studio' },
-    notion: { studioLabel: t.studios.notion.title, studioPath: '/notion-studio' },
+    gif: { studioLabel: t.studios.gif.title, studioPath: '/video-studio' },
+    notion: { studioLabel: t.studios.notion.title, studioPath: '/business-studio' },
   };
   const studioInfo = studioByCategory[meta.category];
   const mainToolFromRelated = relatedState?.items.find((i) => i.slug === meta.mainToolSlug);

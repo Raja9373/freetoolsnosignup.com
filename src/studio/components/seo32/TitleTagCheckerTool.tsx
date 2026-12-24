@@ -3,7 +3,7 @@ import { Check, Copy, Download, Globe, Search, Trash2 } from 'lucide-react';
 import { copyTextToClipboard, downloadTextFile } from './seo32Export';
 
 const DEFAULT_TITLE = 'Free Online SEO Tools — No Signup Required | FreeToolsNoSignup';
-const DEFAULT_URL = 'https://freetoolsnosignup.com/tool/title-tag-checker';
+const DEFAULT_URL = 'https://www.freetoolsnosignup.com/tool/title-tag-checker';
 
 type TitleStatus = 'Too Short' | 'Good' | 'Too Long';
 

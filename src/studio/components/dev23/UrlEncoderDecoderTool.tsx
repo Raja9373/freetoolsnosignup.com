@@ -46,7 +46,7 @@ function parseQueryParams(input: string): ParsedParam[] {
 
 export const UrlEncoderDecoderTool: React.FC = () => {
   const [mode, setMode] = useState<UrlMode>('encode-component');
-  const [input, setInput] = useState('https://freetoolsnosignup.com/search?a=1&b=hello world&tag=dev&tools');
+  const [input, setInput] = useState('https://www.freetoolsnosignup.com/search?a=1&b=hello world&tag=dev&tools');
   const [copied, setCopied] = useState(false);
 
   const computed = useMemo(() => {

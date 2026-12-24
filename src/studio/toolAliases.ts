@@ -236,4 +236,7 @@ export const TOOL_SLUG_ALIASES: Record<string, string> = {
   'hashtag-studio': 'hashtag-generator-studio',
   'meta-description-maker': 'seo-meta-description-maker',
   'resume-bullets': 'resume-bullet-generator',
+  'base64-converter': 'base64-encoder-decoder',
+  'inflation-calc': 'inflation-calculator',
+  'plagiarism-remover': 'paraphrase-tool',
 };

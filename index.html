@@ -63,10 +63,6 @@
             var clean = noEndSlash.replace(/\.html$/, '');
             if (countryMatch) {
               clean = '/' + countryMatch[1] + '/';
-              var rm = document.createElement('meta');
-              rm.setAttribute('name', 'robots');
-              rm.setAttribute('content', 'noindex, follow');
-              document.head.appendChild(rm);
             } else {
               var isLangOrCountryRoot = /^\/(hi|es|pt|fr|de|ar|id|ja|ru|bn|ta|te|mr|ur|pa|vi|th|ko|tr|it|nl|pl|uk|ro|cs|hu|el|he|fa|sw|ha|am|ne|si|km|lo|my|ms|tl|us|in|br|mx|ng|pk|bd|ph|eg|vn|jp|kr)$/.test(noEndSlash);
               if (clean === '/en' || clean === '/index') clean = '/';

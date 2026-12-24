@@ -681,7 +681,7 @@ async function startServer() {
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=3600');
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-    res.send(`User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: https://www.freetoolsnosignup.com/sitemap.xml\n`);
+    res.send(`User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin/\nDisallow: /assets/aistudio/\n\nSitemap: https://www.freetoolsnosignup.com/sitemap-index.xml\n`);
   });
 
   app.get('/ads.txt', (_req, res) => {
@@ -724,9 +724,6 @@ All files are processed locally in your browser and never uploaded to third-part
       return sendGoneOrNotFound(res, 410, req.path);
     }
     if (LEAKED_KEYWORD_PATH_RE.test(req.originalUrl || '')) {
-      res.setHeader('X-Robots-Tag', 'noindex, follow');
-    }
-    if (/^\/(?:[a-z]{2}\/)?country\/[a-z]{2}\/?$/.test(p)) {
       res.setHeader('X-Robots-Tag', 'noindex, follow');
     }
     return next();

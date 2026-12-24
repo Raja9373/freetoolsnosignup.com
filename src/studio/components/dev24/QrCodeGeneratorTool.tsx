@@ -3,7 +3,7 @@ import QRCode from 'qrcode';
 import { Check, Copy, Download, Trash2 } from 'lucide-react';
 import { downloadPngFromCanvas } from './dev24Export';
 
-const SAMPLE_QR_TEXT = 'https://freetoolsnosignup.com';
+const SAMPLE_QR_TEXT = 'https://www.freetoolsnosignup.com/';
 
 type ErrorCorrectionLevel = 'L' | 'M' | 'Q' | 'H';
 type QrSize = 256 | 512 | 1024;
@@ -116,7 +116,7 @@ export const QrCodeGeneratorTool: React.FC = () => {
               aria-label="QR Code Text Input"
               value={text}
               onChange={(e) => setText(e.target.value)}
-              placeholder="https://freetoolsnosignup.com"
+              placeholder="https://www.freetoolsnosignup.com/"
               className="w-full p-4 rounded-xl border border-[#0A1633]/20 bg-[#FAF8F3] focus:bg-white font-mono text-xs sm:text-sm text-[#0A1633]"
             />
           </div>

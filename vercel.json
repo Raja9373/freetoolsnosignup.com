@@ -289,6 +289,74 @@
       "permanent": true
     },
     {
+      "source": "/tools/:slug([^/]+)/",
+      "has": [{ "type": "host", "value": "freetoolsnosignup.com" }],
+      "destination": "https://www.freetoolsnosignup.com/tool/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/tools/:slug([^/]+)",
+      "has": [{ "type": "host", "value": "freetoolsnosignup.com" }],
+      "destination": "https://www.freetoolsnosignup.com/tool/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/t/:slug([^/]+)/",
+      "has": [{ "type": "host", "value": "freetoolsnosignup.com" }],
+      "destination": "https://www.freetoolsnosignup.com/tool/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/t/:slug([^/]+)",
+      "has": [{ "type": "host", "value": "freetoolsnosignup.com" }],
+      "destination": "https://www.freetoolsnosignup.com/tool/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/en-gb",
+      "has": [{ "type": "host", "value": "freetoolsnosignup.com" }],
+      "destination": "https://www.freetoolsnosignup.com/",
+      "permanent": true
+    },
+    {
+      "source": "/en-gb/",
+      "has": [{ "type": "host", "value": "freetoolsnosignup.com" }],
+      "destination": "https://www.freetoolsnosignup.com/",
+      "permanent": true
+    },
+    {
+      "source": "/us/:rest(.+)/",
+      "has": [{ "type": "host", "value": "freetoolsnosignup.com" }],
+      "destination": "https://www.freetoolsnosignup.com/:rest",
+      "permanent": true
+    },
+    {
+      "source": "/us/:rest(.+)",
+      "has": [{ "type": "host", "value": "freetoolsnosignup.com" }],
+      "destination": "https://www.freetoolsnosignup.com/:rest",
+      "permanent": true
+    },
+    {
+      "source": "/privacy-policy",
+      "destination": "https://www.freetoolsnosignup.com/privacy",
+      "permanent": true
+    },
+    {
+      "source": "/privacy-policy/",
+      "destination": "https://www.freetoolsnosignup.com/privacy",
+      "permanent": true
+    },
+    {
+      "source": "/terms-of-service",
+      "destination": "https://www.freetoolsnosignup.com/terms",
+      "permanent": true
+    },
+    {
+      "source": "/terms-of-service/",
+      "destination": "https://www.freetoolsnosignup.com/terms",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [{ "type": "host", "value": "freetoolsnosignup.com" }],
       "destination": "https://www.freetoolsnosignup.com/:path*",

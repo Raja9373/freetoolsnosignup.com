@@ -3,7 +3,7 @@ import { Check, Copy, Download, FileCode, Trash2 } from 'lucide-react';
 import { copyTextToClipboard, downloadTextFile } from './dev31Export';
 
 const DEFAULT_HTML = `<h1>Welcome to HTML to Markdown</h1>
-<p>This converter uses real <b>DOMParser</b> nodes rather than fragile regexes. Visit <a href="https://freetoolsnosignup.com">FreeToolsNoSignup</a> to learn more.</p>
+<p>This converter uses real <b>DOMParser</b> nodes rather than fragile regexes. Visit <a href="https://www.freetoolsnosignup.com/">FreeToolsNoSignup</a> to learn more.</p>
 <h2>Key Features</h2>
 <ul>
   <li>Preserves <b>bold</b> and <i>italic</i> inline styles</li>

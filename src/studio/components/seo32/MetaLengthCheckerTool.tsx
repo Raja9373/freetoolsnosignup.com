@@ -167,7 +167,7 @@ export const MetaLengthCheckerTool: React.FC = () => {
         <div className="max-w-2xl rounded-xl border border-slate-200 bg-white p-5">
           <div className="flex items-center gap-2 text-xs text-slate-600">
             <Globe className="h-4 w-4 text-slate-400" />
-            <span>https://freetoolsnosignup.com/tool/meta-length-checker</span>
+            <span>https://www.freetoolsnosignup.com/tool/meta-length-checker</span>
           </div>
           <p className="mt-1 text-lg font-medium text-[#1a0dab]">{pageTitle || 'Sample Page Title'}</p>
           <p data-testid="meta-serp-preview" className="mt-1 text-sm leading-relaxed text-slate-700">

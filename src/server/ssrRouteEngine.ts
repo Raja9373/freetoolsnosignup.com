@@ -17,7 +17,12 @@ import { getToolSeoMeta } from '../studio/toolSeoMeta';
 import { getTranslatedToolName, preloadAllToolNames } from '../studio/toolNames';
 import { getToolSeoContent } from '../studio/toolSeo';
 import { TOOL_SLUG_ALIASES } from '../studio/toolAliases';
-import { BLOG_ARTICLES, getBlogArticleBySlug, getBlogSeoMeta } from '../studio/blog/blogIndex';
+import {
+  BLOG_ARTICLES,
+  getBlogArticleBySlug,
+  getBlogSeoMeta,
+  type BlogArticleMeta,
+} from '../studio/blog/blogIndex';
 import { TOP_COUNTRY_BY_CODE, STANDALONE_COUNTRY_ROOTS } from '../studio/topCountries';
 import { REGIONAL_HUBS, REGIONAL_HREFLANG_MAP, getRegionalHubByPath } from '../studio/regionalHubs';
 import { getTier1StudioHubCopy, TIER1_FINANCE_TOOL_SLUGS } from '../studio/tier1FinanceSeo';
@@ -51,6 +56,11 @@ const LEGACY_GONE_PATHS = new Set([
 
 export const LEAKED_KEYWORD_PATH_RE =
   /(?:^|\/|=)keyword-(?!research\b|density\b|planner\b|generator\b|finder\b|tracker\b|checker\b|tool\b)[a-z0-9]{8}(?:$|\/|\.html|&)/i;
+
+// Permanently deleted legacy programmatic slug patterns (0 false positives across active catalog).
+// Returning 410 Gone tells Googlebot to drop them from "Crawled - currently not indexed" fast.
+export const LEGACY_PROGRAMMATIC_GONE_SLUG_RE =
+  /^(?:(?:us|uk|ca|au|in|de|es|jp|bc|hl|ms)-calc-\d+|(?:job-ats|ai-study|notion|dev-pro)-.+-\d+|(?:pdf|image)-[a-z0-9-]+-\d+|calculator-[a-z0-9-]+-(?:sensitivity-analysis-model|rule-of-72-estimator|dividend-reinvestment-modeler|margin-of-safety-analyzer|depreciation-calculator|cost-of-living-indexer|yield-to-maturity-analyzer|cash-flow-simulator|tax-bracket-optimizer|payoff-accelerated-estimator|amortization-schedule-planner|future-value-projector|asset-allocation-balancer|annuity-payout-calculator|risk-reward-metric-solver)-\d+)$/;
 
 const VALID_STUDIO_PATHS = new Set([
   '/pdf-studio',
@@ -420,6 +430,126 @@ function renderStudioSsrBody(studioClean: string, lang: LangCode, canonicalPath:
   return renderSsrShell(lang, canonicalPath, mainHtml);
 }
 
+function renderBlogIndexSsrBody(lang: LangCode, canonicalPath: string, heading: string, summary: string): string {
+  const mainHtml = `<main class="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 py-8">
+    <section class="bg-[#0A1633] text-white rounded-2xl p-6 sm:p-8">
+      <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-white">${escapeHtml(heading)}</h1>
+      <p class="mt-3 text-sm text-white/80 leading-relaxed">${escapeHtml(summary)}</p>
+    </section>
+    <section class="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      ${BLOG_ARTICLES.map((art) => {
+        const meta = getBlogSeoMeta(art, lang);
+        const title = lang === 'en' ? art.title : meta.h1;
+        return `<article class="bg-white rounded-xl border border-[#0A1633]/12 p-4">
+          <h2 class="font-display font-bold text-base text-[#0A1633]">
+            <a class="hover:underline" href="${escapeHtml(buildLocalizedPath(`/blog/${art.slug}`, lang))}">${escapeHtml(title)}</a>
+          </h2>
+          <p class="mt-1.5 text-xs text-[#0A1633]/75 leading-relaxed">${escapeHtml(lang === 'en' ? art.summary : meta.description)}</p>
+        </article>`;
+      }).join('\n')}
+    </section>
+  </main>`;
+  return renderSsrShell(lang, canonicalPath, mainHtml);
+}
+
+function renderBlogSsrBody(
+  article: BlogArticleMeta,
+  lang: LangCode,
+  canonicalPath: string,
+  meta: ReturnType<typeof getBlogSeoMeta>,
+  mainToolObj: StudioTool | undefined,
+  toolSeo: ReturnType<typeof getToolSeoContent> | undefined,
+): string {
+  const heading = lang === 'en' ? article.title : meta.h1;
+  const lead = lang === 'en' ? article.summary : meta.description;
+  const relatedToolObjs = [article.mainToolSlug, ...article.relatedToolSlugs]
+    .map((slug) => getToolBySlug(slug))
+    .filter((t): t is StudioTool => Boolean(t));
+  const siblingArticles = [
+    ...BLOG_ARTICLES.filter((a) => a.slug !== article.slug && a.category === article.category),
+    ...BLOG_ARTICLES.filter((a) => a.slug !== article.slug && a.category !== article.category),
+  ].slice(0, 6);
+  const visibleFaqs = toolSeo ? toolSeo.faqs.slice(0, Math.min(toolSeo.faqs.length, 4)) : [];
+
+  const mainHtml = `<main class="flex-1 max-w-4xl mx-auto w-full px-4 sm:px-6 py-8">
+    <article class="bg-white rounded-2xl border border-[#0A1633]/12 overflow-hidden">
+      <div class="bg-[#0A1633] text-white p-6 sm:p-8">
+        <p class="text-xs font-semibold text-[#E5C158] uppercase tracking-wider">${escapeHtml(article.category.toUpperCase())} • ${article.readMinutes} min • ${escapeHtml(article.updatedDate)}</p>
+        <h1 class="mt-2 font-display font-extrabold text-2xl sm:text-3xl text-white">${escapeHtml(heading)}</h1>
+        <p class="mt-3 text-sm sm:text-base text-white/85 leading-relaxed">${escapeHtml(lead)}</p>
+        ${
+          mainToolObj
+            ? `<div class="mt-5">
+                <a class="inline-flex items-center px-4 py-2.5 rounded-xl bg-[#E5C158] text-[#0A1633] font-bold text-sm" href="${escapeHtml(buildLocalizedPath(`/tool/${mainToolObj.slug}`, lang))}">${escapeHtml(getTranslatedToolName(mainToolObj, lang))} →</a>
+              </div>`
+            : ''
+        }
+      </div>
+      <div class="p-6 sm:p-8 space-y-6">
+        <img src="${escapeHtml(article.coverImage)}" alt="${escapeHtml(heading)}" width="1200" height="630" loading="eager" class="w-full h-auto rounded-xl border border-[#0A1633]/10" />
+        ${
+          toolSeo
+            ? `<section>
+                <p class="text-sm text-[#0A1633]/85 leading-relaxed">${escapeHtml(toolSeo.quickAnswer || toolSeo.introParagraph)}</p>
+                <h2 class="mt-6 font-display font-bold text-lg text-[#0A1633]">${escapeHtml(toolSeo.howToHeading)}</h2>
+                <ol class="mt-3 space-y-2.5 list-decimal list-inside text-sm text-[#0A1633]/85">
+                  ${toolSeo.howToSteps
+                    .map(
+                      (s) => `<li><strong>${escapeHtml(s.title)}</strong>: ${escapeHtml(s.description)}</li>`,
+                    )
+                    .join('\n')}
+                </ol>
+              </section>`
+            : ''
+        }
+        ${
+          visibleFaqs.length > 0 && toolSeo
+            ? `<section>
+                <h2 class="font-display font-bold text-lg text-[#0A1633]">${escapeHtml(toolSeo.faqHeading)}</h2>
+                <div class="mt-3 space-y-3">
+                  ${visibleFaqs
+                    .map(
+                      (faq) => `<div class="border-b border-[#0A1633]/8 pb-3 last:border-b-0">
+                        <h3 class="font-bold text-sm text-[#0A1633]">${escapeHtml(faq.question)}</h3>
+                        <p class="mt-1 text-xs sm:text-sm text-[#0A1633]/75 leading-relaxed">${escapeHtml(faq.answer)}</p>
+                      </div>`,
+                    )
+                    .join('\n')}
+                </div>
+              </section>`
+            : ''
+        }
+      </div>
+    </article>
+    ${
+      relatedToolObjs.length > 0
+        ? `<section class="mt-6 bg-white rounded-xl border border-[#0A1633]/12 p-5">
+            <h2 class="font-display font-bold text-base text-[#0A1633]">${escapeHtml(toolSeo?.relatedHeading || 'Related Free Tools')}</h2>
+            <ul class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+              ${relatedToolObjs
+                .map(
+                  (t) => `<li><a class="block p-3 rounded-lg border border-[#0A1633]/10 font-semibold text-[#0A1633]" href="${escapeHtml(buildLocalizedPath(`/tool/${t.slug}`, lang))}">${escapeHtml(getTranslatedToolName(t, lang))}</a></li>`,
+                )
+                .join('\n')}
+            </ul>
+          </section>`
+        : ''
+    }
+    <section class="mt-6 bg-white rounded-xl border border-[#0A1633]/12 p-5">
+      <h2 class="font-display font-bold text-base text-[#0A1633]">More Guides</h2>
+      <ul class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+        ${siblingArticles
+          .map((sib) => {
+            const sibMeta = getBlogSeoMeta(sib, lang);
+            return `<li><a class="block p-3 rounded-lg border border-[#0A1633]/10 font-semibold text-[#0A1633]" href="${escapeHtml(buildLocalizedPath(`/blog/${sib.slug}`, lang))}">${escapeHtml(lang === 'en' ? sib.title : sibMeta.h1)}</a></li>`;
+          })
+          .join('\n')}
+      </ul>
+    </section>
+  </main>`;
+  return renderSsrShell(lang, canonicalPath, mainHtml);
+}
+
 function renderGenericSsrBody(lang: LangCode, canonicalPath: string, heading: string, summary: string): string {
   const mainHtml = `<main class="flex-1 max-w-4xl mx-auto w-full px-4 sm:px-6 py-8">
     <section class="bg-white rounded-2xl border border-[#0A1633]/12 p-6 sm:p-8">
@@ -578,31 +708,33 @@ export function evaluateSpaRoute(rawPathname: string, depth = 0): EvaluatedSpaRo
 
   const studioClean = strippedPath.replace(/\.html$/, '');
   if (VALID_STUDIO_PATHS.has(studioClean)) {
+    const mappedCatId = STUDIO_ALIAS_CATEGORY[studioClean];
+    const canonicalStudioBase = (mappedCatId && CATEGORY_BY_ID[mappedCatId]?.path) || studioClean;
     if (strippedPath.endsWith('.html')) {
-      return { status: 301, location: toCanonical(studioClean) };
+      return { status: 301, location: toCanonical(canonicalStudioBase) };
     }
-    const canonicalPath = toCanonical(studioClean);
-    if (studioClean === '/calculator-studio' || studioClean === '/business-studio') {
+    const canonicalPath = toCanonical(canonicalStudioBase);
+    if (canonicalStudioBase === '/calculator-studio' || canonicalStudioBase === '/business-studio') {
       const hubCopy = getTier1StudioHubCopy(
-        studioClean === '/calculator-studio' ? 'calculator' : 'business',
+        canonicalStudioBase === '/calculator-studio' ? 'calculator' : 'business',
         activeLang,
       );
       return {
         status: 200,
         lang: activeLang,
         canonicalPath,
-        hreflangBasePath: studioClean,
+        hreflangBasePath: canonicalStudioBase,
         title: hubCopy.seoTitle,
         description: hubCopy.metaDescription,
-        ssrBodyHtml: renderStudioSsrBody(studioClean, activeLang, canonicalPath),
+        ssrBodyHtml: renderStudioSsrBody(canonicalStudioBase, activeLang, canonicalPath),
       };
     }
     return {
       status: 200,
       lang: activeLang,
       canonicalPath,
-      hreflangBasePath: studioClean,
-      ssrBodyHtml: renderStudioSsrBody(studioClean, activeLang, canonicalPath),
+      hreflangBasePath: canonicalStudioBase,
+      ssrBodyHtml: renderStudioSsrBody(canonicalStudioBase, activeLang, canonicalPath),
     };
   }
 
@@ -618,7 +750,7 @@ export function evaluateSpaRoute(rawPathname: string, depth = 0): EvaluatedSpaRo
       hreflangBasePath: '/blog',
       title: `${uiPack.navBlog} — freetoolsnosignup.com`,
       description: uiPack.seoHomeDesc,
-      ssrBodyHtml: renderGenericSsrBody(
+      ssrBodyHtml: renderBlogIndexSsrBody(
         activeLang,
         canonicalPath,
         uiPack.navBlog,
@@ -679,20 +811,10 @@ export function evaluateSpaRoute(rawPathname: string, depth = 0): EvaluatedSpaRo
     };
   }
 
-  // Thin /country/[code] & /[lang]/country/[code] routes -> noindex, follow + canonical to /[code]/
+  // Thin /country/[code] & /[lang]/country/[code] routes -> single-hop 301 to canonical /[code]/
   const countryMatch = strippedPath.match(/^\/country\/([a-z]{2})$/);
   if (countryMatch && TOP_COUNTRY_BY_CODE[countryMatch[1]]) {
-    const cc = countryMatch[1];
-    const canonicalPath = `/${cc}/`;
-    const cfg = TOP_COUNTRY_BY_CODE[cc];
-    return {
-      status: 200,
-      lang: activeLang,
-      canonicalPath,
-      hreflangBasePath: null,
-      robots: 'noindex, follow',
-      ssrBodyHtml: renderHomeSsrBody(activeLang, canonicalPath, cfg.heroTitle, cfg.heroIntro),
-    };
+    return { status: 301, location: `/${countryMatch[1]}/` };
   }
 
   const blogMatch = strippedPath.match(/^\/blog\/([a-z0-9-]+)(?:\.html)?$/);
@@ -703,6 +825,8 @@ export function evaluateSpaRoute(rawPathname: string, depth = 0): EvaluatedSpaRo
     if (!VALID_BLOG_SLUGS.has(blogMatch[1])) return { status: 404 };
     const article = getBlogArticleBySlug(blogMatch[1]);
     const meta = article ? getBlogSeoMeta(article, activeLang) : undefined;
+    const mainToolObj = article ? getToolBySlug(article.mainToolSlug) : undefined;
+    const mainToolSeo = mainToolObj ? getToolSeoContent(mainToolObj, activeLang) : undefined;
     const canonicalPath = toCanonical(`/blog/${blogMatch[1]}`);
     const canonicalFull = `${SITE_ORIGIN}${canonicalPath}`;
     const articleSchemaPayload =
@@ -724,6 +848,22 @@ export function evaluateSpaRoute(rawPathname: string, depth = 0): EvaluatedSpaRo
                 url: `${SITE_ORIGIN}/`,
               },
             },
+            ...(mainToolSeo && mainToolSeo.faqs.length > 0
+              ? [
+                  {
+                    '@context': 'https://schema.org',
+                    '@type': 'FAQPage',
+                    mainEntity: mainToolSeo.faqs.slice(0, 4).map((faq) => ({
+                      '@type': 'Question',
+                      name: faq.question,
+                      acceptedAnswer: {
+                        '@type': 'Answer',
+                        text: faq.answer,
+                      },
+                    })),
+                  },
+                ]
+              : []),
           ]
         : undefined;
     return {
@@ -734,12 +874,15 @@ export function evaluateSpaRoute(rawPathname: string, depth = 0): EvaluatedSpaRo
       title: meta?.title,
       description: meta?.description,
       articleSchemaPayload,
-      ssrBodyHtml: renderGenericSsrBody(
-        activeLang,
-        canonicalPath,
-        (activeLang === 'en' ? article?.title : meta?.h1) || uiPack.navBlog,
-        meta?.description || uiPack.seoHomeDesc,
-      ),
+      ssrBodyHtml:
+        article && meta
+          ? renderBlogSsrBody(article, activeLang, canonicalPath, meta, mainToolObj, mainToolSeo)
+          : renderGenericSsrBody(
+              activeLang,
+              canonicalPath,
+              uiPack.navBlog,
+              uiPack.seoHomeDesc,
+            ),
     };
   }
 
@@ -749,6 +892,9 @@ export function evaluateSpaRoute(rawPathname: string, depth = 0): EvaluatedSpaRo
     if (VALID_TOOL_SLUGS.has(resolved)) {
       return { status: 301, location: `${langPrefix}/tool/${resolved}` };
     }
+    if (LEGACY_PROGRAMMATIC_GONE_SLUG_RE.test(legacyToolMatch[1])) {
+      return { status: 410 };
+    }
     return { status: 404 };
   }
 
@@ -757,6 +903,9 @@ export function evaluateSpaRoute(rawPathname: string, depth = 0): EvaluatedSpaRo
     const resolved = TOOL_SLUG_ALIASES[toolMatch[1]] || toolMatch[1];
     if ((resolved !== toolMatch[1] || strippedPath.endsWith('.html')) && VALID_TOOL_SLUGS.has(resolved)) {
       return { status: 301, location: `${langPrefix}/tool/${resolved}` };
+    }
+    if (LEGACY_PROGRAMMATIC_GONE_SLUG_RE.test(toolMatch[1])) {
+      return { status: 410 };
     }
     // Unmatched slug -> true HTTP 404 (prevents Soft 404 rejection)
     if (!VALID_TOOL_SLUGS.has(resolved)) return { status: 404 };

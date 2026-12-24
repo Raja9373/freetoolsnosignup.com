@@ -18,8 +18,8 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({
   const studios = [
     { label: t.studios.pdf.title, path: '/pdf-studio', badge: '35 Tools' },
     { label: t.studios.writing.title, path: '/writing-studio', badge: '61 Tools' },
-    { label: t.studios.gif.title, path: '/gif-studio', badge: '35 Tools' },
-    { label: t.studios.notion.title, path: '/notion-studio', badge: '11 Tools' },
+    { label: t.studios.gif.title, path: '/video-studio', badge: '35 Tools' },
+    { label: t.studios.notion.title, path: '/business-studio', badge: '11 Tools' },
   ];
 
   return (

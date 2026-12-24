@@ -411,7 +411,7 @@ export default function App() {
     Promise.all([
       import('./studio/toolsCatalog'),
       import('./studio/toolSeoMeta'),
-      loadToolNames(lang),
+      loadToolNames(lang).catch(() => undefined),
     ])
       .then(([catMod, metaMod]) => {
         if (cancelled) return;
@@ -444,15 +444,7 @@ export default function App() {
         });
       })
       .catch(() => {
-        if (!cancelled) {
-          setResolvedToolState({
-            slug: targetSlug,
-            tool: null,
-            seoTitle: t.seoHomeTitle,
-            seoDescription: t.seoHomeDesc,
-            displayName: '',
-          });
-        }
+        // Keep SSR-rendered indexable metadata untouched on transient chunk load failure
       });
     return () => {
       cancelled = true;
@@ -589,7 +581,7 @@ export default function App() {
         return;
       }
       if (route.type === 'country') {
-        navigate(buildLocalizedPath(`/country/${route.countryCode}`, nextLang));
+        navigate(buildLocalizedPath('/', nextLang));
         return;
       }
       const nextLocalizedUrl = buildLocalizedPath(route.basePath, nextLang);

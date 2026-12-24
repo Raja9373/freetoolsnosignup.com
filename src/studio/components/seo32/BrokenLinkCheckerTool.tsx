@@ -11,7 +11,7 @@ interface UrlCheckRow {
   liveStatus: string;
 }
 
-const DEFAULT_URLS = `https://freetoolsnosignup.com/tool/json-formatter-validator
+const DEFAULT_URLS = `https://www.freetoolsnosignup.com/tool/json-formatter-validator
 https://example.com/blog/seo-guide
 not-a-valid-url.com
 https://example.com/blog/seo-guide

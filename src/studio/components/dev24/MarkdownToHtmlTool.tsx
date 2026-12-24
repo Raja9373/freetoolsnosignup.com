@@ -4,7 +4,7 @@ import { downloadTextFile } from './dev24Export';
 
 const SAMPLE_MARKDOWN = `# Hello
 
-Write **bold**, *italic*, and \`inline code\` with a [safe link](https://freetoolsnosignup.com).
+Write **bold**, *italic*, and \`inline code\` with a [safe link](https://www.freetoolsnosignup.com/).
 
 - Headings and lists
 - Tables and fenced code blocks

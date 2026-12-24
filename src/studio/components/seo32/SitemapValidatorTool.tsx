@@ -13,12 +13,12 @@ interface SitemapEntry {
 const DEFAULT_SITEMAP = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://freetoolsnosignup.com/</loc>
+    <loc>https://www.freetoolsnosignup.com/</loc>
     <lastmod>2026-12-01</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://freetoolsnosignup.com/tool/json-formatter-validator</loc>
+    <loc>https://www.freetoolsnosignup.com/tool/json-formatter-validator</loc>
     <lastmod>2026-12-10</lastmod>
     <priority>0.8</priority>
   </url>
