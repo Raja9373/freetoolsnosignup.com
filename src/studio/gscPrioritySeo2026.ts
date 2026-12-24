@@ -78,9 +78,22 @@ export const GSC_PRIORITY_SLUGS = new Set<string>([
   'merge-pdf',
   'ocr-pdf',
   'remove-images-pdf',
+  // Wave 2 Top GSC Queries & Pages Cluster (12)
+  'gif-speed-changer',
+  'gif-editor',
+  'article-rewriter',
+  'paragraph-rewriter',
+  'ai-writer',
+  'domain-authority-checker',
+  'edit-pdf',
+  'delete-pages',
+  'logo-maker',
+  'todo-list-maker',
+  'daily-planner-maker',
+  'salary-slip-generator',
 ]);
 
-// Top 12 upgraded canonical URLs for Homepage "Trending Tools" block
+// Top 16 upgraded canonical URLs for Homepage "Trending Tools" block
 export interface TrendingToolLink {
   slug: string;
   label: string;
@@ -91,14 +104,18 @@ export const TRENDING_GSC_TOOLS_2026: TrendingToolLink[] = [
   { slug: 'keyword-research-tool', label: 'Keyword Research Tool', clusterLabel: 'SEO' },
   { slug: 'seo-score-checker', label: 'SEO Score Checker', clusterLabel: 'SEO' },
   { slug: 'backlink-checker', label: 'Backlink Checker', clusterLabel: 'SEO' },
+  { slug: 'domain-authority-checker', label: 'Domain Authority Checker', clusterLabel: 'SEO' },
   { slug: 'video-compressor', label: 'Video Compressor Online', clusterLabel: 'Video' },
   { slug: 'video-to-gif', label: 'Video to GIF Converter', clusterLabel: 'GIF' },
   { slug: 'gif-maker', label: 'GIF Maker Online', clusterLabel: 'GIF' },
+  { slug: 'gif-speed-changer', label: 'GIF Speed Changer', clusterLabel: 'GIF' },
   { slug: 'gif-compress', label: 'GIF Compressor', clusterLabel: 'GIF' },
   { slug: 'plagiarism-checker', label: 'Plagiarism Checker Free', clusterLabel: 'Writing' },
   { slug: 'ai-detector', label: 'AI Content Detector', clusterLabel: 'Writing' },
+  { slug: 'article-rewriter', label: 'Article Rewriter Free', clusterLabel: 'Writing' },
   { slug: 'word-to-pdf', label: 'Word to PDF Converter', clusterLabel: 'PDF' },
   { slug: 'merge-pdf', label: 'Merge PDF Files', clusterLabel: 'PDF' },
+  { slug: 'edit-pdf', label: 'Edit PDF Online Free', clusterLabel: 'PDF' },
   { slug: 'sign-pdf', label: 'Sign PDF Online', clusterLabel: 'PDF' },
 ];
 
@@ -831,6 +848,295 @@ export const GSC_PRIORITY_EN: Record<string, GscPriorityToolEntry> = {
       },
     ],
   },
+  // ===== 5. WAVE 2 TOP GSC QUERIES & PAGES CLUSTER (12) =====
+  'gif-speed-changer': {
+    cluster: 'media',
+    title: 'GIF Speed Changer (2026) — Speed Up or Slow Down GIF',
+    h1: 'Free GIF Speed Changer Online (2026)',
+    description:
+      'Speed up or slow down animated GIFs from 0.25x to 4x free in 2026. Change GIF frame rate with zero watermark, no uploads, and instant download.',
+    quickAnswer:
+      'Adjust animated GIF playback speed from 0.25x slow motion up to 4x fast forward directly inside your browser without quality loss. Upload any GIF, drag the speed slider or set exact frame delay milliseconds, preview the loop live, and download a watermark-free GIF free with zero signup.',
+    guideHeading: 'How to Speed Up, Slow Down, or Change GIF Frame Rate (2026)',
+    faqs: [
+      {
+        question: 'How do I make a GIF faster or slower without losing quality?',
+        answer: 'This tool updates frame delay timings directly instead of re-encoding colors, so your animation stays sharp at 0.5x, 1.5x, 2x, or custom speeds.',
+      },
+      {
+        question: 'Does changing GIF speed add a watermark or upload my file?',
+        answer: 'No. Speed adjustment runs locally inside your browser tab with zero watermark, file caps, or server uploads.',
+      },
+      {
+        question: 'Can I change animated GIF frame rate on iPhone or Android?',
+        answer: 'Yes. Open this page in Safari, Chrome, or Edge on any mobile device to adjust GIF speed and save the updated file immediately.',
+      },
+    ],
+  },
+  'gif-editor': {
+    cluster: 'media',
+    title: 'Free GIF Editor Online (2026) — Edit, Speed & Resize',
+    h1: 'Free Online GIF Editor (2026)',
+    description:
+      'Edit animated GIFs online free in 2026: change speed, crop frames, add text, and optimize size. Zero watermark, no signup, instant browser export.',
+    quickAnswer:
+      'Edit animated GIFs directly in your browser without installing heavy desktop software or paying for subscriptions. Upload any GIF to adjust playback speed, trim frame order, resize dimensions, add clean caption text, and export a sharp, watermark-free GIF in seconds with zero account required.',
+    guideHeading: 'How to Edit Animated GIFs Online Free Without Watermarks (2026)',
+    faqs: [
+      {
+        question: 'Can I edit a GIF online without adding a watermark?',
+        answer: 'Yes. Every edited GIF exports cleanly without any branding logo, signup wall, or daily export limit.',
+      },
+      {
+        question: 'Are my personal GIF clips uploaded to a remote server?',
+        answer: 'No. Frame decoding, adjustments, and rendering happen directly inside your browser memory so files stay completely private.',
+      },
+      {
+        question: 'Does this GIF editor work on mobile phones and tablets?',
+        answer: 'Yes. You can load, tweak, preview, and download animated GIFs smoothly on Android, iOS, Windows, and macOS browsers.',
+      },
+    ],
+  },
+  'article-rewriter': {
+    cluster: 'writing',
+    title: 'Free Article Rewriter (2026) — No Signup, Human Tone',
+    h1: 'Free Online Article Rewriter (2026)',
+    description:
+      'Rewrite articles and blog drafts into fresh, plagiarism-free wording in 2026. Zero signup, unlimited words, natural human tone right in your browser.',
+    quickAnswer:
+      'Transform existing articles, drafts, or blog sections into clear, original phrasing while preserving your core meaning and keywords. Paste your text, choose your rewrite mode, and copy clean, natural sentences instantly. This 2026 article rewriter is free, requires no account, and keeps drafts private.',
+    guideHeading: 'How to Rewrite Articles Free With Natural Readability (2026)',
+    faqs: [
+      {
+        question: 'Will rewritten articles pass readability and plagiarism checks?',
+        answer: 'Yes. The rewriter restructures phrasing and varies sentence rhythm so your revised draft reads smoothly and avoids repetitive copy.',
+      },
+      {
+        question: 'Is there a daily word limit or login requirement?',
+        answer: 'No. Rewrite unlimited articles, blog posts, and web copy free with zero signup, credit card, or paywall.',
+      },
+      {
+        question: 'Are my unpublished articles stored or used for training?',
+        answer: 'No. Text rewriting executes locally inside your browser session without saving or sharing your content.',
+      },
+    ],
+  },
+  'paragraph-rewriter': {
+    cluster: 'writing',
+    title: 'Free Paragraph Rewriter (2026) — Clear, Fresh Copy',
+    h1: 'Free Paragraph Rewriter Online (2026)',
+    description:
+      'Paraphrase and rewrite paragraphs for clarity, tone, and originality in 2026. Zero signup, unlimited rewrites, instant copy right in your browser.',
+    quickAnswer:
+      'Rewrite any paragraph in seconds to improve flow, fix clunky wording, and eliminate repetition while keeping every key fact intact. Paste your paragraph, select a tone style, and copy your polished version immediately. Everything runs free inside your browser with zero signup or word caps.',
+    guideHeading: 'How to Rewrite a Paragraph Without Changing Its Meaning (2026)',
+    faqs: [
+      {
+        question: 'Does the paragraph rewriter preserve original meaning and tone?',
+        answer: 'Yes. It restructures wording while keeping your intended message, technical terms, and main point accurately intact.',
+      },
+      {
+        question: 'Can I rewrite essays, emails, and blog paragraphs for free?',
+        answer: 'Yes. Students, writers, and marketers can rewrite unlimited paragraphs with zero registration or subscription fees.',
+      },
+      {
+        question: 'Does it work on smartphones without installing an app?',
+        answer: 'Yes. Paste, rewrite, and one-tap copy directly in Chrome, Safari, or Edge on Android and iPhone.',
+      },
+    ],
+  },
+  'ai-writer': {
+    cluster: 'writing',
+    title: 'Free AI Writer Online (2026) — No Signup, Draft Fast',
+    h1: 'Free Online AI Writer (2026)',
+    description:
+      'Draft blog posts, emails, outlines, and marketing copy free in 2026 with zero signup. Instant browser writing assistant with clean editable output.',
+    quickAnswer:
+      'Generate clear blog outlines, emails, product descriptions, and article drafts in seconds without creating an account or paying monthly fees. Enter your topic, pick your format and tone, and receive structured copy ready to edit, check, and publish straight from your browser.',
+    guideHeading: 'How to Draft SEO-Friendly Copy With a Free AI Writer (2026)',
+    faqs: [
+      {
+        question: 'Do I need to sign up or enter a credit card to use AI Writer?',
+        answer: 'No. Draft articles, outlines, emails, and social copy completely free with zero account login or trial expiration.',
+      },
+      {
+        question: 'Can I edit and polish generated drafts for SEO before publishing?',
+        answer: 'Yes. Pair your draft with our Word Counter, Readability Checker, and AI Detector to fine-tune tone and structure.',
+      },
+      {
+        question: 'Does this online writing tool work on mobile devices?',
+        answer: 'Yes. Generate and copy clean drafts effortlessly on phones, tablets, laptops, and desktop browsers.',
+      },
+    ],
+  },
+  'domain-authority-checker': {
+    cluster: 'seo',
+    title: 'Domain Authority Checker (2026) — Free Trust Score',
+    h1: 'Free Domain Authority & Trust Checker (2026)',
+    description:
+      'Check domain trust, authority signals, and SEO readiness free in 2026. Zero signup, fast instant verdict for any domain right inside your browser.',
+    quickAnswer:
+      'Check your website domain authority signals, backlink health readiness, and technical trust score in seconds without paid SEO subscriptions. Enter any domain name, run the instant diagnostic, and get a clear verdict plus actionable steps to strengthen rankings. Free forever with zero signup.',
+    guideHeading: 'How to Check Domain Authority and Website Trust Free (2026)',
+    faqs: [
+      {
+        question: 'What is a good domain authority score in 2026?',
+        answer: 'New sites typically start between 1 and 15, growing blogs range from 25 to 45, and established authority brands score 60 or higher.',
+      },
+      {
+        question: 'Can I check competitor domains without logging in?',
+        answer: 'Yes. Run unlimited domain checks for your own sites or competitors completely free with zero registration.',
+      },
+      {
+        question: 'How can I improve my domain trust score faster?',
+        answer: 'Earn relevant editorial backlinks, fix broken links, tighten page speed, and publish helpful topic-cluster guides consistently.',
+      },
+    ],
+  },
+  'edit-pdf': {
+    cluster: 'pdf',
+    title: 'Edit PDF Online Free (2026) — No Watermark, No Signup',
+    h1: 'Free Online PDF Editor (2026)',
+    description:
+      'Edit PDF text, add annotations, signatures, and shapes free in 2026. Zero watermark, no account required, private local processing in your browser.',
+    quickAnswer:
+      'Edit PDF documents online free without installing Adobe Acrobat or uploading private paperwork to remote servers. Upload your PDF, add text notes, highlights, checkmarks, or signatures, and download a crisp watermark-free file in seconds. Everything processes locally in your browser with zero signup.',
+    guideHeading: 'How to Edit a PDF File Online Free Without Acrobat (2026)',
+    faqs: [
+      {
+        question: 'Does this free PDF editor stamp a watermark on saved files?',
+        answer: 'No. Your edited PDF downloads completely clean and watermark-free with zero account or payment needed.',
+      },
+      {
+        question: 'Are contracts and tax PDFs safe in this browser editor?',
+        answer: 'Yes. File editing executes locally in your browser memory—sensitive documents are never uploaded to external servers.',
+      },
+      {
+        question: 'Can I fill and edit PDFs from my phone browser?',
+        answer: 'Yes. Annotate, type notes, sign, and save PDFs smoothly inside Safari, Chrome, and Edge on Android and iOS.',
+      },
+    ],
+  },
+  'delete-pages': {
+    cluster: 'pdf',
+    title: 'Delete Pages from PDF Free (2026) — Remove Fast',
+    h1: 'Remove Pages from PDF Online Free (2026)',
+    description:
+      'Delete unwanted or blank pages from any PDF free in 2026. Zero watermark, no signup, instant private browser processing with crisp output.',
+    quickAnswer:
+      'Remove blank, duplicate, or unwanted pages from any PDF file in seconds without paid software. Upload your document, enter or pick the page numbers to delete, and download the cleaned PDF immediately. This 2026 tool is 100% free, watermark-free, private, and requires no signup.',
+    guideHeading: 'How to Delete Specific or Blank Pages From a PDF Free (2026)',
+    faqs: [
+      {
+        question: 'Can I delete multiple PDF pages or a range at once?',
+        answer: 'Yes. Specify individual pages like 2, 5 or ranges like 4–7 to strip multiple unwanted pages in one quick export.',
+      },
+      {
+        question: 'Will deleting pages lower the quality of remaining pages?',
+        answer: 'No. Kept pages retain their exact original text vectors, embedded images, hyperlinks, and layout sharpness.',
+      },
+      {
+        question: 'Are my PDFs kept private during page removal?',
+        answer: 'Yes. All page deletion executes locally inside your browser tab with zero server uploads or file retention.',
+      },
+    ],
+  },
+  'logo-maker': {
+    cluster: 'media',
+    title: 'Free Logo Maker Online (2026) — No Signup, HD Export',
+    h1: 'Free Online Logo Maker — No Signup (2026)',
+    description:
+      'Design clean brand logos online free in 2026 with zero signup or watermark. Customize fonts, icons, and colors and download crisp PNG or SVG.',
+    quickAnswer:
+      'Create a crisp, professional business or YouTube logo in minutes without hiring a designer or creating an account. Type your brand name, pick clean typography, icon marks, and color palettes, preview live, and download high-resolution PNG or vector SVG files free with zero watermark.',
+    guideHeading: 'How to Create a Business Logo Free Without Signup (2026)',
+    faqs: [
+      {
+        question: 'Can I download my logo free with no watermark or signup?',
+        answer: 'Yes. Export clean, high-resolution logos directly to your device with zero login wall, watermark, or checkout fee.',
+      },
+      {
+        question: 'Can I use the logo for websites, YouTube, and business cards?',
+        answer: 'Yes. High-res exports work cleanly across websites, social avatars, print cards, invoices, and mobile apps.',
+      },
+      {
+        question: 'Can I customize fonts, layout, and brand colors on mobile?',
+        answer: 'Yes. The logo studio runs smoothly on phone, tablet, and desktop browsers with instant live previews.',
+      },
+    ],
+  },
+  'todo-list-maker': {
+    cluster: 'writing',
+    title: 'Free Online To-Do List Maker (2026) — No Signup',
+    h1: 'Free Online To-Do List Maker (2026)',
+    description:
+      'Organize daily tasks, priorities, and checklists free in 2026 with no signup. Autosaves locally in your browser with instant print and export.',
+    quickAnswer:
+      'Build a distraction-free daily to-do list and task checklist right inside your browser with zero account registration. Add tasks, set priority levels, check off completed items, and print or save cleanly. Tasks autosave locally on your device so your checklist stays private and ready anytime.',
+    guideHeading: 'How to Create a Daily To-Do List Online Without Signup (2026)',
+    faqs: [
+      {
+        question: 'Do my tasks save if I close or refresh the browser tab?',
+        answer: 'Yes. Your checklist automatically saves inside your device local storage so tasks remain waiting when you return.',
+      },
+      {
+        question: 'Is this to-do list maker completely free with no account?',
+        answer: 'Yes. Create unlimited checklists, mark priorities, and print neat sheets without signing up or paying.',
+      },
+      {
+        question: 'Can I use it on mobile as a quick daily planner?',
+        answer: 'Yes. It loads fast on Android and iPhone browsers and supports quick touch editing for tasks on the go.',
+      },
+    ],
+  },
+  'daily-planner-maker': {
+    cluster: 'writing',
+    title: 'Free Daily Planner Maker (2026) — Printable & Online',
+    h1: 'Free Online Daily Planner Maker (2026)',
+    description:
+      'Create clean hourly schedules and printable daily planners free in 2026. Zero signup, private browser saves, and one-click PDF or print export.',
+    quickAnswer:
+      'Plan your workday, study blocks, and top priorities with a clean online daily planner that requires zero signup. Fill in time-blocked tasks, goals, and notes, then save locally in your browser or print a crisp one-page sheet ready for desk or tablet use.',
+    guideHeading: 'How to Make a Printable Daily Schedule Online Free (2026)',
+    faqs: [
+      {
+        question: 'Can I print or save my daily planner as a PDF?',
+        answer: 'Yes. Export a crisp, print-ready A4 or US Letter daily schedule with one click and zero watermark.',
+      },
+      {
+        question: 'Is my schedule kept private on my device?',
+        answer: 'Yes. Everything saves strictly inside your browser storage—no account, cloud sync, or email address required.',
+      },
+      {
+        question: 'Does this planner work well for students and remote workers?',
+        answer: 'Yes. Time-blocking sections, priority tasks, and notes adapt cleanly to classes, meetings, and deep-work routines.',
+      },
+    ],
+  },
+  'salary-slip-generator': {
+    cluster: 'writing',
+    title: 'Free Salary Slip Generator (2026) — Instant Paystub PDF',
+    h1: 'Free Salary Slip & Paystub Generator (2026)',
+    description:
+      'Create clean salary slips and paystubs free in 2026 with automatic tax and net pay math. Zero signup, no watermark, instant PDF download.',
+    quickAnswer:
+      'Generate accurate, print-ready salary slips and employee paystubs in minutes without accounting software or login walls. Enter company details, basic pay, allowances, and deductions to auto-calculate gross and net salary, then download a clean watermark-free PDF privately inside your browser.',
+    guideHeading: 'How to Make a Free Salary Slip / Paystub PDF Online (2026)',
+    faqs: [
+      {
+        question: 'Does this salary slip generator calculate gross and net pay automatically?',
+        answer: 'Yes. Add earnings and deductions and totals update immediately so net take-home pay is calculated accurately.',
+      },
+      {
+        question: 'Is employee payroll data uploaded to any external server?',
+        answer: 'No. All paystub fields and PDF rendering run locally inside your browser—nothing is stored or transmitted.',
+      },
+      {
+        question: 'Can I download a clean watermark-free PDF without signing up?',
+        answer: 'Yes. Print or export crisp paystub PDFs directly with zero branding watermark, account registration, or fees.',
+      },
+    ],
+  },
 };
 
 // Natural localized overrides for ALL 16 non-English priority locales
@@ -1073,6 +1379,8 @@ const NATURAL_LOCALIZED_TITLES_2026: Partial<Record<Exclude<GscPriorityLang, 'en
     'backlink-checker': 'Kiểm Tra Backlink Miễn Phí (2026) — Không Đăng Ký',
     'plagiarism-checker': 'Kiểm Tra Đạo Văn Miễn Phí (2026) — Không Giới Hạn',
     'ai-detector': 'Kiểm Tra Nội Dung AI Miễn Phí (2026) — Chuẩn Xác',
+    'gif-speed-changer': 'Chỉnh Tốc Độ GIF Trực Tuyến (2026) — Miễn Phí',
+    'article-rewriter': 'Viết Lại Bài Viết Miễn Phí (2026) — Tự Nhiên',
   },
   ja: {
     'video-to-gif': '動画をGIFにする無料ツール (2026) — 登録不要',
@@ -1080,14 +1388,18 @@ const NATURAL_LOCALIZED_TITLES_2026: Partial<Record<Exclude<GscPriorityLang, 'en
     'gif-maker': '無料GIF作成ツール (2026) — 透かしなし・登録不要',
     'gif-compress': 'GIF圧縮 オンライン無料 (2026) — 画質維持',
     'gif-to-mp4': 'GIFをMP4に変換 無料 (2026) — 高画質・登録不要',
+    'gif-speed-changer': 'GIF速度変更ツール 無料 (2026) — 倍速・スロー対応',
+    'gif-reverser': 'GIF・動画逆再生サイト 無料 (2026) — 登録不要',
     'video-trimmer': '動画カット・トリミング無料 (2026) — 登録不要',
     'word-to-pdf': 'WordをPDFに変換 無料 (2026) — 透かしなし',
+    'grayscale-pdf': 'PDF白黒変換 オンライン無料 (2026) — 登録不要',
     'merge-pdf': 'PDF結合 オンライン無料 (2026) — 登録不要',
     'split-pdf': 'PDF分割 オンライン無料 (2026) — 高速・登録不要',
     'sign-pdf': 'PDF電子署名 無料オンライン (2026) — 登録不要',
     'ocr-pdf': 'PDF OCR 文字起こし無料 (2026) — 登録不要',
     'keyword-research-tool': '無料キーワード調査ツール (2026) — 登録不要',
     'seo-score-checker': '無料SEOスコア診断ツール (2026) — 即時監査',
+    'sitemap-generator': 'サイトマップ生成ツール 無料 (2026) — XML出力',
     'backlink-checker': '無料被リンクチェッカー (2026) — 登録不要',
     'plagiarism-checker': '無料コピペ・剽窃チェック (2026) — 登録不要',
     'ai-detector': '無料AI文章チェッカー (2026) — 登録不要',
@@ -1096,8 +1408,10 @@ const NATURAL_LOCALIZED_TITLES_2026: Partial<Record<Exclude<GscPriorityLang, 'en
     'video-compressor': 'Compresser une Vidéo en Ligne (2026) — Gratuit',
     'video-to-gif': 'Convertir Vidéo en GIF Gratuit (2026) — Sans Filigrane',
     'gif-maker': 'Créateur de GIF Gratuit (2026) — Sans Filigrane',
-    'keyword-research-tool': 'Recherche de Mots-Clés Gratuit (2026) — Sans Inscription',
+    'gif-speed-changer': 'Changer la Vitesse d’un GIF (2026) — Gratuit',
+    'keyword-research-tool': 'Générateur de Mots-Clés Gratuit (2026) — Sans Inscription',
     'seo-score-checker': 'Test Score SEO Gratuit (2026) — Audit Instantané',
+    'backlink-checker': 'Vérifier Backlinks Gratuit (2026) — Sans Inscription',
     'plagiarism-checker': 'Détecteur de Plagiat Gratuit (2026) — Sans Inscription',
     'word-to-pdf': 'Convertir Word en PDF Gratuit (2026) — Sans Filigrane',
     'merge-pdf': 'Fusionner PDF en Ligne Gratuit (2026) — Sans Inscription',
@@ -1106,8 +1420,10 @@ const NATURAL_LOCALIZED_TITLES_2026: Partial<Record<Exclude<GscPriorityLang, 'en
     'video-compressor': 'Video komprimieren online (2026) — Kostenlos',
     'video-to-gif': 'Video in GIF umwandeln (2026) — Ohne Wasserzeichen',
     'gif-maker': 'GIF erstellen online (2026) — Kostenlos & Schnell',
+    'gif-speed-changer': 'GIF Geschwindigkeit ändern (2026) — Kostenlos',
     'keyword-research-tool': 'Keyword-Recherche Tool kostenlos (2026) — Ohne Anmeldung',
     'seo-score-checker': 'SEO-Score testen kostenlos (2026) — Sofort-Audit',
+    'backlink-checker': 'Backlinks prüfen kostenlos (2026) — Ohne Anmeldung',
     'plagiarism-checker': 'Plagiatsprüfung kostenlos (2026) — Ohne Anmeldung',
     'word-to-pdf': 'Word in PDF umwandeln kostenlos (2026) — Ohne Wasserzeichen',
     'merge-pdf': 'PDF zusammenfügen kostenlos (2026) — Ohne Anmeldung',
@@ -1116,8 +1432,11 @@ const NATURAL_LOCALIZED_TITLES_2026: Partial<Record<Exclude<GscPriorityLang, 'en
     'video-compressor': 'Comprimir Video Online Gratis (2026) — Sin Registro',
     'video-to-gif': 'Convertir Video a GIF Gratis (2026) — Sin Marca de Agua',
     'gif-maker': 'Creador de GIF Online Gratis (2026) — Sin Marca',
+    'gif-speed-changer': 'Cambiar Velocidad de GIF Gratis (2026) — Sin Marca',
     'keyword-research-tool': 'Herramienta Palabras Clave Gratis (2026) — Sin Registro',
     'seo-score-checker': 'Comprobar Puntuación SEO Gratis (2026) — Auditoría',
+    'backlink-checker': 'Ver Backlinks de una Web Gratis (2026) — Sin Registro',
+    'ai-detector': 'Detector de IA Gratis (2026) — Sin Registro',
     'plagiarism-checker': 'Detector de Plagio Gratis (2026) — Sin Registro',
     'word-to-pdf': 'Convertir Word a PDF Gratis (2026) — Sin Marca',
     'merge-pdf': 'Unir PDF Online Gratis (2026) — Sin Registro',
@@ -1125,10 +1444,23 @@ const NATURAL_LOCALIZED_TITLES_2026: Partial<Record<Exclude<GscPriorityLang, 'en
   pt: {
     'video-compressor': 'Comprimir Vídeo Online Grátis (2026) — Sem Cadastro',
     'video-to-gif': 'Converter Vídeo para GIF Grátis (2026) — Sem Marca',
+    'gif-speed-changer': 'Mudar Velocidade de GIF Grátis (2026) — Sem Marca',
     'keyword-research-tool': 'Pesquisa de Palavras-Chave Grátis (2026) — Sem Cadastro',
+    'backlink-checker': 'Verificar Backlinks Grátis (2026) — Sem Cadastro',
     'plagiarism-checker': 'Detector de Plágio Grátis (2026) — Sem Cadastro',
     'word-to-pdf': 'Converter Word para PDF Grátis (2026) — Sem Marca',
     'merge-pdf': 'Juntar PDF Online Grátis (2026) — Sem Cadastro',
+  },
+  ru: {
+    'grayscale-pdf': 'Конвертировать PDF в черно-белый онлайн (2026) — Бесплатно',
+    'backlink-checker': 'Проверка обратных ссылок онлайн (2026) — Бесплатно',
+    'gif-speed-changer': 'Изменить скорость GIF онлайн (2026) — Бесплатно',
+    'plagiarism-checker': 'Проверка на плагиат онлайн (2026) — Бесплатно',
+  },
+  it: {
+    'backlink-checker': 'Controllo Backlink Gratis (2026) — Senza Registrazione',
+    'seo-score-checker': 'Test Punteggio SEO Gratis (2026) — Audit Istantaneo',
+    'gif-speed-changer': 'Cambiare Velocità GIF Gratis (2026) — Senza Filigrana',
   },
 };
 

@@ -21686,14 +21686,18 @@ var TRENDING_GSC_TOOLS_2026 = [
   { slug: "keyword-research-tool", label: "Keyword Research Tool", clusterLabel: "SEO" },
   { slug: "seo-score-checker", label: "SEO Score Checker", clusterLabel: "SEO" },
   { slug: "backlink-checker", label: "Backlink Checker", clusterLabel: "SEO" },
+  { slug: "domain-authority-checker", label: "Domain Authority Checker", clusterLabel: "SEO" },
   { slug: "video-compressor", label: "Video Compressor Online", clusterLabel: "Video" },
   { slug: "video-to-gif", label: "Video to GIF Converter", clusterLabel: "GIF" },
   { slug: "gif-maker", label: "GIF Maker Online", clusterLabel: "GIF" },
+  { slug: "gif-speed-changer", label: "GIF Speed Changer", clusterLabel: "GIF" },
   { slug: "gif-compress", label: "GIF Compressor", clusterLabel: "GIF" },
   { slug: "plagiarism-checker", label: "Plagiarism Checker Free", clusterLabel: "Writing" },
   { slug: "ai-detector", label: "AI Content Detector", clusterLabel: "Writing" },
+  { slug: "article-rewriter", label: "Article Rewriter Free", clusterLabel: "Writing" },
   { slug: "word-to-pdf", label: "Word to PDF Converter", clusterLabel: "PDF" },
   { slug: "merge-pdf", label: "Merge PDF Files", clusterLabel: "PDF" },
+  { slug: "edit-pdf", label: "Edit PDF Online Free", clusterLabel: "PDF" },
   { slug: "sign-pdf", label: "Sign PDF Online", clusterLabel: "PDF" }
 ];
 var GSC_PRIORITY_EN = {
@@ -22360,6 +22364,271 @@ var GSC_PRIORITY_EN = {
         answer: "Yes. Output downloads cleanly with zero watermark and opens smoothly on Adobe Reader, Chrome, Safari, and mobile apps."
       }
     ]
+  },
+  // ===== 5. WAVE 2 TOP GSC QUERIES & PAGES CLUSTER (12) =====
+  "gif-speed-changer": {
+    cluster: "media",
+    title: "GIF Speed Changer (2026) \u2014 Speed Up or Slow Down GIF",
+    h1: "Free GIF Speed Changer Online (2026)",
+    description: "Speed up or slow down animated GIFs from 0.25x to 4x free in 2026. Change GIF frame rate with zero watermark, no uploads, and instant download.",
+    quickAnswer: "Adjust animated GIF playback speed from 0.25x slow motion up to 4x fast forward directly inside your browser without quality loss. Upload any GIF, drag the speed slider or set exact frame delay milliseconds, preview the loop live, and download a watermark-free GIF free with zero signup.",
+    guideHeading: "How to Speed Up, Slow Down, or Change GIF Frame Rate (2026)",
+    faqs: [
+      {
+        question: "How do I make a GIF faster or slower without losing quality?",
+        answer: "This tool updates frame delay timings directly instead of re-encoding colors, so your animation stays sharp at 0.5x, 1.5x, 2x, or custom speeds."
+      },
+      {
+        question: "Does changing GIF speed add a watermark or upload my file?",
+        answer: "No. Speed adjustment runs locally inside your browser tab with zero watermark, file caps, or server uploads."
+      },
+      {
+        question: "Can I change animated GIF frame rate on iPhone or Android?",
+        answer: "Yes. Open this page in Safari, Chrome, or Edge on any mobile device to adjust GIF speed and save the updated file immediately."
+      }
+    ]
+  },
+  "gif-editor": {
+    cluster: "media",
+    title: "Free GIF Editor Online (2026) \u2014 Edit, Speed & Resize",
+    h1: "Free Online GIF Editor (2026)",
+    description: "Edit animated GIFs online free in 2026: change speed, crop frames, add text, and optimize size. Zero watermark, no signup, instant browser export.",
+    quickAnswer: "Edit animated GIFs directly in your browser without installing heavy desktop software or paying for subscriptions. Upload any GIF to adjust playback speed, trim frame order, resize dimensions, add clean caption text, and export a sharp, watermark-free GIF in seconds with zero account required.",
+    guideHeading: "How to Edit Animated GIFs Online Free Without Watermarks (2026)",
+    faqs: [
+      {
+        question: "Can I edit a GIF online without adding a watermark?",
+        answer: "Yes. Every edited GIF exports cleanly without any branding logo, signup wall, or daily export limit."
+      },
+      {
+        question: "Are my personal GIF clips uploaded to a remote server?",
+        answer: "No. Frame decoding, adjustments, and rendering happen directly inside your browser memory so files stay completely private."
+      },
+      {
+        question: "Does this GIF editor work on mobile phones and tablets?",
+        answer: "Yes. You can load, tweak, preview, and download animated GIFs smoothly on Android, iOS, Windows, and macOS browsers."
+      }
+    ]
+  },
+  "article-rewriter": {
+    cluster: "writing",
+    title: "Free Article Rewriter (2026) \u2014 No Signup, Human Tone",
+    h1: "Free Online Article Rewriter (2026)",
+    description: "Rewrite articles and blog drafts into fresh, plagiarism-free wording in 2026. Zero signup, unlimited words, natural human tone right in your browser.",
+    quickAnswer: "Transform existing articles, drafts, or blog sections into clear, original phrasing while preserving your core meaning and keywords. Paste your text, choose your rewrite mode, and copy clean, natural sentences instantly. This 2026 article rewriter is free, requires no account, and keeps drafts private.",
+    guideHeading: "How to Rewrite Articles Free With Natural Readability (2026)",
+    faqs: [
+      {
+        question: "Will rewritten articles pass readability and plagiarism checks?",
+        answer: "Yes. The rewriter restructures phrasing and varies sentence rhythm so your revised draft reads smoothly and avoids repetitive copy."
+      },
+      {
+        question: "Is there a daily word limit or login requirement?",
+        answer: "No. Rewrite unlimited articles, blog posts, and web copy free with zero signup, credit card, or paywall."
+      },
+      {
+        question: "Are my unpublished articles stored or used for training?",
+        answer: "No. Text rewriting executes locally inside your browser session without saving or sharing your content."
+      }
+    ]
+  },
+  "paragraph-rewriter": {
+    cluster: "writing",
+    title: "Free Paragraph Rewriter (2026) \u2014 Clear, Fresh Copy",
+    h1: "Free Paragraph Rewriter Online (2026)",
+    description: "Paraphrase and rewrite paragraphs for clarity, tone, and originality in 2026. Zero signup, unlimited rewrites, instant copy right in your browser.",
+    quickAnswer: "Rewrite any paragraph in seconds to improve flow, fix clunky wording, and eliminate repetition while keeping every key fact intact. Paste your paragraph, select a tone style, and copy your polished version immediately. Everything runs free inside your browser with zero signup or word caps.",
+    guideHeading: "How to Rewrite a Paragraph Without Changing Its Meaning (2026)",
+    faqs: [
+      {
+        question: "Does the paragraph rewriter preserve original meaning and tone?",
+        answer: "Yes. It restructures wording while keeping your intended message, technical terms, and main point accurately intact."
+      },
+      {
+        question: "Can I rewrite essays, emails, and blog paragraphs for free?",
+        answer: "Yes. Students, writers, and marketers can rewrite unlimited paragraphs with zero registration or subscription fees."
+      },
+      {
+        question: "Does it work on smartphones without installing an app?",
+        answer: "Yes. Paste, rewrite, and one-tap copy directly in Chrome, Safari, or Edge on Android and iPhone."
+      }
+    ]
+  },
+  "ai-writer": {
+    cluster: "writing",
+    title: "Free AI Writer Online (2026) \u2014 No Signup, Draft Fast",
+    h1: "Free Online AI Writer (2026)",
+    description: "Draft blog posts, emails, outlines, and marketing copy free in 2026 with zero signup. Instant browser writing assistant with clean editable output.",
+    quickAnswer: "Generate clear blog outlines, emails, product descriptions, and article drafts in seconds without creating an account or paying monthly fees. Enter your topic, pick your format and tone, and receive structured copy ready to edit, check, and publish straight from your browser.",
+    guideHeading: "How to Draft SEO-Friendly Copy With a Free AI Writer (2026)",
+    faqs: [
+      {
+        question: "Do I need to sign up or enter a credit card to use AI Writer?",
+        answer: "No. Draft articles, outlines, emails, and social copy completely free with zero account login or trial expiration."
+      },
+      {
+        question: "Can I edit and polish generated drafts for SEO before publishing?",
+        answer: "Yes. Pair your draft with our Word Counter, Readability Checker, and AI Detector to fine-tune tone and structure."
+      },
+      {
+        question: "Does this online writing tool work on mobile devices?",
+        answer: "Yes. Generate and copy clean drafts effortlessly on phones, tablets, laptops, and desktop browsers."
+      }
+    ]
+  },
+  "domain-authority-checker": {
+    cluster: "seo",
+    title: "Domain Authority Checker (2026) \u2014 Free Trust Score",
+    h1: "Free Domain Authority & Trust Checker (2026)",
+    description: "Check domain trust, authority signals, and SEO readiness free in 2026. Zero signup, fast instant verdict for any domain right inside your browser.",
+    quickAnswer: "Check your website domain authority signals, backlink health readiness, and technical trust score in seconds without paid SEO subscriptions. Enter any domain name, run the instant diagnostic, and get a clear verdict plus actionable steps to strengthen rankings. Free forever with zero signup.",
+    guideHeading: "How to Check Domain Authority and Website Trust Free (2026)",
+    faqs: [
+      {
+        question: "What is a good domain authority score in 2026?",
+        answer: "New sites typically start between 1 and 15, growing blogs range from 25 to 45, and established authority brands score 60 or higher."
+      },
+      {
+        question: "Can I check competitor domains without logging in?",
+        answer: "Yes. Run unlimited domain checks for your own sites or competitors completely free with zero registration."
+      },
+      {
+        question: "How can I improve my domain trust score faster?",
+        answer: "Earn relevant editorial backlinks, fix broken links, tighten page speed, and publish helpful topic-cluster guides consistently."
+      }
+    ]
+  },
+  "edit-pdf": {
+    cluster: "pdf",
+    title: "Edit PDF Online Free (2026) \u2014 No Watermark, No Signup",
+    h1: "Free Online PDF Editor (2026)",
+    description: "Edit PDF text, add annotations, signatures, and shapes free in 2026. Zero watermark, no account required, private local processing in your browser.",
+    quickAnswer: "Edit PDF documents online free without installing Adobe Acrobat or uploading private paperwork to remote servers. Upload your PDF, add text notes, highlights, checkmarks, or signatures, and download a crisp watermark-free file in seconds. Everything processes locally in your browser with zero signup.",
+    guideHeading: "How to Edit a PDF File Online Free Without Acrobat (2026)",
+    faqs: [
+      {
+        question: "Does this free PDF editor stamp a watermark on saved files?",
+        answer: "No. Your edited PDF downloads completely clean and watermark-free with zero account or payment needed."
+      },
+      {
+        question: "Are contracts and tax PDFs safe in this browser editor?",
+        answer: "Yes. File editing executes locally in your browser memory\u2014sensitive documents are never uploaded to external servers."
+      },
+      {
+        question: "Can I fill and edit PDFs from my phone browser?",
+        answer: "Yes. Annotate, type notes, sign, and save PDFs smoothly inside Safari, Chrome, and Edge on Android and iOS."
+      }
+    ]
+  },
+  "delete-pages": {
+    cluster: "pdf",
+    title: "Delete Pages from PDF Free (2026) \u2014 Remove Fast",
+    h1: "Remove Pages from PDF Online Free (2026)",
+    description: "Delete unwanted or blank pages from any PDF free in 2026. Zero watermark, no signup, instant private browser processing with crisp output.",
+    quickAnswer: "Remove blank, duplicate, or unwanted pages from any PDF file in seconds without paid software. Upload your document, enter or pick the page numbers to delete, and download the cleaned PDF immediately. This 2026 tool is 100% free, watermark-free, private, and requires no signup.",
+    guideHeading: "How to Delete Specific or Blank Pages From a PDF Free (2026)",
+    faqs: [
+      {
+        question: "Can I delete multiple PDF pages or a range at once?",
+        answer: "Yes. Specify individual pages like 2, 5 or ranges like 4\u20137 to strip multiple unwanted pages in one quick export."
+      },
+      {
+        question: "Will deleting pages lower the quality of remaining pages?",
+        answer: "No. Kept pages retain their exact original text vectors, embedded images, hyperlinks, and layout sharpness."
+      },
+      {
+        question: "Are my PDFs kept private during page removal?",
+        answer: "Yes. All page deletion executes locally inside your browser tab with zero server uploads or file retention."
+      }
+    ]
+  },
+  "logo-maker": {
+    cluster: "media",
+    title: "Free Logo Maker Online (2026) \u2014 No Signup, HD Export",
+    h1: "Free Online Logo Maker \u2014 No Signup (2026)",
+    description: "Design clean brand logos online free in 2026 with zero signup or watermark. Customize fonts, icons, and colors and download crisp PNG or SVG.",
+    quickAnswer: "Create a crisp, professional business or YouTube logo in minutes without hiring a designer or creating an account. Type your brand name, pick clean typography, icon marks, and color palettes, preview live, and download high-resolution PNG or vector SVG files free with zero watermark.",
+    guideHeading: "How to Create a Business Logo Free Without Signup (2026)",
+    faqs: [
+      {
+        question: "Can I download my logo free with no watermark or signup?",
+        answer: "Yes. Export clean, high-resolution logos directly to your device with zero login wall, watermark, or checkout fee."
+      },
+      {
+        question: "Can I use the logo for websites, YouTube, and business cards?",
+        answer: "Yes. High-res exports work cleanly across websites, social avatars, print cards, invoices, and mobile apps."
+      },
+      {
+        question: "Can I customize fonts, layout, and brand colors on mobile?",
+        answer: "Yes. The logo studio runs smoothly on phone, tablet, and desktop browsers with instant live previews."
+      }
+    ]
+  },
+  "todo-list-maker": {
+    cluster: "writing",
+    title: "Free Online To-Do List Maker (2026) \u2014 No Signup",
+    h1: "Free Online To-Do List Maker (2026)",
+    description: "Organize daily tasks, priorities, and checklists free in 2026 with no signup. Autosaves locally in your browser with instant print and export.",
+    quickAnswer: "Build a distraction-free daily to-do list and task checklist right inside your browser with zero account registration. Add tasks, set priority levels, check off completed items, and print or save cleanly. Tasks autosave locally on your device so your checklist stays private and ready anytime.",
+    guideHeading: "How to Create a Daily To-Do List Online Without Signup (2026)",
+    faqs: [
+      {
+        question: "Do my tasks save if I close or refresh the browser tab?",
+        answer: "Yes. Your checklist automatically saves inside your device local storage so tasks remain waiting when you return."
+      },
+      {
+        question: "Is this to-do list maker completely free with no account?",
+        answer: "Yes. Create unlimited checklists, mark priorities, and print neat sheets without signing up or paying."
+      },
+      {
+        question: "Can I use it on mobile as a quick daily planner?",
+        answer: "Yes. It loads fast on Android and iPhone browsers and supports quick touch editing for tasks on the go."
+      }
+    ]
+  },
+  "daily-planner-maker": {
+    cluster: "writing",
+    title: "Free Daily Planner Maker (2026) \u2014 Printable & Online",
+    h1: "Free Online Daily Planner Maker (2026)",
+    description: "Create clean hourly schedules and printable daily planners free in 2026. Zero signup, private browser saves, and one-click PDF or print export.",
+    quickAnswer: "Plan your workday, study blocks, and top priorities with a clean online daily planner that requires zero signup. Fill in time-blocked tasks, goals, and notes, then save locally in your browser or print a crisp one-page sheet ready for desk or tablet use.",
+    guideHeading: "How to Make a Printable Daily Schedule Online Free (2026)",
+    faqs: [
+      {
+        question: "Can I print or save my daily planner as a PDF?",
+        answer: "Yes. Export a crisp, print-ready A4 or US Letter daily schedule with one click and zero watermark."
+      },
+      {
+        question: "Is my schedule kept private on my device?",
+        answer: "Yes. Everything saves strictly inside your browser storage\u2014no account, cloud sync, or email address required."
+      },
+      {
+        question: "Does this planner work well for students and remote workers?",
+        answer: "Yes. Time-blocking sections, priority tasks, and notes adapt cleanly to classes, meetings, and deep-work routines."
+      }
+    ]
+  },
+  "salary-slip-generator": {
+    cluster: "writing",
+    title: "Free Salary Slip Generator (2026) \u2014 Instant Paystub PDF",
+    h1: "Free Salary Slip & Paystub Generator (2026)",
+    description: "Create clean salary slips and paystubs free in 2026 with automatic tax and net pay math. Zero signup, no watermark, instant PDF download.",
+    quickAnswer: "Generate accurate, print-ready salary slips and employee paystubs in minutes without accounting software or login walls. Enter company details, basic pay, allowances, and deductions to auto-calculate gross and net salary, then download a clean watermark-free PDF privately inside your browser.",
+    guideHeading: "How to Make a Free Salary Slip / Paystub PDF Online (2026)",
+    faqs: [
+      {
+        question: "Does this salary slip generator calculate gross and net pay automatically?",
+        answer: "Yes. Add earnings and deductions and totals update immediately so net take-home pay is calculated accurately."
+      },
+      {
+        question: "Is employee payroll data uploaded to any external server?",
+        answer: "No. All paystub fields and PDF rendering run locally inside your browser\u2014nothing is stored or transmitted."
+      },
+      {
+        question: "Can I download a clean watermark-free PDF without signing up?",
+        answer: "Yes. Print or export crisp paystub PDFs directly with zero branding watermark, account registration, or fees."
+      }
+    ]
   }
 };
 var LOCALE_META_PACKS = {
@@ -22573,7 +22842,9 @@ var NATURAL_LOCALIZED_TITLES_2026 = {
     "seo-score-checker": "Ki\u1EC3m Tra \u0110i\u1EC3m SEO Mi\u1EC5n Ph\xED (2026) \u2014 Audit Nhanh",
     "backlink-checker": "Ki\u1EC3m Tra Backlink Mi\u1EC5n Ph\xED (2026) \u2014 Kh\xF4ng \u0110\u0103ng K\xFD",
     "plagiarism-checker": "Ki\u1EC3m Tra \u0110\u1EA1o V\u0103n Mi\u1EC5n Ph\xED (2026) \u2014 Kh\xF4ng Gi\u1EDBi H\u1EA1n",
-    "ai-detector": "Ki\u1EC3m Tra N\u1ED9i Dung AI Mi\u1EC5n Ph\xED (2026) \u2014 Chu\u1EA9n X\xE1c"
+    "ai-detector": "Ki\u1EC3m Tra N\u1ED9i Dung AI Mi\u1EC5n Ph\xED (2026) \u2014 Chu\u1EA9n X\xE1c",
+    "gif-speed-changer": "Ch\u1EC9nh T\u1ED1c \u0110\u1ED9 GIF Tr\u1EF1c Tuy\u1EBFn (2026) \u2014 Mi\u1EC5n Ph\xED",
+    "article-rewriter": "Vi\u1EBFt L\u1EA1i B\xE0i Vi\u1EBFt Mi\u1EC5n Ph\xED (2026) \u2014 T\u1EF1 Nhi\xEAn"
   },
   ja: {
     "video-to-gif": "\u52D5\u753B\u3092GIF\u306B\u3059\u308B\u7121\u6599\u30C4\u30FC\u30EB (2026) \u2014 \u767B\u9332\u4E0D\u8981",
@@ -22581,14 +22852,18 @@ var NATURAL_LOCALIZED_TITLES_2026 = {
     "gif-maker": "\u7121\u6599GIF\u4F5C\u6210\u30C4\u30FC\u30EB (2026) \u2014 \u900F\u304B\u3057\u306A\u3057\u30FB\u767B\u9332\u4E0D\u8981",
     "gif-compress": "GIF\u5727\u7E2E \u30AA\u30F3\u30E9\u30A4\u30F3\u7121\u6599 (2026) \u2014 \u753B\u8CEA\u7DAD\u6301",
     "gif-to-mp4": "GIF\u3092MP4\u306B\u5909\u63DB \u7121\u6599 (2026) \u2014 \u9AD8\u753B\u8CEA\u30FB\u767B\u9332\u4E0D\u8981",
+    "gif-speed-changer": "GIF\u901F\u5EA6\u5909\u66F4\u30C4\u30FC\u30EB \u7121\u6599 (2026) \u2014 \u500D\u901F\u30FB\u30B9\u30ED\u30FC\u5BFE\u5FDC",
+    "gif-reverser": "GIF\u30FB\u52D5\u753B\u9006\u518D\u751F\u30B5\u30A4\u30C8 \u7121\u6599 (2026) \u2014 \u767B\u9332\u4E0D\u8981",
     "video-trimmer": "\u52D5\u753B\u30AB\u30C3\u30C8\u30FB\u30C8\u30EA\u30DF\u30F3\u30B0\u7121\u6599 (2026) \u2014 \u767B\u9332\u4E0D\u8981",
     "word-to-pdf": "Word\u3092PDF\u306B\u5909\u63DB \u7121\u6599 (2026) \u2014 \u900F\u304B\u3057\u306A\u3057",
+    "grayscale-pdf": "PDF\u767D\u9ED2\u5909\u63DB \u30AA\u30F3\u30E9\u30A4\u30F3\u7121\u6599 (2026) \u2014 \u767B\u9332\u4E0D\u8981",
     "merge-pdf": "PDF\u7D50\u5408 \u30AA\u30F3\u30E9\u30A4\u30F3\u7121\u6599 (2026) \u2014 \u767B\u9332\u4E0D\u8981",
     "split-pdf": "PDF\u5206\u5272 \u30AA\u30F3\u30E9\u30A4\u30F3\u7121\u6599 (2026) \u2014 \u9AD8\u901F\u30FB\u767B\u9332\u4E0D\u8981",
     "sign-pdf": "PDF\u96FB\u5B50\u7F72\u540D \u7121\u6599\u30AA\u30F3\u30E9\u30A4\u30F3 (2026) \u2014 \u767B\u9332\u4E0D\u8981",
     "ocr-pdf": "PDF OCR \u6587\u5B57\u8D77\u3053\u3057\u7121\u6599 (2026) \u2014 \u767B\u9332\u4E0D\u8981",
     "keyword-research-tool": "\u7121\u6599\u30AD\u30FC\u30EF\u30FC\u30C9\u8ABF\u67FB\u30C4\u30FC\u30EB (2026) \u2014 \u767B\u9332\u4E0D\u8981",
     "seo-score-checker": "\u7121\u6599SEO\u30B9\u30B3\u30A2\u8A3A\u65AD\u30C4\u30FC\u30EB (2026) \u2014 \u5373\u6642\u76E3\u67FB",
+    "sitemap-generator": "\u30B5\u30A4\u30C8\u30DE\u30C3\u30D7\u751F\u6210\u30C4\u30FC\u30EB \u7121\u6599 (2026) \u2014 XML\u51FA\u529B",
     "backlink-checker": "\u7121\u6599\u88AB\u30EA\u30F3\u30AF\u30C1\u30A7\u30C3\u30AB\u30FC (2026) \u2014 \u767B\u9332\u4E0D\u8981",
     "plagiarism-checker": "\u7121\u6599\u30B3\u30D4\u30DA\u30FB\u527D\u7A83\u30C1\u30A7\u30C3\u30AF (2026) \u2014 \u767B\u9332\u4E0D\u8981",
     "ai-detector": "\u7121\u6599AI\u6587\u7AE0\u30C1\u30A7\u30C3\u30AB\u30FC (2026) \u2014 \u767B\u9332\u4E0D\u8981"
@@ -22597,8 +22872,10 @@ var NATURAL_LOCALIZED_TITLES_2026 = {
     "video-compressor": "Compresser une Vid\xE9o en Ligne (2026) \u2014 Gratuit",
     "video-to-gif": "Convertir Vid\xE9o en GIF Gratuit (2026) \u2014 Sans Filigrane",
     "gif-maker": "Cr\xE9ateur de GIF Gratuit (2026) \u2014 Sans Filigrane",
-    "keyword-research-tool": "Recherche de Mots-Cl\xE9s Gratuit (2026) \u2014 Sans Inscription",
+    "gif-speed-changer": "Changer la Vitesse d\u2019un GIF (2026) \u2014 Gratuit",
+    "keyword-research-tool": "G\xE9n\xE9rateur de Mots-Cl\xE9s Gratuit (2026) \u2014 Sans Inscription",
     "seo-score-checker": "Test Score SEO Gratuit (2026) \u2014 Audit Instantan\xE9",
+    "backlink-checker": "V\xE9rifier Backlinks Gratuit (2026) \u2014 Sans Inscription",
     "plagiarism-checker": "D\xE9tecteur de Plagiat Gratuit (2026) \u2014 Sans Inscription",
     "word-to-pdf": "Convertir Word en PDF Gratuit (2026) \u2014 Sans Filigrane",
     "merge-pdf": "Fusionner PDF en Ligne Gratuit (2026) \u2014 Sans Inscription"
@@ -22607,8 +22884,10 @@ var NATURAL_LOCALIZED_TITLES_2026 = {
     "video-compressor": "Video komprimieren online (2026) \u2014 Kostenlos",
     "video-to-gif": "Video in GIF umwandeln (2026) \u2014 Ohne Wasserzeichen",
     "gif-maker": "GIF erstellen online (2026) \u2014 Kostenlos & Schnell",
+    "gif-speed-changer": "GIF Geschwindigkeit \xE4ndern (2026) \u2014 Kostenlos",
     "keyword-research-tool": "Keyword-Recherche Tool kostenlos (2026) \u2014 Ohne Anmeldung",
     "seo-score-checker": "SEO-Score testen kostenlos (2026) \u2014 Sofort-Audit",
+    "backlink-checker": "Backlinks pr\xFCfen kostenlos (2026) \u2014 Ohne Anmeldung",
     "plagiarism-checker": "Plagiatspr\xFCfung kostenlos (2026) \u2014 Ohne Anmeldung",
     "word-to-pdf": "Word in PDF umwandeln kostenlos (2026) \u2014 Ohne Wasserzeichen",
     "merge-pdf": "PDF zusammenf\xFCgen kostenlos (2026) \u2014 Ohne Anmeldung"
@@ -22617,8 +22896,11 @@ var NATURAL_LOCALIZED_TITLES_2026 = {
     "video-compressor": "Comprimir Video Online Gratis (2026) \u2014 Sin Registro",
     "video-to-gif": "Convertir Video a GIF Gratis (2026) \u2014 Sin Marca de Agua",
     "gif-maker": "Creador de GIF Online Gratis (2026) \u2014 Sin Marca",
+    "gif-speed-changer": "Cambiar Velocidad de GIF Gratis (2026) \u2014 Sin Marca",
     "keyword-research-tool": "Herramienta Palabras Clave Gratis (2026) \u2014 Sin Registro",
     "seo-score-checker": "Comprobar Puntuaci\xF3n SEO Gratis (2026) \u2014 Auditor\xEDa",
+    "backlink-checker": "Ver Backlinks de una Web Gratis (2026) \u2014 Sin Registro",
+    "ai-detector": "Detector de IA Gratis (2026) \u2014 Sin Registro",
     "plagiarism-checker": "Detector de Plagio Gratis (2026) \u2014 Sin Registro",
     "word-to-pdf": "Convertir Word a PDF Gratis (2026) \u2014 Sin Marca",
     "merge-pdf": "Unir PDF Online Gratis (2026) \u2014 Sin Registro"
@@ -22626,10 +22908,23 @@ var NATURAL_LOCALIZED_TITLES_2026 = {
   pt: {
     "video-compressor": "Comprimir V\xEDdeo Online Gr\xE1tis (2026) \u2014 Sem Cadastro",
     "video-to-gif": "Converter V\xEDdeo para GIF Gr\xE1tis (2026) \u2014 Sem Marca",
+    "gif-speed-changer": "Mudar Velocidade de GIF Gr\xE1tis (2026) \u2014 Sem Marca",
     "keyword-research-tool": "Pesquisa de Palavras-Chave Gr\xE1tis (2026) \u2014 Sem Cadastro",
+    "backlink-checker": "Verificar Backlinks Gr\xE1tis (2026) \u2014 Sem Cadastro",
     "plagiarism-checker": "Detector de Pl\xE1gio Gr\xE1tis (2026) \u2014 Sem Cadastro",
     "word-to-pdf": "Converter Word para PDF Gr\xE1tis (2026) \u2014 Sem Marca",
     "merge-pdf": "Juntar PDF Online Gr\xE1tis (2026) \u2014 Sem Cadastro"
+  },
+  ru: {
+    "grayscale-pdf": "\u041A\u043E\u043D\u0432\u0435\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C PDF \u0432 \u0447\u0435\u0440\u043D\u043E-\u0431\u0435\u043B\u044B\u0439 \u043E\u043D\u043B\u0430\u0439\u043D (2026) \u2014 \u0411\u0435\u0441\u043F\u043B\u0430\u0442\u043D\u043E",
+    "backlink-checker": "\u041F\u0440\u043E\u0432\u0435\u0440\u043A\u0430 \u043E\u0431\u0440\u0430\u0442\u043D\u044B\u0445 \u0441\u0441\u044B\u043B\u043E\u043A \u043E\u043D\u043B\u0430\u0439\u043D (2026) \u2014 \u0411\u0435\u0441\u043F\u043B\u0430\u0442\u043D\u043E",
+    "gif-speed-changer": "\u0418\u0437\u043C\u0435\u043D\u0438\u0442\u044C \u0441\u043A\u043E\u0440\u043E\u0441\u0442\u044C GIF \u043E\u043D\u043B\u0430\u0439\u043D (2026) \u2014 \u0411\u0435\u0441\u043F\u043B\u0430\u0442\u043D\u043E",
+    "plagiarism-checker": "\u041F\u0440\u043E\u0432\u0435\u0440\u043A\u0430 \u043D\u0430 \u043F\u043B\u0430\u0433\u0438\u0430\u0442 \u043E\u043D\u043B\u0430\u0439\u043D (2026) \u2014 \u0411\u0435\u0441\u043F\u043B\u0430\u0442\u043D\u043E"
+  },
+  it: {
+    "backlink-checker": "Controllo Backlink Gratis (2026) \u2014 Senza Registrazione",
+    "seo-score-checker": "Test Punteggio SEO Gratis (2026) \u2014 Audit Istantaneo",
+    "gif-speed-changer": "Cambiare Velocit\xE0 GIF Gratis (2026) \u2014 Senza Filigrana"
   }
 };
 function isGscPriorityLang(lang) {
@@ -25489,6 +25784,386 @@ var TOOL_SLUG_ALIASES = {
 
 // src/studio/blog/blogIndex.ts
 var AUTO_GENERATED_BLOG_ENTRIES = [
+  {
+    "id": 31,
+    "slug": "how-to-convert-transparent-diagrams-from-pdf-to-png",
+    "category": "pdf",
+    "coverImage": "/blog-images/how-to-convert-transparent-diagrams-from-pdf-to-png.jpg",
+    "title": "How to Export Sharp Diagrams From PDF Slides as PNG",
+    "metaDescription": "How to Export Sharp Diagrams From PDF Slides as PNG. Use PDF to PNG online free with zero signup or watermarks\u2014Convert PDF pages into crisp lossless PNG image",
+    "summary": "Follow this clear browser-based guide to use PDF to PNG (export pdf diagrams png) cleanly in seconds\u2014no account registration, no watermarks, and automatic privacy.",
+    "mainToolSlug": "pdf-to-png",
+    "mainToolName": "PDF to PNG",
+    "relatedToolSlugs": [
+      "merge-pdf",
+      "split-pdf"
+    ],
+    "readMinutes": 5,
+    "updatedDate": "2026-12-24",
+    "publishedAt": "2026-12-24T17:58:59.654Z",
+    "isAutoGenerated": true
+  },
+  {
+    "id": 31,
+    "slug": "how-to-convert-academic-pdf-into-plain-notes-text",
+    "category": "pdf",
+    "coverImage": "/blog-images/how-to-convert-academic-pdf-into-plain-notes-text.jpg",
+    "title": "How to Convert Research Paper PDF Into Plain Study Notes",
+    "metaDescription": "How to Convert Research Paper PDF Into Plain Study Notes. Use PDF to Text online free with zero signup or watermarks\u2014Extract clean plain text from every page ",
+    "summary": "Follow this clear browser-based guide to use PDF to Text (extract research paper text) cleanly in seconds\u2014no account registration, no watermarks, and automatic privacy.",
+    "mainToolSlug": "pdf-to-text",
+    "mainToolName": "PDF to Text",
+    "relatedToolSlugs": [
+      "merge-pdf",
+      "split-pdf"
+    ],
+    "readMinutes": 5,
+    "updatedDate": "2026-12-24",
+    "publishedAt": "2026-12-24T11:00:02.655Z",
+    "isAutoGenerated": true
+  },
+  {
+    "id": 31,
+    "slug": "how-to-combine-id-card-photos-with-application-pdf",
+    "category": "pdf",
+    "coverImage": "/blog-images/how-to-combine-id-card-photos-with-application-pdf.jpg",
+    "title": "How to Combine ID Card Photos With Your Application PDF",
+    "metaDescription": "How to Combine ID Card Photos With Your Application PDF. Use Merge PDF + Images online free with zero signup or watermarks\u2014Combine PDF files together with JPG",
+    "summary": "Follow this clear browser-based guide to use Merge PDF + Images (combine id photo with pdf) cleanly in seconds\u2014no account registration, no watermarks, and automatic privacy.",
+    "mainToolSlug": "merge-pdf-images",
+    "mainToolName": "Merge PDF + Images",
+    "relatedToolSlugs": [
+      "merge-pdf",
+      "split-pdf"
+    ],
+    "readMinutes": 5,
+    "updatedDate": "2026-12-24",
+    "publishedAt": "2026-12-24T03:50:18.545Z",
+    "isAutoGenerated": true
+  },
+  {
+    "id": 31,
+    "slug": "how-to-add-headers-and-page-numbers-to-thesis-pdf",
+    "category": "pdf",
+    "coverImage": "/blog-images/how-to-add-headers-and-page-numbers-to-thesis-pdf.jpg",
+    "title": "How to Add Headers, Footers, and Page Numbers to Thesis PDF",
+    "metaDescription": "How to Add Headers, Footers, and Page Numbers to Thesis PDF. Use Add Header/Footer online free with zero signup or watermarks\u2014Insert custom top headers and bo",
+    "summary": "Follow this clear browser-based guide to use Add Header/Footer (add thesis headers pdf) cleanly in seconds\u2014no account registration, no watermarks, and automatic privacy.",
+    "mainToolSlug": "add-header-footer",
+    "mainToolName": "Add Header/Footer",
+    "relatedToolSlugs": [
+      "merge-pdf",
+      "split-pdf"
+    ],
+    "readMinutes": 5,
+    "updatedDate": "2026-12-23",
+    "publishedAt": "2026-12-23T23:53:24.246Z",
+    "isAutoGenerated": true
+  },
+  {
+    "id": 31,
+    "slug": "how-to-compare-two-updated-contracts-in-seconds",
+    "category": "pdf",
+    "coverImage": "/blog-images/how-to-compare-two-updated-contracts-in-seconds.jpg",
+    "title": "How to Spot Text Changes Between Two Contract PDFs",
+    "metaDescription": "How to Spot Text Changes Between Two Contract PDFs. Use Compare 2 PDFs online free with zero signup or watermarks\u2014Highlight added, removed, and matching text ",
+    "summary": "Follow this clear browser-based guide to use Compare 2 PDFs (compare two contract pdfs) cleanly in seconds\u2014no account registration, no watermarks, and automatic privacy.",
+    "mainToolSlug": "compare-2-pdfs",
+    "mainToolName": "Compare 2 PDFs",
+    "relatedToolSlugs": [
+      "merge-pdf",
+      "split-pdf"
+    ],
+    "readMinutes": 5,
+    "updatedDate": "2026-12-23",
+    "publishedAt": "2026-12-23T18:18:24.229Z",
+    "isAutoGenerated": true
+  },
+  {
+    "id": 31,
+    "slug": "how-to-split-large-pdf-under-5mb-for-whatsapp",
+    "category": "pdf",
+    "coverImage": "/blog-images/how-to-split-large-pdf-under-5mb-for-whatsapp.jpg",
+    "title": "How to Split a Large PDF Under 5MB for Easy Upload",
+    "metaDescription": "How to Split a Large PDF Under 5MB for Easy Upload. Use Split PDF by Size online free with zero signup or watermarks\u2014Divide large PDFs into smaller parts unde",
+    "summary": "Follow this clear browser-based guide to use Split PDF by Size (split pdf under 5mb) cleanly in seconds\u2014no account registration, no watermarks, and automatic privacy.",
+    "mainToolSlug": "split-pdf-by-size",
+    "mainToolName": "Split PDF by Size",
+    "relatedToolSlugs": [
+      "merge-pdf",
+      "split-pdf"
+    ],
+    "readMinutes": 5,
+    "updatedDate": "2026-12-23",
+    "publishedAt": "2026-12-23T11:00:50.651Z",
+    "isAutoGenerated": true
+  },
+  {
+    "id": 31,
+    "slug": "how-to-convert-invoice-html-template-to-pdf",
+    "category": "pdf",
+    "coverImage": "/blog-images/how-to-convert-invoice-html-template-to-pdf.jpg",
+    "title": "How to Convert Invoice HTML Templates to Clean PDF",
+    "metaDescription": "How to Convert Invoice HTML Templates to Clean PDF. Use HTML to PDF online free with zero signup or watermarks\u2014Convert an HTML file or pasted HTML markup into",
+    "summary": "Follow this clear browser-based guide to use HTML to PDF (convert invoice html pdf) cleanly in seconds\u2014no account registration, no watermarks, and automatic privacy.",
+    "mainToolSlug": "html-to-pdf",
+    "mainToolName": "HTML to PDF",
+    "relatedToolSlugs": [
+      "merge-pdf",
+      "split-pdf"
+    ],
+    "readMinutes": 5,
+    "updatedDate": "2026-12-23",
+    "publishedAt": "2026-12-23T03:50:25.856Z",
+    "isAutoGenerated": true
+  },
+  {
+    "id": 31,
+    "slug": "how-to-extract-photos-from-digital-brochure-pdf",
+    "category": "pdf",
+    "coverImage": "/blog-images/how-to-extract-photos-from-digital-brochure-pdf.jpg",
+    "title": "How to Save Original Photos From a Digital Brochure PDF",
+    "metaDescription": "How to Save Original Photos From a Digital Brochure PDF. Use Extract Images from PDF online free with zero signup or watermarks\u2014Pull embedded graphics and vis",
+    "summary": "Follow this clear browser-based guide to use Extract Images from PDF (download images inside pdf) cleanly in seconds\u2014no account registration, no watermarks, and automatic privacy.",
+    "mainToolSlug": "extract-images-pdf",
+    "mainToolName": "Extract Images from PDF",
+    "relatedToolSlugs": [
+      "merge-pdf",
+      "split-pdf"
+    ],
+    "readMinutes": 5,
+    "updatedDate": "2026-12-22",
+    "publishedAt": "2026-12-22T21:08:13.682Z",
+    "isAutoGenerated": true
+  },
+  {
+    "id": 31,
+    "slug": "how-to-add-draft-or-sample-stamp-across-multiple-pdfs",
+    "category": "pdf",
+    "coverImage": "/blog-images/how-to-add-draft-or-sample-stamp-across-multiple-pdfs.jpg",
+    "title": "How to Add a Draft Stamp Across Multiple PDFs at Once",
+    "metaDescription": "How to Add a Draft Stamp Across Multiple PDFs at Once. Use Add Watermark in Bulk online free with zero signup or watermarks\u2014Stamp a custom watermark across mu",
+    "summary": "Follow this clear browser-based guide to use Add Watermark in Bulk (bulk pdf draft watermark) cleanly in seconds\u2014no account registration, no watermarks, and automatic privacy.",
+    "mainToolSlug": "add-watermark-bulk",
+    "mainToolName": "Add Watermark in Bulk",
+    "relatedToolSlugs": [
+      "merge-pdf",
+      "split-pdf"
+    ],
+    "readMinutes": 5,
+    "updatedDate": "2026-12-22",
+    "publishedAt": "2026-12-22T15:21:53.335Z",
+    "isAutoGenerated": true
+  },
+  {
+    "id": 31,
+    "slug": "how-to-prevent-people-from-editing-your-signed-pdf",
+    "category": "pdf",
+    "coverImage": "/blog-images/how-to-prevent-people-from-editing-your-signed-pdf.jpg",
+    "title": "How to Lock Edits on Your Signed PDF Using Flattening",
+    "metaDescription": "How to Lock Edits on Your Signed PDF Using Flattening. Use Flatten PDF online free with zero signup or watermarks\u2014Lock form fields, checkboxes, and annotation",
+    "summary": "Follow this clear browser-based guide to use Flatten PDF (prevent pdf form edits) cleanly in seconds\u2014no account registration, no watermarks, and automatic privacy.",
+    "mainToolSlug": "flatten-pdf",
+    "mainToolName": "Flatten PDF",
+    "relatedToolSlugs": [
+      "merge-pdf",
+      "split-pdf"
+    ],
+    "readMinutes": 5,
+    "updatedDate": "2026-12-22",
+    "publishedAt": "2026-12-22T04:31:41.223Z",
+    "isAutoGenerated": true
+  },
+  {
+    "id": 31,
+    "slug": "how-to-print-pdf-in-black-and-white-to-save-toner",
+    "category": "pdf",
+    "coverImage": "/blog-images/how-to-print-pdf-in-black-and-white-to-save-toner.jpg",
+    "title": "How to Convert PDF to Grayscale Before Printing",
+    "metaDescription": "How to Convert PDF to Grayscale Before Printing. Use Grayscale PDF online free with zero signup or watermarks\u2014Convert color PDF pages into clean black-and-whi",
+    "summary": "Follow this clear browser-based guide to use Grayscale PDF (convert pdf grayscale print) cleanly in seconds\u2014no account registration, no watermarks, and automatic privacy.",
+    "mainToolSlug": "grayscale-pdf",
+    "mainToolName": "Grayscale PDF",
+    "relatedToolSlugs": [
+      "merge-pdf",
+      "split-pdf"
+    ],
+    "readMinutes": 5,
+    "updatedDate": "2026-12-21",
+    "publishedAt": "2026-12-21T20:29:40.103Z",
+    "isAutoGenerated": true
+  },
+  {
+    "id": 31,
+    "slug": "how-to-convert-scanned-notes-to-searchable-text",
+    "category": "pdf",
+    "coverImage": "/blog-images/how-to-convert-scanned-notes-to-searchable-text.jpg",
+    "title": "How to Turn Scanned Class Notes PDF Into Editable Text",
+    "metaDescription": "How to Turn Scanned Class Notes PDF Into Editable Text. Use OCR PDF online free with zero signup or watermarks\u2014Recognize and extract readable text from scanne",
+    "summary": "Follow this clear browser-based guide to use OCR PDF (ocr scanned notes pdf) cleanly in seconds\u2014no account registration, no watermarks, and automatic privacy.",
+    "mainToolSlug": "ocr-pdf",
+    "mainToolName": "OCR PDF",
+    "relatedToolSlugs": [
+      "merge-pdf",
+      "split-pdf"
+    ],
+    "readMinutes": 5,
+    "updatedDate": "2026-12-21",
+    "publishedAt": "2026-12-21T11:17:11.477Z",
+    "isAutoGenerated": true
+  },
+  {
+    "id": 31,
+    "slug": "how-to-save-pdf-page-as-high-resolution-jpg",
+    "category": "pdf",
+    "coverImage": "/blog-images/how-to-save-pdf-page-as-high-resolution-jpg.jpg",
+    "title": "How to Save One PDF Page as High-Resolution JPG",
+    "metaDescription": "How to Save One PDF Page as High-Resolution JPG. Use PDF to JPG online free with zero signup or watermarks\u2014Render PDF pages into high-resolution JPG images.",
+    "summary": "Follow this clear browser-based guide to use PDF to JPG (save pdf page as jpg) cleanly in seconds\u2014no account registration, no watermarks, and automatic privacy.",
+    "mainToolSlug": "pdf-to-jpg",
+    "mainToolName": "PDF to JPG",
+    "relatedToolSlugs": [
+      "merge-pdf",
+      "split-pdf"
+    ],
+    "readMinutes": 5,
+    "updatedDate": "2026-12-21",
+    "publishedAt": "2026-12-21T02:50:40.339Z",
+    "isAutoGenerated": true
+  },
+  {
+    "id": 31,
+    "slug": "how-to-split-ebook-pdf-into-chapters-free",
+    "category": "pdf",
+    "coverImage": "/blog-images/how-to-split-ebook-pdf-into-chapters-free.jpg",
+    "title": "How to Split an Ebook PDF Into Separate Chapters Free",
+    "metaDescription": "How to Split an Ebook PDF Into Separate Chapters Free. Use Split PDF online free with zero signup or watermarks\u2014Separate every PDF page into individual files ",
+    "summary": "Follow this clear browser-based guide to use Split PDF (split ebook pdf) cleanly in seconds\u2014no account registration, no watermarks, and automatic privacy.",
+    "mainToolSlug": "split-pdf",
+    "mainToolName": "Split PDF",
+    "relatedToolSlugs": [
+      "merge-pdf",
+      "compress-pdf"
+    ],
+    "readMinutes": 5,
+    "updatedDate": "2026-12-20",
+    "publishedAt": "2026-12-20T22:55:42.573Z",
+    "isAutoGenerated": true
+  },
+  {
+    "id": 31,
+    "slug": "how-to-convert-receipt-photos-into-expense-pdf",
+    "category": "pdf",
+    "coverImage": "/blog-images/how-to-convert-receipt-photos-into-expense-pdf.jpg",
+    "title": "How to Turn Phone Receipt Photos Into One Expense PDF",
+    "metaDescription": "How to Turn Phone Receipt Photos Into One Expense PDF. Use JPG to PDF online free with zero signup or watermarks\u2014Turn one or more JPG or PNG images into a PDF",
+    "summary": "Follow this clear browser-based guide to use JPG to PDF (jpg receipts to pdf) cleanly in seconds\u2014no account registration, no watermarks, and automatic privacy.",
+    "mainToolSlug": "jpg-to-pdf",
+    "mainToolName": "JPG to PDF",
+    "relatedToolSlugs": [
+      "merge-pdf",
+      "split-pdf"
+    ],
+    "readMinutes": 5,
+    "updatedDate": "2026-12-20",
+    "publishedAt": "2026-12-20T16:24:51.397Z",
+    "isAutoGenerated": true
+  },
+  {
+    "id": 31,
+    "slug": "how-to-lock-pdf-resume-before-sending-by-email",
+    "category": "pdf",
+    "coverImage": "/blog-images/how-to-lock-pdf-resume-before-sending-by-email.jpg",
+    "title": "How to Password Protect Sensitive PDFs Before Emailing",
+    "metaDescription": "How to Password Protect Sensitive PDFs Before Emailing. Use Protect PDF online free with zero signup or watermarks\u2014Add security metadata, owner lock stamp, an",
+    "summary": "Follow this clear browser-based guide to use Protect PDF (lock pdf before email) cleanly in seconds\u2014no account registration, no watermarks, and automatic privacy.",
+    "mainToolSlug": "protect-pdf",
+    "mainToolName": "Protect PDF",
+    "relatedToolSlugs": [
+      "merge-pdf",
+      "split-pdf"
+    ],
+    "readMinutes": 5,
+    "updatedDate": "2026-12-20",
+    "publishedAt": "2026-12-20T09:47:27.753Z",
+    "isAutoGenerated": true
+  },
+  {
+    "id": 31,
+    "slug": "how-to-combine-bank-statements-into-one-pdf",
+    "category": "pdf",
+    "coverImage": "/blog-images/how-to-combine-bank-statements-into-one-pdf.jpg",
+    "title": "How to Combine Multiple Bank Statements Into One PDF",
+    "metaDescription": "How to Combine Multiple Bank Statements Into One PDF. Use Merge PDF online free with zero signup or watermarks\u2014Combine multiple PDF files into a single docume",
+    "summary": "Follow this clear browser-based guide to use Merge PDF (merge bank statements pdf) cleanly in seconds\u2014no account registration, no watermarks, and automatic privacy.",
+    "mainToolSlug": "merge-pdf",
+    "mainToolName": "Merge PDF",
+    "relatedToolSlugs": [
+      "split-pdf",
+      "compress-pdf"
+    ],
+    "readMinutes": 5,
+    "updatedDate": "2026-12-20",
+    "publishedAt": "2026-12-20T02:32:04.191Z",
+    "isAutoGenerated": true
+  },
+  {
+    "id": 31,
+    "slug": "how-to-convert-pdf-invoices-to-editable-word-docx",
+    "category": "pdf",
+    "coverImage": "/blog-images/how-to-convert-pdf-invoices-to-editable-word-docx.jpg",
+    "title": "How to Convert PDF Invoices and Contracts Into Editable Word",
+    "metaDescription": "How to Convert PDF Invoices and Contracts Into Editable Word. Use PDF to Word online free with zero signup or watermarks\u2014Extract PDF text into an editable Wor",
+    "summary": "Follow this clear browser-based guide to use PDF to Word (convert pdf invoice word) cleanly in seconds\u2014no account registration, no watermarks, and automatic privacy.",
+    "mainToolSlug": "pdf-to-word",
+    "mainToolName": "PDF to Word",
+    "relatedToolSlugs": [
+      "merge-pdf",
+      "split-pdf"
+    ],
+    "readMinutes": 5,
+    "updatedDate": "2026-12-19",
+    "publishedAt": "2026-12-19T22:37:28.832Z",
+    "isAutoGenerated": true
+  },
+  {
+    "id": 31,
+    "slug": "how-to-add-text-to-pdf-without-adobe-acrobat",
+    "category": "pdf",
+    "coverImage": "/blog-images/how-to-add-text-to-pdf-without-adobe-acrobat.jpg",
+    "title": "How to Add Text to Any PDF Without Adobe Acrobat",
+    "metaDescription": "How to Add Text to Any PDF Without Adobe Acrobat. Use Edit PDF online free with zero signup or watermarks\u2014Add custom text notes, headers, or labels onto PDF p",
+    "summary": "Follow this clear browser-based guide to use Edit PDF (add text to pdf free) cleanly in seconds\u2014no account registration, no watermarks, and automatic privacy.",
+    "mainToolSlug": "edit-pdf",
+    "mainToolName": "Edit PDF",
+    "relatedToolSlugs": [
+      "merge-pdf",
+      "split-pdf"
+    ],
+    "readMinutes": 5,
+    "updatedDate": "2026-12-19",
+    "publishedAt": "2026-12-19T16:07:22.608Z",
+    "isAutoGenerated": true
+  },
+  {
+    "id": 31,
+    "slug": "how-to-fill-and-sign-job-offer-pdf-online",
+    "category": "pdf",
+    "coverImage": "/blog-images/how-to-fill-and-sign-job-offer-pdf-online.jpg",
+    "title": "How to Fill and Sign a Job Offer PDF Online Free",
+    "metaDescription": "How to Fill and Sign a Job Offer PDF Online Free. Use Sign PDF online free with zero signup or watermarks\u2014Draw or type your signature and stamp it onto a PDF.",
+    "summary": "Follow this clear browser-based guide to use Sign PDF (sign job offer pdf) cleanly in seconds\u2014no account registration, no watermarks, and automatic privacy.",
+    "mainToolSlug": "sign-pdf",
+    "mainToolName": "Sign PDF",
+    "relatedToolSlugs": [
+      "merge-pdf",
+      "split-pdf"
+    ],
+    "readMinutes": 5,
+    "updatedDate": "2026-12-19",
+    "publishedAt": "2026-12-19T09:42:58.208Z",
+    "isAutoGenerated": true
+  },
   {
     "id": 31,
     "slug": "how-to-delete-blank-pages-from-scanned-pdf",
