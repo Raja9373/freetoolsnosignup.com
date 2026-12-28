@@ -27507,10 +27507,10 @@ function renderSsrShell(lang, canonicalPath, mainInnerHtml) {
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-wrap items-center justify-between gap-4 text-xs">
       <span>\xA9 ${(/* @__PURE__ */ new Date()).getFullYear()} ${escapeHtml(ui.footerCopyright)}</span>
       <nav aria-label="Footer" class="flex flex-wrap gap-4">
-        <a href="${escapeHtml(buildLocalizedPath("/about", lang))}">${escapeHtml(ui.footerAbout)}</a>
-        <a href="${escapeHtml(buildLocalizedPath("/contact", lang))}">${escapeHtml(ui.footerContact)}</a>
-        <a href="${escapeHtml(buildLocalizedPath("/privacy", lang))}">${escapeHtml(ui.footerPrivacy)}</a>
-        <a href="${escapeHtml(buildLocalizedPath("/terms", lang))}">${escapeHtml(ui.footerTerms)}</a>
+        <a href="/about">${escapeHtml(ui.footerAbout)}</a>
+        <a href="/contact">${escapeHtml(ui.footerContact)}</a>
+        <a href="/privacy">${escapeHtml(ui.footerPrivacy)}</a>
+        <a href="/terms">${escapeHtml(ui.footerTerms)}</a>
       </nav>
     </div>
     <link rel="bookmark" href="${SITE_ORIGIN}${escapeHtml(canonicalPath)}" />
@@ -27673,17 +27673,93 @@ function renderHomeSsrBody(lang, canonicalPath, title, description) {
   </main>`;
   return renderSsrShell(lang, canonicalPath, mainHtml);
 }
-function renderStudioSsrBody(studioClean, lang, canonicalPath) {
+var TIER1_HUB_LOCALES = /* @__PURE__ */ new Set(["en", "uk", "de", "fr", "ja"]);
+var LOCALIZED_HUB_LABELS = {
+  fr: { calc: "Calculatrices en Ligne Gratuites", biz: "Outils Business et Factures", freeTag: "Gratuit en Ligne, Sans Inscription", toolsWord: "outils" },
+  de: { calc: "Kostenlose Online-Rechner", biz: "Business-Tools & Rechnungen", freeTag: "Kostenlos, Ohne Anmeldung", toolsWord: "Tools" },
+  uk: { calc: "\u0411\u0435\u0437\u043A\u043E\u0448\u0442\u043E\u0432\u043D\u0456 \u041E\u043D\u043B\u0430\u0439\u043D \u041A\u0430\u043B\u044C\u043A\u0443\u043B\u044F\u0442\u043E\u0440\u0438", biz: "\u0411\u0456\u0437\u043D\u0435\u0441 \u0406\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u0438 \u0442\u0430 \u0420\u0430\u0445\u0443\u043D\u043A\u0438", freeTag: "\u0411\u0435\u0437\u043A\u043E\u0448\u0442\u043E\u0432\u043D\u043E, \u0411\u0435\u0437 \u0420\u0435\u0454\u0441\u0442\u0440\u0430\u0446\u0456\u0457", toolsWord: "\u0456\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u0456\u0432" },
+  ja: { calc: "\u7121\u6599\u30AA\u30F3\u30E9\u30A4\u30F3\u8A08\u7B97\u30C4\u30FC\u30EB", biz: "\u7121\u6599\u30D3\u30B8\u30CD\u30B9\u30FB\u8ACB\u6C42\u66F8\u30C4\u30FC\u30EB", freeTag: "\u7121\u6599\u30AA\u30F3\u30E9\u30A4\u30F3\u30FB\u767B\u9332\u4E0D\u8981", toolsWord: "\u30C4\u30FC\u30EB" },
+  es: { calc: "Calculadoras Online Gratis", biz: "Herramientas de Negocios y Facturas", freeTag: "Gratis Online, Sin Registro", toolsWord: "herramientas" },
+  pt: { calc: "Calculadoras Online Gr\xE1tis", biz: "Ferramentas de Neg\xF3cios e Faturas", freeTag: "Gr\xE1tis Online, Sem Cadastro", toolsWord: "ferramentas" },
+  ru: { calc: "\u041E\u043D\u043B\u0430\u0439\u043D \u041A\u0430\u043B\u044C\u043A\u0443\u043B\u044F\u0442\u043E\u0440\u044B \u0411\u0435\u0441\u043F\u043B\u0430\u0442\u043D\u043E", biz: "\u0411\u0438\u0437\u043D\u0435\u0441 \u0418\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u044B \u0438 \u0421\u0447\u0435\u0442\u0430", freeTag: "\u0411\u0435\u0441\u043F\u043B\u0430\u0442\u043D\u043E, \u0411\u0435\u0437 \u0420\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u0438", toolsWord: "\u0438\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u043E\u0432" },
+  ar: { calc: "\u062D\u0627\u0633\u0628\u0627\u062A \u0623\u0648\u0646\u0644\u0627\u064A\u0646 \u0645\u062C\u0627\u0646\u064A\u0629", biz: "\u0623\u062F\u0648\u0627\u062A \u0627\u0644\u0623\u0639\u0645\u0627\u0644 \u0648\u0627\u0644\u0641\u0648\u0627\u062A\u064A\u0631 \u0627\u0644\u0645\u062C\u0627\u0646\u064A\u0629", freeTag: "\u0645\u062C\u0627\u0646\u064A \u0623\u0648\u0646\u0644\u0627\u064A\u0646 \u0628\u062F\u0648\u0646 \u062A\u0633\u062C\u064A\u0644", toolsWord: "\u0623\u062F\u0627\u0629" },
+  nl: { calc: "Gratis Online Calculators", biz: "Zakelijke Tools & Factuurmaker", freeTag: "Gratis Online, Zonder Registratie", toolsWord: "tools" },
+  pl: { calc: "Darmowe Kalkulatory Online", biz: "Narz\u0119dzia Biznesowe i Faktury", freeTag: "Za Darmo, Bez Rejestracji", toolsWord: "narz\u0119dzi" },
+  it: { calc: "Calcolatori Online Gratis", biz: "Strumenti Business e Fatture", freeTag: "Gratis Online, Senza Registrazione", toolsWord: "strumenti" },
+  tr: { calc: "\xDCcretsiz Online Hesap Makineleri", biz: "\u0130\u015Fletme Ara\xE7lar\u0131 ve Fatura Olu\u015Fturucu", freeTag: "\xDCcretsiz, Kay\u0131ts\u0131z", toolsWord: "ara\xE7" },
+  vi: { calc: "C\xF4ng C\u1EE5 T\xEDnh To\xE1n Mi\u1EC5n Ph\xED", biz: "C\xF4ng C\u1EE5 Kinh Doanh & H\xF3a \u0110\u01A1n", freeTag: "Mi\u1EC5n Ph\xED, Kh\xF4ng \u0110\u0103ng K\xFD", toolsWord: "c\xF4ng c\u1EE5" },
+  ko: { calc: "\uBB34\uB8CC \uC628\uB77C\uC778 \uACC4\uC0B0\uAE30 \uBAA8\uC74C", biz: "\uBB34\uB8CC \uBE44\uC988\uB2C8\uC2A4 \uBC0F \uC1A1\uC7A5 \uB3C4\uAD6C", freeTag: "\uBB34\uB8CC \uC628\uB77C\uC778, \uAC00\uC785 \uBD88\uD544\uC694", toolsWord: "\uAC1C \uB3C4\uAD6C" },
+  hi: { calc: "\u092E\u0941\u092B\u093C\u094D\u0924 \u0911\u0928\u0932\u093E\u0907\u0928 \u0915\u0948\u0932\u0915\u0941\u0932\u0947\u091F\u0930", biz: "\u092C\u093F\u091C\u093C\u0928\u0947\u0938 \u091F\u0942\u0932 \u0914\u0930 \u0907\u0928\u0935\u0949\u0907\u0938 \u092E\u0947\u0915\u0930", freeTag: "\u092E\u0941\u092B\u093C\u094D\u0924 \u0911\u0928\u0932\u093E\u0907\u0928, \u092C\u093F\u0928\u093E \u0938\u093E\u0907\u0928\u0905\u092A", toolsWord: "\u091F\u0942\u0932" },
+  id: { calc: "Kalkulator Online Gratis", biz: "Alat Bisnis & Generator Faktur", freeTag: "Gratis Online, Tanpa Daftar", toolsWord: "alat" },
+  th: { calc: "\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E04\u0E34\u0E14\u0E40\u0E25\u0E02\u0E2D\u0E2D\u0E19\u0E44\u0E25\u0E19\u0E4C\u0E1F\u0E23\u0E35", biz: "\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E21\u0E37\u0E2D\u0E18\u0E38\u0E23\u0E01\u0E34\u0E08\u0E41\u0E25\u0E30\u0E43\u0E1A\u0E41\u0E08\u0E49\u0E07\u0E2B\u0E19\u0E35\u0E49\u0E1F\u0E23\u0E35", freeTag: "\u0E1F\u0E23\u0E35\u0E2D\u0E2D\u0E19\u0E44\u0E25\u0E19\u0E4C \u0E44\u0E21\u0E48\u0E15\u0E49\u0E2D\u0E07\u0E2A\u0E21\u0E31\u0E04\u0E23", toolsWord: "\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E21\u0E37\u0E2D" },
+  cs: { calc: "Online Kalkula\u010Dky Zdarma", biz: "Obchodn\xED N\xE1stroje a Faktury", freeTag: "Zdarma, Bez Registrace", toolsWord: "n\xE1stroj\u016F" },
+  hu: { calc: "Ingyenes Online Kalkul\xE1torok", biz: "\xDCzleti Eszk\xF6z\xF6k \xE9s Sz\xE1mlak\xE9sz\xEDt\u0151", freeTag: "Ingyenes, Regisztr\xE1ci\xF3 N\xE9lk\xFCl", toolsWord: "eszk\xF6z" },
+  ro: { calc: "Calculatoare Online Gratuite", biz: "Instrumente Business \u0219i Facturi", freeTag: "Gratuit, F\u0103r\u0103 Cont", toolsWord: "instrumente" },
+  el: { calc: "\u0394\u03C9\u03C1\u03B5\u03AC\u03BD \u03A5\u03C0\u03BF\u03BB\u03BF\u03B3\u03B9\u03C3\u03C4\u03AD\u03C2 Online", biz: "\u0395\u03C1\u03B3\u03B1\u03BB\u03B5\u03AF\u03B1 \u0395\u03C0\u03B9\u03C7\u03B5\u03B9\u03C1\u03AE\u03C3\u03B5\u03C9\u03BD & \u03A4\u03B9\u03BC\u03BF\u03BB\u03BF\u03B3\u03AF\u03C9\u03BD", freeTag: "\u0394\u03C9\u03C1\u03B5\u03AC\u03BD, \u03A7\u03C9\u03C1\u03AF\u03C2 \u0395\u03B3\u03B3\u03C1\u03B1\u03C6\u03AE", toolsWord: "\u03B5\u03C1\u03B3\u03B1\u03BB\u03B5\u03AF\u03B1" },
+  he: { calc: "\u05DE\u05D7\u05E9\u05D1\u05D5\u05E0\u05D9\u05DD \u05D0\u05D5\u05E0\u05DC\u05D9\u05D9\u05DF \u05D7\u05D9\u05E0\u05DD", biz: "\u05DB\u05DC\u05D9 \u05E2\u05E1\u05E7\u05D9\u05DD \u05D5\u05D7\u05E9\u05D1\u05D5\u05E0\u05D9\u05D5\u05EA \u05D7\u05D9\u05E0\u05DD", freeTag: "\u05D7\u05D9\u05E0\u05DD \u05D0\u05D5\u05E0\u05DC\u05D9\u05D9\u05DF \u05DC\u05DC\u05D0 \u05D4\u05E8\u05E9\u05DE\u05D4", toolsWord: "\u05DB\u05DC\u05D9\u05DD" },
+  fa: { calc: "\u0645\u0627\u0634\u06CC\u0646\u200C\u062D\u0633\u0627\u0628\u200C\u0647\u0627\u06CC \u0622\u0646\u0644\u0627\u06CC\u0646 \u0631\u0627\u06CC\u06AF\u0627\u0646", biz: "\u0627\u0628\u0632\u0627\u0631\u0647\u0627\u06CC \u06A9\u0633\u0628\u200C\u0648\u06A9\u0627\u0631 \u0648 \u0641\u0627\u06A9\u062A\u0648\u0631 \u0631\u0627\u06CC\u06AF\u0627\u0646", freeTag: "\u0631\u0627\u06CC\u06AF\u0627\u0646 \u0628\u062F\u0648\u0646 \u062B\u0628\u062A\u200C\u0646\u0627\u0645", toolsWord: "\u0627\u0628\u0632\u0627\u0631" },
+  ur: { calc: "\u0645\u0641\u062A \u0622\u0646 \u0644\u0627\u0626\u0646 \u06A9\u06CC\u0644\u06A9\u0648\u0644\u06CC\u0679\u0631\u0632", biz: "\u0645\u0641\u062A \u0628\u0632\u0646\u0633 \u0627\u0648\u0631 \u0627\u0646\u0648\u0627\u0626\u0633 \u0679\u0648\u0644\u0632", freeTag: "\u0645\u0641\u062A \u0622\u0646 \u0644\u0627\u0626\u0646 \u0628\u063A\u06CC\u0631 \u0633\u0627\u0626\u0646 \u0627\u067E", toolsWord: "\u0679\u0648\u0644\u0632" },
+  tl: { calc: "Libreng Online Calculators", biz: "Libreng Business at Invoice Tools", freeTag: "Libre Online, Walang Signup", toolsWord: "mga tool" },
+  ms: { calc: "Kalkulator Dalam Talian Percuma", biz: "Alat Perniagaan & Invois Percuma", freeTag: "Percuma, Tanpa Daftar", toolsWord: "alat" },
+  sw: { calc: "Vikokotoo vya Bure Mtandaoni", biz: "Zana za Biashara na Ankara Bure", freeTag: "Bure Mtandaoni, Bila Usajili", toolsWord: "zana" },
+  ha: { calc: "Kalkuleta Kyauta Online", biz: "Kayan Aikin Kasuwanci Kyauta", freeTag: "Kyauta Online, Ba Rijista", toolsWord: "kayan aiki" },
+  am: { calc: "\u1290\u133B \u12A6\u1295\u120B\u12ED\u1295 \u12AB\u120D\u12A9\u120C\u1270\u122E\u127D", biz: "\u1290\u133B \u12E8\u1262\u12DD\u1290\u1235 \u12A5\u1293 \u12F0\u1228\u1230\u129D \u1218\u1233\u122A\u12EB\u12CE\u127D", freeTag: "\u1290\u133B \u12EB\u1208 \u121D\u12DD\u1308\u1263", toolsWord: "\u1218\u1233\u122A\u12EB\u12CE\u127D" },
+  bn: { calc: "\u09AC\u09BF\u09A8\u09BE\u09AE\u09C2\u09B2\u09CD\u09AF\u09C7 \u0985\u09A8\u09B2\u09BE\u0987\u09A8 \u0995\u09CD\u09AF\u09BE\u09B2\u0995\u09C1\u09B2\u09C7\u099F\u09B0", biz: "\u09AB\u09CD\u09B0\u09BF \u09AC\u09BF\u099C\u09A8\u09C7\u09B8 \u0993 \u0987\u09A8\u09AD\u09AF\u09BC\u09C7\u09B8 \u099F\u09C1\u09B2\u09B8", freeTag: "\u09AB\u09CD\u09B0\u09BF, \u09B8\u09BE\u0987\u09A8\u0986\u09AA \u099B\u09BE\u09A1\u09BC\u09BE", toolsWord: "\u099F\u09C1\u09B2\u09B8" },
+  ta: { calc: "\u0B87\u0BB2\u0BB5\u0B9A \u0B86\u0BA9\u0BCD\u0BB2\u0BC8\u0BA9\u0BCD \u0B95\u0BBE\u0BB2\u0BCD\u0B95\u0BC1\u0BB2\u0BC7\u0B9F\u0BCD\u0B9F\u0BB0\u0BCD\u0B95\u0BB3\u0BCD", biz: "\u0B87\u0BB2\u0BB5\u0B9A \u0BB5\u0BA3\u0BBF\u0B95\u0BAE\u0BCD & \u0BAA\u0BBF\u0BB2\u0BCD \u0B95\u0BB0\u0BC1\u0BB5\u0BBF\u0B95\u0BB3\u0BCD", freeTag: "\u0B87\u0BB2\u0BB5\u0B9A\u0BAE\u0BCD, \u0BAA\u0BA4\u0BBF\u0BB5\u0BC1 \u0B87\u0BB2\u0BCD\u0BB2\u0BC8", toolsWord: "\u0B95\u0BB0\u0BC1\u0BB5\u0BBF\u0B95\u0BB3\u0BCD" },
+  te: { calc: "\u0C09\u0C1A\u0C3F\u0C24 \u0C06\u0C28\u0C4D\u200C\u0C32\u0C48\u0C28\u0C4D \u0C15\u0C3E\u0C32\u0C3F\u0C15\u0C4D\u0C2F\u0C41\u0C32\u0C47\u0C1F\u0C30\u0C4D\u0C32\u0C41", biz: "\u0C09\u0C1A\u0C3F\u0C24 \u0C2C\u0C3F\u0C1C\u0C3F\u0C28\u0C46\u0C38\u0C4D & \u0C07\u0C28\u0C4D\u200C\u0C35\u0C3E\u0C2F\u0C3F\u0C38\u0C4D \u0C1F\u0C42\u0C32\u0C4D\u0C38\u0C4D", freeTag: "\u0C09\u0C1A\u0C3F\u0C24\u0C02, \u0C38\u0C48\u0C28\u0C4D\u0C05\u0C2A\u0C4D \u0C32\u0C47\u0C26\u0C41", toolsWord: "\u0C1F\u0C42\u0C32\u0C4D\u0C38\u0C4D" },
+  mr: { calc: "\u092E\u094B\u092B\u0924 \u0911\u0928\u0932\u093E\u0907\u0928 \u0915\u0945\u0932\u094D\u0915\u094D\u092F\u0941\u0932\u0947\u091F\u0930", biz: "\u092E\u094B\u092B\u0924 \u092C\u093F\u091D\u0928\u0947\u0938 \u0935 \u0907\u0928\u0935\u094D\u0939\u0949\u0907\u0938 \u0938\u093E\u0927\u0928\u0947", freeTag: "\u092E\u094B\u092B\u0924, \u0938\u093E\u0907\u0928\u0905\u092A \u0936\u093F\u0935\u093E\u092F", toolsWord: "\u0938\u093E\u0927\u0928\u0947" },
+  pa: { calc: "\u0A2E\u0A41\u0A2B\u0A3C\u0A24 \u0A14\u0A28\u0A32\u0A3E\u0A08\u0A28 \u0A15\u0A48\u0A32\u0A15\u0A41\u0A32\u0A47\u0A1F\u0A30", biz: "\u0A2E\u0A41\u0A2B\u0A3C\u0A24 \u0A2C\u0A3F\u0A1C\u0A3C\u0A28\u0A38 \u0A05\u0A24\u0A47 \u0A07\u0A28\u0A35\u0A4C\u0A07\u0A38 \u0A1F\u0A42\u0A32", freeTag: "\u0A2E\u0A41\u0A2B\u0A3C\u0A24, \u0A2C\u0A3F\u0A28\u0A3E\u0A02 \u0A38\u0A3E\u0A08\u0A28\u0A05\u0A2A", toolsWord: "\u0A1F\u0A42\u0A32" },
+  ne: { calc: "\u0928\u093F\u0903\u0936\u0941\u0932\u094D\u0915 \u0905\u0928\u0932\u093E\u0907\u0928 \u0915\u094D\u092F\u093E\u0932\u094D\u0915\u0941\u0932\u0947\u091F\u0930", biz: "\u0928\u093F\u0903\u0936\u0941\u0932\u094D\u0915 \u0935\u094D\u092F\u093E\u092A\u093E\u0930 \u0930 \u0907\u0928\u092D\u094D\u0935\u093E\u0907\u0938 \u091F\u0941\u0932", freeTag: "\u0928\u093F\u0903\u0936\u0941\u0932\u094D\u0915, \u0938\u093E\u0907\u0928\u0905\u092A \u092C\u093F\u0928\u093E", toolsWord: "\u091F\u0941\u0932" },
+  si: { calc: "\u0DB1\u0DDC\u0DB8\u0DD2\u0DBD\u0DDA \u0D94\u0DB1\u0DCA\u0DBD\u0DBA\u0DD2\u0DB1\u0DCA \u0D9C\u0DAB\u0D9A \u0DBA\u0DB1\u0DCA\u0DAD\u0DCA\u200D\u0DBB", biz: "\u0DB1\u0DDC\u0DB8\u0DD2\u0DBD\u0DDA \u0DC0\u0DCA\u200D\u0DBA\u0DCF\u0DB4\u0DCF\u0DBB\u0DD2\u0D9A \u0DC4\u0DCF \u0D89\u0DB1\u0DCA\u0DC0\u0DDC\u0DBA\u0DD2\u0DC3\u0DCA \u0DB8\u0DD9\u0DC0\u0DBD\u0DB8\u0DCA", freeTag: "\u0DB1\u0DDC\u0DB8\u0DD2\u0DBD\u0DDA, \u0DBD\u0DD2\u0DBA\u0DCF\u0DB4\u0DAF\u0DD2\u0D82\u0DA0\u0DD2\u0DBA \u0DB1\u0DD0\u0DAD", toolsWord: "\u0DB8\u0DD9\u0DC0\u0DBD\u0DB8\u0DCA" },
+  km: { calc: "\u1798\u17C9\u17B6\u179F\u17CA\u17B8\u1793\u1782\u17B7\u178F\u179B\u17C1\u1781\u17A2\u1793\u17A1\u17B6\u1789\u17A5\u178F\u1782\u17B7\u178F\u1790\u17D2\u179B\u17C3", biz: "\u17A7\u1794\u1780\u179A\u178E\u17CD\u17A2\u17B6\u1787\u17B8\u179C\u1780\u1798\u17D2\u1798 \u1793\u17B7\u1784\u179C\u17B7\u1780\u17D2\u1780\u1799\u1794\u178F\u17D2\u179A\u17A5\u178F\u1782\u17B7\u178F\u1790\u17D2\u179B\u17C3", freeTag: "\u17A5\u178F\u1782\u17B7\u178F\u1790\u17D2\u179B\u17C3 \u1782\u17D2\u1798\u17B6\u1793\u1780\u17B6\u179A\u1785\u17BB\u17C7\u1788\u17D2\u1798\u17C4\u17C7", toolsWord: "\u17A7\u1794\u1780\u179A\u178E\u17CD" },
+  lo: { calc: "\u0EC0\u0E84\u0EB7\u0EC8\u0EAD\u0E87\u0E84\u0EB4\u0E94\u0EC0\u0EA5\u0E81\u0EAD\u0EAD\u0E99\u0EC4\u0EA5\u0E99\u0ECC\u0E9F\u0EA3\u0EB5", biz: "\u0EC0\u0E84\u0EB7\u0EC8\u0EAD\u0E87\u0EA1\u0EB7\u0E97\u0EB8\u0EA5\u0EB0\u0E81\u0EB4\u0E94 \u0EC1\u0EA5\u0EB0 \u0EC3\u0E9A\u0EC1\u0E88\u0EC9\u0E87\u0EDC\u0EB5\u0EC9\u0E9F\u0EA3\u0EB5", freeTag: "\u0E9F\u0EA3\u0EB5 \u0E9A\u0ECD\u0EC8\u0E95\u0EC9\u0EAD\u0E87\u0EA5\u0EBB\u0E87\u0E97\u0EB0\u0E9A\u0EBD\u0E99", toolsWord: "\u0EC0\u0E84\u0EB7\u0EC8\u0EAD\u0E87\u0EA1\u0EB7" },
+  my: { calc: "\u1021\u1001\u1019\u1032\u1037 \u1021\u103D\u1014\u103A\u101C\u102D\u102F\u1004\u103A\u1038\u1002\u100F\u1014\u103A\u1038\u1010\u103D\u1000\u103A\u1005\u1000\u103A\u1019\u103B\u102C\u1038", biz: "\u1021\u1001\u1019\u1032\u1037 \u1005\u102E\u1038\u1015\u103D\u102C\u1038\u101B\u1031\u1038\u1014\u103E\u1004\u1037\u103A \u1015\u103C\u1031\u1005\u102C\u1000\u102D\u101B\u102D\u101A\u102C\u1019\u103B\u102C\u1038", freeTag: "\u1021\u1001\u1019\u1032\u1037 \u1021\u1000\u1031\u102C\u1004\u1037\u103A\u1019\u101C\u102D\u102F", toolsWord: "\u1000\u102D\u101B\u102D\u101A\u102C" }
+};
+function resolveLocalizedStudioSeo(studioClean, lang) {
   const catId = STUDIO_ALIAS_CATEGORY[studioClean] || "pdf";
   const catMeta = CATEGORY_BY_ID[catId] || CATEGORY_BY_ID.pdf;
   const tools = getToolsByCategory(catMeta.id);
+  const uiPack = getUiStrings(lang);
   const isTier1 = catMeta.id === "calculator" || catMeta.id === "business";
-  const hubCopy = isTier1 ? getTier1StudioHubCopy(catMeta.id, lang) : null;
-  const dir = isTier1 ? getHighValueFinanceDirectory(lang) : null;
+  const hasNativeTier1Hub = isTier1 && TIER1_HUB_LOCALES.has(lang);
+  if (hasNativeTier1Hub) {
+    const hubCopy = getTier1StudioHubCopy(catMeta.id, lang);
+    return {
+      catMeta,
+      tools,
+      isTier1: true,
+      hubCopy,
+      title: hubCopy.seoTitle,
+      description: hubCopy.metaDescription,
+      h1: hubCopy.h1,
+      subtitle: hubCopy.subtitle
+    };
+  }
+  const labelPack = LOCALIZED_HUB_LABELS[lang];
+  const baseHeading = lang === "en" ? catMeta.title : catMeta.id === "calculator" && labelPack ? labelPack.calc : catMeta.id === "business" && labelPack ? labelPack.biz : catMeta.title;
+  const freeSuffix = labelPack?.freeTag || "Free Online, No Signup";
+  const toolsWord = labelPack?.toolsWord || "Tools";
+  const title = lang === "en" ? `${catMeta.title} (${tools.length} Free Tools) \u2014 No Signup | freetoolsnosignup.com` : `${baseHeading} (${tools.length} ${toolsWord}) \u2014 ${freeSuffix}`;
+  const subtitle = lang === "en" ? catMeta.subtitle : uiPack.seoHomeDesc;
+  const description = lang === "en" ? catMeta.subtitle : `${baseHeading}: ${uiPack.seoHomeDesc}`;
+  return {
+    catMeta,
+    tools,
+    isTier1,
+    hubCopy: null,
+    title,
+    description,
+    h1: baseHeading,
+    subtitle
+  };
+}
+function renderStudioSsrBody(studioClean, lang, canonicalPath) {
+  const { tools, isTier1, hubCopy, h1, subtitle } = resolveLocalizedStudioSeo(studioClean, lang);
+  const dir = isTier1 && TIER1_HUB_LOCALES.has(lang) ? getHighValueFinanceDirectory(lang) : null;
   const mainHtml = `<main class="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 py-8">
     <section class="bg-[#0A1633] text-white rounded-2xl p-6 sm:p-8">
-      <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-white">${escapeHtml(hubCopy ? hubCopy.h1 : catMeta.title)}</h1>
-      <p class="mt-2 text-sm text-white/80">${escapeHtml(hubCopy ? hubCopy.subtitle : catMeta.subtitle)}</p>
+      <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-white">${escapeHtml(h1)}</h1>
+      <p class="mt-2 text-sm text-white/80">${escapeHtml(subtitle)}</p>
     </section>
     ${dir ? `<section class="mt-6 bg-white rounded-xl border border-[#0A1633]/12 p-5">
             <h2 class="font-display font-bold text-base text-[#0A1633]">${escapeHtml(dir.heading)}</h2>
@@ -27694,7 +27770,7 @@ function renderStudioSsrBody(studioClean, lang, canonicalPath) {
             </ul>
           </section>` : ""}
     <section class="mt-6 bg-white rounded-xl border border-[#0A1633]/12 p-5">
-      <h2 class="font-display font-bold text-lg text-[#0A1633]">${escapeHtml(catMeta.title)} (${tools.length} Tools)</h2>
+      <h2 class="font-display font-bold text-lg text-[#0A1633]">${escapeHtml(h1)} (${tools.length})</h2>
       <ul class="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
         ${tools.slice(0, 60).map(
     (tool) => `<li><a class="block p-3 rounded-lg border border-[#0A1633]/10 font-semibold text-[#0A1633]" href="${escapeHtml(buildLocalizedPath(`/tool/${tool.slug}`, lang))}">${escapeHtml(getTranslatedToolName(tool, lang))}</a></li>`
@@ -27932,26 +28008,14 @@ function evaluateSpaRoute(rawPathname, depth = 0) {
       return { status: 301, location: toCanonical(canonicalStudioBase) };
     }
     const canonicalPath = toCanonical(canonicalStudioBase);
-    if (canonicalStudioBase === "/calculator-studio" || canonicalStudioBase === "/business-studio") {
-      const hubCopy = getTier1StudioHubCopy(
-        canonicalStudioBase === "/calculator-studio" ? "calculator" : "business",
-        activeLang
-      );
-      return {
-        status: 200,
-        lang: activeLang,
-        canonicalPath,
-        hreflangBasePath: canonicalStudioBase,
-        title: hubCopy.seoTitle,
-        description: hubCopy.metaDescription,
-        ssrBodyHtml: renderStudioSsrBody(canonicalStudioBase, activeLang, canonicalPath)
-      };
-    }
+    const studioSeo = resolveLocalizedStudioSeo(canonicalStudioBase, activeLang);
     return {
       status: 200,
       lang: activeLang,
       canonicalPath,
       hreflangBasePath: canonicalStudioBase,
+      title: studioSeo.title,
+      description: studioSeo.description,
       ssrBodyHtml: renderStudioSsrBody(canonicalStudioBase, activeLang, canonicalPath)
     };
   }
@@ -27976,51 +28040,55 @@ function evaluateSpaRoute(rawPathname, depth = 0) {
     };
   }
   if (strippedPath === "/about" || strippedPath === "/about.html") {
-    if (strippedPath.endsWith(".html")) return { status: 301, location: toCanonical("/about") };
-    const canonicalPath = toCanonical("/about");
+    if (activeLang !== "en" || strippedPath.endsWith(".html")) return { status: 301, location: "/about" };
+    const desc = "Learn about freetoolsnosignup.com \u2014 free, privacy-first browser utilities for PDF, image, video, SEO, writing, business, and calculators with zero signup.";
     return {
       status: 200,
-      lang: activeLang,
-      canonicalPath,
-      hreflangBasePath: "/about",
-      title: `${uiPack.footerAbout} | freetoolsnosignup.com`,
-      ssrBodyHtml: renderGenericSsrBody(activeLang, canonicalPath, uiPack.footerAbout, uiPack.seoHomeDesc)
+      lang: "en",
+      canonicalPath: "/about",
+      hreflangBasePath: null,
+      title: "About Us | freetoolsnosignup.com",
+      description: desc,
+      ssrBodyHtml: renderGenericSsrBody("en", "/about", "About freetoolsnosignup.com", desc)
     };
   }
   if (strippedPath === "/contact" || strippedPath === "/contact.html") {
-    if (strippedPath.endsWith(".html")) return { status: 301, location: toCanonical("/contact") };
-    const canonicalPath = toCanonical("/contact");
+    if (activeLang !== "en" || strippedPath.endsWith(".html")) return { status: 301, location: "/contact" };
+    const desc = "Contact the freetoolsnosignup.com team for feedback, bug reports, feature requests, or partnership inquiries regarding our free browser tools.";
     return {
       status: 200,
-      lang: activeLang,
-      canonicalPath,
-      hreflangBasePath: "/contact",
-      title: `${uiPack.footerContact} | freetoolsnosignup.com`,
-      ssrBodyHtml: renderGenericSsrBody(activeLang, canonicalPath, uiPack.footerContact, uiPack.seoHomeDesc)
+      lang: "en",
+      canonicalPath: "/contact",
+      hreflangBasePath: null,
+      title: "Contact Us | freetoolsnosignup.com",
+      description: desc,
+      ssrBodyHtml: renderGenericSsrBody("en", "/contact", "Contact freetoolsnosignup.com", desc)
     };
   }
   if (strippedPath === "/privacy" || strippedPath === "/privacy.html" || strippedPath === "/privacy-policy") {
-    if (strippedPath !== "/privacy") return { status: 301, location: toCanonical("/privacy") };
-    const canonicalPath = toCanonical("/privacy");
+    if (activeLang !== "en" || strippedPath !== "/privacy") return { status: 301, location: "/privacy" };
+    const desc = "Privacy Policy for freetoolsnosignup.com. Most PDF, image, video, and calculator tools process files locally in your browser with zero uploads or accounts.";
     return {
       status: 200,
-      lang: activeLang,
-      canonicalPath,
-      hreflangBasePath: "/privacy",
-      title: `${uiPack.footerPrivacy} | freetoolsnosignup.com`,
-      ssrBodyHtml: renderGenericSsrBody(activeLang, canonicalPath, uiPack.footerPrivacy, uiPack.seoHomeDesc)
+      lang: "en",
+      canonicalPath: "/privacy",
+      hreflangBasePath: null,
+      title: "Privacy Policy | freetoolsnosignup.com",
+      description: desc,
+      ssrBodyHtml: renderGenericSsrBody("en", "/privacy", "Privacy Policy", desc)
     };
   }
   if (strippedPath === "/terms" || strippedPath === "/terms.html" || strippedPath === "/terms-of-service") {
-    if (strippedPath !== "/terms") return { status: 301, location: toCanonical("/terms") };
-    const canonicalPath = toCanonical("/terms");
+    if (activeLang !== "en" || strippedPath !== "/terms") return { status: 301, location: "/terms" };
+    const desc = "Terms of Service for freetoolsnosignup.com covering fair use of our free online browser utilities, client-side processing, and intellectual property.";
     return {
       status: 200,
-      lang: activeLang,
-      canonicalPath,
-      hreflangBasePath: "/terms",
-      title: `${uiPack.footerTerms} | freetoolsnosignup.com`,
-      ssrBodyHtml: renderGenericSsrBody(activeLang, canonicalPath, uiPack.footerTerms, uiPack.seoHomeDesc)
+      lang: "en",
+      canonicalPath: "/terms",
+      hreflangBasePath: null,
+      title: "Terms of Service | freetoolsnosignup.com",
+      description: desc,
+      ssrBodyHtml: renderGenericSsrBody("en", "/terms", "Terms of Service", desc)
     };
   }
   const countryMatch = strippedPath.match(/^\/country\/([a-z]{2})$/);

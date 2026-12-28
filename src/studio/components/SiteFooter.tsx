@@ -23,10 +23,10 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ lang, t, onNavigate }) =
 
   const links = [
     { label: t.navBlog, path: buildLocalizedPath('/blog', lang) },
-    { label: t.footerAbout, path: buildLocalizedPath('/about', lang) },
-    { label: t.footerContact, path: buildLocalizedPath('/contact', lang) },
-    { label: t.footerPrivacy, path: buildLocalizedPath('/privacy', lang) },
-    { label: t.footerTerms, path: buildLocalizedPath('/terms', lang) },
+    { label: t.footerAbout, path: '/about' },
+    { label: t.footerContact, path: '/contact' },
+    { label: t.footerPrivacy, path: '/privacy' },
+    { label: t.footerTerms, path: '/terms' },
   ];
 
   return (

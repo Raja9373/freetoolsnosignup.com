@@ -168,10 +168,10 @@ function renderSsrShell(lang: LangCode, canonicalPath: string, mainInnerHtml: st
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-wrap items-center justify-between gap-4 text-xs">
       <span>© ${new Date().getFullYear()} ${escapeHtml(ui.footerCopyright)}</span>
       <nav aria-label="Footer" class="flex flex-wrap gap-4">
-        <a href="${escapeHtml(buildLocalizedPath('/about', lang))}">${escapeHtml(ui.footerAbout)}</a>
-        <a href="${escapeHtml(buildLocalizedPath('/contact', lang))}">${escapeHtml(ui.footerContact)}</a>
-        <a href="${escapeHtml(buildLocalizedPath('/privacy', lang))}">${escapeHtml(ui.footerPrivacy)}</a>
-        <a href="${escapeHtml(buildLocalizedPath('/terms', lang))}">${escapeHtml(ui.footerTerms)}</a>
+        <a href="/about">${escapeHtml(ui.footerAbout)}</a>
+        <a href="/contact">${escapeHtml(ui.footerContact)}</a>
+        <a href="/privacy">${escapeHtml(ui.footerPrivacy)}</a>
+        <a href="/terms">${escapeHtml(ui.footerTerms)}</a>
       </nav>
     </div>
     <link rel="bookmark" href="${SITE_ORIGIN}${escapeHtml(canonicalPath)}" />
@@ -374,18 +374,110 @@ function renderHomeSsrBody(lang: LangCode, canonicalPath: string, title: string,
   return renderSsrShell(lang, canonicalPath, mainHtml);
 }
 
-function renderStudioSsrBody(studioClean: string, lang: LangCode, canonicalPath: string): string {
+const TIER1_HUB_LOCALES = new Set<string>(['en', 'uk', 'de', 'fr', 'ja']);
+
+const LOCALIZED_HUB_LABELS: Record<string, { calc: string; biz: string; freeTag: string; toolsWord: string }> = {
+  fr: { calc: 'Calculatrices en Ligne Gratuites', biz: 'Outils Business et Factures', freeTag: 'Gratuit en Ligne, Sans Inscription', toolsWord: 'outils' },
+  de: { calc: 'Kostenlose Online-Rechner', biz: 'Business-Tools & Rechnungen', freeTag: 'Kostenlos, Ohne Anmeldung', toolsWord: 'Tools' },
+  uk: { calc: 'Безкоштовні Онлайн Калькулятори', biz: 'Бізнес Інструменти та Рахунки', freeTag: 'Безкоштовно, Без Реєстрації', toolsWord: 'інструментів' },
+  ja: { calc: '無料オンライン計算ツール', biz: '無料ビジネス・請求書ツール', freeTag: '無料オンライン・登録不要', toolsWord: 'ツール' },
+  es: { calc: 'Calculadoras Online Gratis', biz: 'Herramientas de Negocios y Facturas', freeTag: 'Gratis Online, Sin Registro', toolsWord: 'herramientas' },
+  pt: { calc: 'Calculadoras Online Grátis', biz: 'Ferramentas de Negócios e Faturas', freeTag: 'Grátis Online, Sem Cadastro', toolsWord: 'ferramentas' },
+  ru: { calc: 'Онлайн Калькуляторы Бесплатно', biz: 'Бизнес Инструменты и Счета', freeTag: 'Бесплатно, Без Регистрации', toolsWord: 'инструментов' },
+  ar: { calc: 'حاسبات أونلاين مجانية', biz: 'أدوات الأعمال والفواتير المجانية', freeTag: 'مجاني أونلاين بدون تسجيل', toolsWord: 'أداة' },
+  nl: { calc: 'Gratis Online Calculators', biz: 'Zakelijke Tools & Factuurmaker', freeTag: 'Gratis Online, Zonder Registratie', toolsWord: 'tools' },
+  pl: { calc: 'Darmowe Kalkulatory Online', biz: 'Narzędzia Biznesowe i Faktury', freeTag: 'Za Darmo, Bez Rejestracji', toolsWord: 'narzędzi' },
+  it: { calc: 'Calcolatori Online Gratis', biz: 'Strumenti Business e Fatture', freeTag: 'Gratis Online, Senza Registrazione', toolsWord: 'strumenti' },
+  tr: { calc: 'Ücretsiz Online Hesap Makineleri', biz: 'İşletme Araçları ve Fatura Oluşturucu', freeTag: 'Ücretsiz, Kayıtsız', toolsWord: 'araç' },
+  vi: { calc: 'Công Cụ Tính Toán Miễn Phí', biz: 'Công Cụ Kinh Doanh & Hóa Đơn', freeTag: 'Miễn Phí, Không Đăng Ký', toolsWord: 'công cụ' },
+  ko: { calc: '무료 온라인 계산기 모음', biz: '무료 비즈니스 및 송장 도구', freeTag: '무료 온라인, 가입 불필요', toolsWord: '개 도구' },
+  hi: { calc: 'मुफ़्त ऑनलाइन कैलकुलेटर', biz: 'बिज़नेस टूल और इनवॉइस मेकर', freeTag: 'मुफ़्त ऑनलाइन, बिना साइनअप', toolsWord: 'टूल' },
+  id: { calc: 'Kalkulator Online Gratis', biz: 'Alat Bisnis & Generator Faktur', freeTag: 'Gratis Online, Tanpa Daftar', toolsWord: 'alat' },
+  th: { calc: 'เครื่องคิดเลขออนไลน์ฟรี', biz: 'เครื่องมือธุรกิจและใบแจ้งหนี้ฟรี', freeTag: 'ฟรีออนไลน์ ไม่ต้องสมัคร', toolsWord: 'เครื่องมือ' },
+  cs: { calc: 'Online Kalkulačky Zdarma', biz: 'Obchodní Nástroje a Faktury', freeTag: 'Zdarma, Bez Registrace', toolsWord: 'nástrojů' },
+  hu: { calc: 'Ingyenes Online Kalkulátorok', biz: 'Üzleti Eszközök és Számlakészítő', freeTag: 'Ingyenes, Regisztráció Nélkül', toolsWord: 'eszköz' },
+  ro: { calc: 'Calculatoare Online Gratuite', biz: 'Instrumente Business și Facturi', freeTag: 'Gratuit, Fără Cont', toolsWord: 'instrumente' },
+  el: { calc: 'Δωρεάν Υπολογιστές Online', biz: 'Εργαλεία Επιχειρήσεων & Τιμολογίων', freeTag: 'Δωρεάν, Χωρίς Εγγραφή', toolsWord: 'εργαλεία' },
+  he: { calc: 'מחשבונים אונליין חינם', biz: 'כלי עסקים וחשבוניות חינם', freeTag: 'חינם אונליין ללא הרשמה', toolsWord: 'כלים' },
+  fa: { calc: 'ماشین‌حساب‌های آنلاین رایگان', biz: 'ابزارهای کسب‌وکار و فاکتور رایگان', freeTag: 'رایگان بدون ثبت‌نام', toolsWord: 'ابزار' },
+  ur: { calc: 'مفت آن لائن کیلکولیٹرز', biz: 'مفت بزنس اور انوائس ٹولز', freeTag: 'مفت آن لائن بغیر سائن اپ', toolsWord: 'ٹولز' },
+  tl: { calc: 'Libreng Online Calculators', biz: 'Libreng Business at Invoice Tools', freeTag: 'Libre Online, Walang Signup', toolsWord: 'mga tool' },
+  ms: { calc: 'Kalkulator Dalam Talian Percuma', biz: 'Alat Perniagaan & Invois Percuma', freeTag: 'Percuma, Tanpa Daftar', toolsWord: 'alat' },
+  sw: { calc: 'Vikokotoo vya Bure Mtandaoni', biz: 'Zana za Biashara na Ankara Bure', freeTag: 'Bure Mtandaoni, Bila Usajili', toolsWord: 'zana' },
+  ha: { calc: 'Kalkuleta Kyauta Online', biz: 'Kayan Aikin Kasuwanci Kyauta', freeTag: 'Kyauta Online, Ba Rijista', toolsWord: 'kayan aiki' },
+  am: { calc: 'ነጻ ኦንላይን ካልኩሌተሮች', biz: 'ነጻ የቢዝነስ እና ደረሰኝ መሳሪያዎች', freeTag: 'ነጻ ያለ ምዝገባ', toolsWord: 'መሳሪያዎች' },
+  bn: { calc: 'বিনামূল্যে অনলাইন ক্যালকুলেটর', biz: 'ফ্রি বিজনেস ও ইনভয়েস টুলস', freeTag: 'ফ্রি, সাইনআপ ছাড়া', toolsWord: 'টুলস' },
+  ta: { calc: 'இலவச ஆன்லைன் கால்குலேட்டர்கள்', biz: 'இலவச வணிகம் & பில் கருவிகள்', freeTag: 'இலவசம், பதிவு இல்லை', toolsWord: 'கருவிகள்' },
+  te: { calc: 'ఉచిత ఆన్‌లైన్ కాలిక్యులేటర్లు', biz: 'ఉచిత బిజినెస్ & ఇన్‌వాయిస్ టూల్స్', freeTag: 'ఉచితం, సైన్అప్ లేదు', toolsWord: 'టూల్స్' },
+  mr: { calc: 'मोफत ऑनलाइन कॅल्क्युलेटर', biz: 'मोफत बिझनेस व इनव्हॉइस साधने', freeTag: 'मोफत, साइनअप शिवाय', toolsWord: 'साधने' },
+  pa: { calc: 'ਮੁਫ਼ਤ ਔਨਲਾਈਨ ਕੈਲਕੁਲੇਟਰ', biz: 'ਮੁਫ਼ਤ ਬਿਜ਼ਨਸ ਅਤੇ ਇਨਵੌਇਸ ਟੂਲ', freeTag: 'ਮੁਫ਼ਤ, ਬਿਨਾਂ ਸਾਈਨਅਪ', toolsWord: 'ਟੂਲ' },
+  ne: { calc: 'निःशुल्क अनलाइन क्याल्कुलेटर', biz: 'निःशुल्क व्यापार र इनभ्वाइस टुल', freeTag: 'निःशुल्क, साइनअप बिना', toolsWord: 'टुल' },
+  si: { calc: 'නොමිලේ ඔන්ලයින් ගණක යන්ත්‍ර', biz: 'නොමිලේ ව්‍යාපාරික හා ඉන්වොයිස් මෙවලම්', freeTag: 'නොමිලේ, ලියාපදිංචිය නැත', toolsWord: 'මෙවලම්' },
+  km: { calc: 'ម៉ាស៊ីនគិតលេខអនឡាញឥតគិតថ្លៃ', biz: 'ឧបករណ៍អាជីវកម្ម និងវិក្កយបត្រឥតគិតថ្លៃ', freeTag: 'ឥតគិតថ្លៃ គ្មានការចុះឈ្មោះ', toolsWord: 'ឧបករណ៍' },
+  lo: { calc: 'ເຄື່ອງຄິດເລກອອນໄລນ໌ຟຣີ', biz: 'ເຄື່ອງມືທຸລະກິດ ແລະ ໃບແຈ້ງໜີ້ຟຣີ', freeTag: 'ຟຣີ ບໍ່ຕ້ອງລົງທະບຽນ', toolsWord: 'ເຄື່ອງມື' },
+  my: { calc: 'အခမဲ့ အွန်လိုင်းဂဏန်းတွက်စက်များ', biz: 'အခမဲ့ စီးပွားရေးနှင့် ပြေစာကိရိယာများ', freeTag: 'အခမဲ့ အကောင့်မလို', toolsWord: 'ကိရိယာ' },
+};
+
+function resolveLocalizedStudioSeo(studioClean: string, lang: LangCode) {
   const catId = STUDIO_ALIAS_CATEGORY[studioClean] || 'pdf';
   const catMeta = CATEGORY_BY_ID[catId] || CATEGORY_BY_ID.pdf;
   const tools = getToolsByCategory(catMeta.id);
+  const uiPack = getUiStrings(lang);
   const isTier1 = catMeta.id === 'calculator' || catMeta.id === 'business';
-  const hubCopy = isTier1 ? getTier1StudioHubCopy(catMeta.id as 'calculator' | 'business', lang) : null;
-  const dir = isTier1 ? getHighValueFinanceDirectory(lang) : null;
+  const hasNativeTier1Hub = isTier1 && TIER1_HUB_LOCALES.has(lang);
+
+  if (hasNativeTier1Hub) {
+    const hubCopy = getTier1StudioHubCopy(catMeta.id as 'calculator' | 'business', lang);
+    return {
+      catMeta,
+      tools,
+      isTier1: true,
+      hubCopy,
+      title: hubCopy.seoTitle,
+      description: hubCopy.metaDescription,
+      h1: hubCopy.h1,
+      subtitle: hubCopy.subtitle,
+    };
+  }
+
+  const labelPack = LOCALIZED_HUB_LABELS[lang];
+  const baseHeading =
+    lang === 'en'
+      ? catMeta.title
+      : catMeta.id === 'calculator' && labelPack
+        ? labelPack.calc
+        : catMeta.id === 'business' && labelPack
+          ? labelPack.biz
+          : catMeta.title;
+  const freeSuffix = labelPack?.freeTag || 'Free Online, No Signup';
+  const toolsWord = labelPack?.toolsWord || 'Tools';
+  const title =
+    lang === 'en'
+      ? `${catMeta.title} (${tools.length} Free Tools) — No Signup | freetoolsnosignup.com`
+      : `${baseHeading} (${tools.length} ${toolsWord}) — ${freeSuffix}`;
+  const subtitle = lang === 'en' ? catMeta.subtitle : uiPack.seoHomeDesc;
+  const description = lang === 'en' ? catMeta.subtitle : `${baseHeading}: ${uiPack.seoHomeDesc}`;
+
+  return {
+    catMeta,
+    tools,
+    isTier1,
+    hubCopy: null,
+    title,
+    description,
+    h1: baseHeading,
+    subtitle,
+  };
+}
+
+function renderStudioSsrBody(studioClean: string, lang: LangCode, canonicalPath: string): string {
+  const { tools, isTier1, hubCopy, h1, subtitle } = resolveLocalizedStudioSeo(studioClean, lang);
+  const dir = isTier1 && TIER1_HUB_LOCALES.has(lang) ? getHighValueFinanceDirectory(lang) : null;
 
   const mainHtml = `<main class="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 py-8">
     <section class="bg-[#0A1633] text-white rounded-2xl p-6 sm:p-8">
-      <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-white">${escapeHtml(hubCopy ? hubCopy.h1 : catMeta.title)}</h1>
-      <p class="mt-2 text-sm text-white/80">${escapeHtml(hubCopy ? hubCopy.subtitle : catMeta.subtitle)}</p>
+      <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-white">${escapeHtml(h1)}</h1>
+      <p class="mt-2 text-sm text-white/80">${escapeHtml(subtitle)}</p>
     </section>
     ${
       dir
@@ -402,7 +494,7 @@ function renderStudioSsrBody(studioClean: string, lang: LangCode, canonicalPath:
         : ''
     }
     <section class="mt-6 bg-white rounded-xl border border-[#0A1633]/12 p-5">
-      <h2 class="font-display font-bold text-lg text-[#0A1633]">${escapeHtml(catMeta.title)} (${tools.length} Tools)</h2>
+      <h2 class="font-display font-bold text-lg text-[#0A1633]">${escapeHtml(h1)} (${tools.length})</h2>
       <ul class="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
         ${tools
           .slice(0, 60)
@@ -714,26 +806,14 @@ export function evaluateSpaRoute(rawPathname: string, depth = 0): EvaluatedSpaRo
       return { status: 301, location: toCanonical(canonicalStudioBase) };
     }
     const canonicalPath = toCanonical(canonicalStudioBase);
-    if (canonicalStudioBase === '/calculator-studio' || canonicalStudioBase === '/business-studio') {
-      const hubCopy = getTier1StudioHubCopy(
-        canonicalStudioBase === '/calculator-studio' ? 'calculator' : 'business',
-        activeLang,
-      );
-      return {
-        status: 200,
-        lang: activeLang,
-        canonicalPath,
-        hreflangBasePath: canonicalStudioBase,
-        title: hubCopy.seoTitle,
-        description: hubCopy.metaDescription,
-        ssrBodyHtml: renderStudioSsrBody(canonicalStudioBase, activeLang, canonicalPath),
-      };
-    }
+    const studioSeo = resolveLocalizedStudioSeo(canonicalStudioBase, activeLang);
     return {
       status: 200,
       lang: activeLang,
       canonicalPath,
       hreflangBasePath: canonicalStudioBase,
+      title: studioSeo.title,
+      description: studioSeo.description,
       ssrBodyHtml: renderStudioSsrBody(canonicalStudioBase, activeLang, canonicalPath),
     };
   }
@@ -760,54 +840,62 @@ export function evaluateSpaRoute(rawPathname: string, depth = 0): EvaluatedSpaRo
   }
 
   if (strippedPath === '/about' || strippedPath === '/about.html') {
-    if (strippedPath.endsWith('.html')) return { status: 301, location: toCanonical('/about') };
-    const canonicalPath = toCanonical('/about');
+    if (activeLang !== 'en' || strippedPath.endsWith('.html')) return { status: 301, location: '/about' };
+    const desc =
+      'Learn about freetoolsnosignup.com — free, privacy-first browser utilities for PDF, image, video, SEO, writing, business, and calculators with zero signup.';
     return {
       status: 200,
-      lang: activeLang,
-      canonicalPath,
-      hreflangBasePath: '/about',
-      title: `${uiPack.footerAbout} | freetoolsnosignup.com`,
-      ssrBodyHtml: renderGenericSsrBody(activeLang, canonicalPath, uiPack.footerAbout, uiPack.seoHomeDesc),
+      lang: 'en',
+      canonicalPath: '/about',
+      hreflangBasePath: null,
+      title: 'About Us | freetoolsnosignup.com',
+      description: desc,
+      ssrBodyHtml: renderGenericSsrBody('en', '/about', 'About freetoolsnosignup.com', desc),
     };
   }
 
   if (strippedPath === '/contact' || strippedPath === '/contact.html') {
-    if (strippedPath.endsWith('.html')) return { status: 301, location: toCanonical('/contact') };
-    const canonicalPath = toCanonical('/contact');
+    if (activeLang !== 'en' || strippedPath.endsWith('.html')) return { status: 301, location: '/contact' };
+    const desc =
+      'Contact the freetoolsnosignup.com team for feedback, bug reports, feature requests, or partnership inquiries regarding our free browser tools.';
     return {
       status: 200,
-      lang: activeLang,
-      canonicalPath,
-      hreflangBasePath: '/contact',
-      title: `${uiPack.footerContact} | freetoolsnosignup.com`,
-      ssrBodyHtml: renderGenericSsrBody(activeLang, canonicalPath, uiPack.footerContact, uiPack.seoHomeDesc),
+      lang: 'en',
+      canonicalPath: '/contact',
+      hreflangBasePath: null,
+      title: 'Contact Us | freetoolsnosignup.com',
+      description: desc,
+      ssrBodyHtml: renderGenericSsrBody('en', '/contact', 'Contact freetoolsnosignup.com', desc),
     };
   }
 
   if (strippedPath === '/privacy' || strippedPath === '/privacy.html' || strippedPath === '/privacy-policy') {
-    if (strippedPath !== '/privacy') return { status: 301, location: toCanonical('/privacy') };
-    const canonicalPath = toCanonical('/privacy');
+    if (activeLang !== 'en' || strippedPath !== '/privacy') return { status: 301, location: '/privacy' };
+    const desc =
+      'Privacy Policy for freetoolsnosignup.com. Most PDF, image, video, and calculator tools process files locally in your browser with zero uploads or accounts.';
     return {
       status: 200,
-      lang: activeLang,
-      canonicalPath,
-      hreflangBasePath: '/privacy',
-      title: `${uiPack.footerPrivacy} | freetoolsnosignup.com`,
-      ssrBodyHtml: renderGenericSsrBody(activeLang, canonicalPath, uiPack.footerPrivacy, uiPack.seoHomeDesc),
+      lang: 'en',
+      canonicalPath: '/privacy',
+      hreflangBasePath: null,
+      title: 'Privacy Policy | freetoolsnosignup.com',
+      description: desc,
+      ssrBodyHtml: renderGenericSsrBody('en', '/privacy', 'Privacy Policy', desc),
     };
   }
 
   if (strippedPath === '/terms' || strippedPath === '/terms.html' || strippedPath === '/terms-of-service') {
-    if (strippedPath !== '/terms') return { status: 301, location: toCanonical('/terms') };
-    const canonicalPath = toCanonical('/terms');
+    if (activeLang !== 'en' || strippedPath !== '/terms') return { status: 301, location: '/terms' };
+    const desc =
+      'Terms of Service for freetoolsnosignup.com covering fair use of our free online browser utilities, client-side processing, and intellectual property.';
     return {
       status: 200,
-      lang: activeLang,
-      canonicalPath,
-      hreflangBasePath: '/terms',
-      title: `${uiPack.footerTerms} | freetoolsnosignup.com`,
-      ssrBodyHtml: renderGenericSsrBody(activeLang, canonicalPath, uiPack.footerTerms, uiPack.seoHomeDesc),
+      lang: 'en',
+      canonicalPath: '/terms',
+      hreflangBasePath: null,
+      title: 'Terms of Service | freetoolsnosignup.com',
+      description: desc,
+      ssrBodyHtml: renderGenericSsrBody('en', '/terms', 'Terms of Service', desc),
     };
   }
 
