@@ -138,10 +138,24 @@ export type EvaluatedSpaRoute =
       isRegionalHub?: boolean;
       toolSchemaPayload?: object[];
       articleSchemaPayload?: object[];
+      pageSchemaPayload?: object[];
       ssrBodyHtml: string;
     }
   | { status: 301; location: string }
   | { status: 404 | 410 };
+
+function buildBreadcrumbSchema(items: Array<{ name: string; url: string }>): object {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((item, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: item.name,
+      item: item.url,
+    })),
+  };
+}
 
 function renderSsrShell(lang: LangCode, canonicalPath: string, mainInnerHtml: string): string {
   const ui = getUiStrings(lang);
@@ -652,6 +666,90 @@ function renderGenericSsrBody(lang: LangCode, canonicalPath: string, heading: st
   return renderSsrShell(lang, canonicalPath, mainHtml);
 }
 
+function renderTrustSsrBody(
+  page: 'about' | 'contact' | 'privacy' | 'terms',
+  canonicalPath: string,
+  heading: string,
+  summary: string,
+): string {
+  const sectionsByPage: Record<'about' | 'contact' | 'privacy' | 'terms', string> = {
+    about: `
+      <section>
+        <h2 class="font-display font-bold text-lg text-[#0A1633]">Platform Mission &amp; Architecture</h2>
+        <p class="mt-2 text-sm text-[#0A1633]/80 leading-relaxed">freetoolsnosignup.com provides ${VALID_TOOL_SLUGS.size} free browser-based utilities organized across 10 studios (PDF, Image, Video &amp; GIF, Audio, Writing &amp; SEO, Converter, Calculator, Developer, Business, and Fun) in 40 languages. Core document, image, video, audio, and calculator utilities process files locally inside your browser using HTML5 Canvas, WebAssembly, pdf-lib, Web Audio, and Web Crypto so no account, signup wall, or watermark is required.</p>
+      </section>
+      <section>
+        <h2 class="font-display font-bold text-lg text-[#0A1633]">Editorial Policy &amp; Accuracy Standards</h2>
+        <p class="mt-2 text-sm text-[#0A1633]/80 leading-relaxed">Every tool page and guide is reviewed against real browser behavior and standard mathematical formulas. Financial, tax, SEO, and text-analysis outputs are clearly presented as informational estimates rather than certified legal, financial, or medical advice. When browser APIs, regional tax rules, or search best practices change, we update the affected tool instructions and publish the revision date.</p>
+      </section>
+      <section>
+        <h2 class="font-display font-bold text-lg text-[#0A1633]">Ownership, Transparency &amp; Contact</h2>
+        <p class="mt-2 text-sm text-[#0A1633]/80 leading-relaxed">freetoolsnosignup.com is independently published by Alok Mohan Sharma and the freetoolsnosignup.com Editorial Team. The platform is kept free through non-intrusive display advertising (Google AdSense) clearly separated from tool controls. Questions, bug reports, or correction requests can be sent to <a class="text-[#1D4ED8] underline" href="mailto:hello@freetoolsnosignup.com">hello@freetoolsnosignup.com</a>.</p>
+      </section>`,
+    contact: `
+      <section>
+        <h2 class="font-display font-bold text-lg text-[#0A1633]">How to Reach Our Team</h2>
+        <p class="mt-2 text-sm text-[#0A1633]/80 leading-relaxed">Send tool feedback, bug reports, translation corrections, data privacy inquiries, or partnership questions directly to <a class="text-[#1D4ED8] underline" href="mailto:hello@freetoolsnosignup.com">hello@freetoolsnosignup.com</a> or use the interactive contact form on this page once loaded.</p>
+      </section>
+      <section>
+        <h2 class="font-display font-bold text-lg text-[#0A1633]">Helpful Details for Bug Reports</h2>
+        <ul class="mt-2 list-disc list-inside space-y-1.5 text-sm text-[#0A1633]/80">
+          <li>The tool URL (for example, <code>/tool/merge-pdf</code>) and selected language.</li>
+          <li>Your browser name and operating system (for example, Chrome on Android or Safari on macOS).</li>
+          <li>A brief summary of what happened and the expected result — never email confidential or sensitive files.</li>
+        </ul>
+      </section>`,
+    privacy: `
+      <section>
+        <h2 class="font-display font-bold text-lg text-[#0A1633]">Client-Side Processing &amp; Zero File Storage</h2>
+        <p class="mt-2 text-sm text-[#0A1633]/80 leading-relaxed">We do not require user accounts, passwords, or email registration to use any utility. Most PDF, image, video, GIF, audio, and calculator tools process data locally inside your browser memory. Temporary file buffers are released when you finish processing or close the browser tab.</p>
+      </section>
+      <section>
+        <h2 class="font-display font-bold text-lg text-[#0A1633]">Cookies, Local Preferences &amp; Advertising Disclosures</h2>
+        <p class="mt-2 text-sm text-[#0A1633]/80 leading-relaxed">We store minimal local preferences (such as language selection via <code>FTNS_LOCALE</code> and recent tool shortcuts) on your device. Third-party advertising partners, including Google AdSense (Publisher ID <code>pub-9048615701580913</code>), may use cookies to serve relevant ads based on visits to this and other websites. Users can manage personalized ad preferences at <a class="text-[#1D4ED8] underline" href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Google Ads Settings</a> or <a class="text-[#1D4ED8] underline" href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">aboutads.info</a>.</p>
+      </section>
+      <section>
+        <h2 class="font-display font-bold text-lg text-[#0A1633]">Privacy Rights &amp; Contact</h2>
+        <p class="mt-2 text-sm text-[#0A1633]/80 leading-relaxed">For GDPR, CCPA/CPRA, or general privacy questions, contact <a class="text-[#1D4ED8] underline" href="mailto:hello@freetoolsnosignup.com">hello@freetoolsnosignup.com</a>.</p>
+      </section>`,
+    terms: `
+      <section>
+        <h2 class="font-display font-bold text-lg text-[#0A1633]">Permitted Use &amp; Ownership</h2>
+        <p class="mt-2 text-sm text-[#0A1633]/80 leading-relaxed">All ${VALID_TOOL_SLUGS.size} tools across our 10 studios are provided free of charge for personal, educational, and commercial workflows without signup. You retain full ownership and copyright of files and text you process and must hold the legal right to edit or convert any submitted media.</p>
+      </section>
+      <section>
+        <h2 class="font-display font-bold text-lg text-[#0A1633]">Informational Output Disclaimers</h2>
+        <p class="mt-2 text-sm text-[#0A1633]/80 leading-relaxed">Financial calculators, tax estimators, ATS resume scores, SEO checks, and AI/plagiarism heuristics are provided &ldquo;as is&rdquo; for informational purposes only and do not constitute certified legal, financial, tax, or academic integrity rulings. Synthetic test generators must not be used for fraud or unauthorized account creation.</p>
+      </section>
+      <section>
+        <h2 class="font-display font-bold text-lg text-[#0A1633]">Fair Usage &amp; Policy Updates</h2>
+        <p class="mt-2 text-sm text-[#0A1633]/80 leading-relaxed">Do not run abusive automated scrapers or denial-of-service traffic against our CDN or endpoints. We may revise these Terms periodically. Questions may be directed to <a class="text-[#1D4ED8] underline" href="mailto:hello@freetoolsnosignup.com">hello@freetoolsnosignup.com</a>.</p>
+      </section>`,
+  };
+
+  const mainHtml = `<main class="flex-1 max-w-4xl mx-auto w-full px-4 sm:px-6 py-8">
+    <nav aria-label="Breadcrumb" class="text-xs text-[#0A1633]/65 mb-4">
+      <a href="/">Home</a> / <span>${escapeHtml(heading)}</span>
+    </nav>
+    <article class="bg-white rounded-2xl border border-[#0A1633]/12 p-6 sm:p-8 space-y-6">
+      <header class="border-b border-[#0A1633]/10 pb-4">
+        <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-[#0A1633]">${escapeHtml(heading)}</h1>
+        <p class="mt-2 text-sm text-[#0A1633]/80 leading-relaxed">${escapeHtml(summary)}</p>
+        <p class="mt-2 text-xs text-[#0A1633]/60">Last updated: December 2026 · Canonical URL: ${SITE_ORIGIN}${escapeHtml(canonicalPath)}</p>
+      </header>
+      ${sectionsByPage[page]}
+      <nav aria-label="Trust and policy pages" class="pt-4 border-t border-[#0A1633]/10 flex flex-wrap gap-4 text-xs font-semibold text-[#1D4ED8]">
+        <a href="/about">About Us</a>
+        <a href="/contact">Contact Us</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms of Service</a>
+        <a href="/blog">How-To Guides</a>
+      </nav>
+    </article>
+  </main>`;
+  return renderSsrShell('en', canonicalPath, mainHtml);
+}
+
 export function evaluateSpaRoute(rawPathname: string, depth = 0): EvaluatedSpaRoute {
   const preClean = (rawPathname.split('?')[0].split('#')[0] || '/').toLowerCase();
   const rawClean = preClean.replace(/\/{2,}/g, '/');
@@ -806,7 +904,22 @@ export function evaluateSpaRoute(rawPathname: string, depth = 0): EvaluatedSpaRo
       return { status: 301, location: toCanonical(canonicalStudioBase) };
     }
     const canonicalPath = toCanonical(canonicalStudioBase);
+    const canonicalFull = `${SITE_ORIGIN}${canonicalPath}`;
     const studioSeo = resolveLocalizedStudioSeo(canonicalStudioBase, activeLang);
+    const pageSchemaPayload = [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: studioSeo.h1,
+        description: studioSeo.description,
+        url: canonicalFull,
+        inLanguage: activeLang,
+      },
+      buildBreadcrumbSchema([
+        { name: 'Home', url: `${SITE_ORIGIN}${buildLocalizedPath('/', activeLang)}` },
+        { name: studioSeo.h1, url: canonicalFull },
+      ]),
+    ];
     return {
       status: 200,
       lang: activeLang,
@@ -814,6 +927,7 @@ export function evaluateSpaRoute(rawPathname: string, depth = 0): EvaluatedSpaRo
       hreflangBasePath: canonicalStudioBase,
       title: studioSeo.title,
       description: studioSeo.description,
+      pageSchemaPayload,
       ssrBodyHtml: renderStudioSsrBody(canonicalStudioBase, activeLang, canonicalPath),
     };
   }
@@ -823,6 +937,21 @@ export function evaluateSpaRoute(rawPathname: string, depth = 0): EvaluatedSpaRo
       return { status: 301, location: toCanonical('/blog') };
     }
     const canonicalPath = toCanonical('/blog');
+    const canonicalFull = `${SITE_ORIGIN}${canonicalPath}`;
+    const pageSchemaPayload = [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: uiPack.navBlog,
+        description: uiPack.seoHomeDesc,
+        url: canonicalFull,
+        inLanguage: activeLang,
+      },
+      buildBreadcrumbSchema([
+        { name: 'Home', url: `${SITE_ORIGIN}${buildLocalizedPath('/', activeLang)}` },
+        { name: uiPack.navBlog, url: canonicalFull },
+      ]),
+    ];
     return {
       status: 200,
       lang: activeLang,
@@ -830,6 +959,7 @@ export function evaluateSpaRoute(rawPathname: string, depth = 0): EvaluatedSpaRo
       hreflangBasePath: '/blog',
       title: `${uiPack.navBlog} — freetoolsnosignup.com`,
       description: uiPack.seoHomeDesc,
+      pageSchemaPayload,
       ssrBodyHtml: renderBlogIndexSsrBody(
         activeLang,
         canonicalPath,
@@ -842,7 +972,21 @@ export function evaluateSpaRoute(rawPathname: string, depth = 0): EvaluatedSpaRo
   if (strippedPath === '/about' || strippedPath === '/about.html') {
     if (activeLang !== 'en' || strippedPath.endsWith('.html')) return { status: 301, location: '/about' };
     const desc =
-      'Learn about freetoolsnosignup.com — free, privacy-first browser utilities for PDF, image, video, SEO, writing, business, and calculators with zero signup.';
+      'Learn about freetoolsnosignup.com — 820+ free, privacy-first browser utilities across 10 studios with editorial standards, zero signup, and transparent monetization.';
+    const pageSchemaPayload = [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'AboutPage',
+        name: 'About freetoolsnosignup.com',
+        description: desc,
+        url: `${SITE_ORIGIN}/about`,
+        inLanguage: 'en',
+      },
+      buildBreadcrumbSchema([
+        { name: 'Home', url: `${SITE_ORIGIN}/` },
+        { name: 'About Us', url: `${SITE_ORIGIN}/about` },
+      ]),
+    ];
     return {
       status: 200,
       lang: 'en',
@@ -850,14 +994,29 @@ export function evaluateSpaRoute(rawPathname: string, depth = 0): EvaluatedSpaRo
       hreflangBasePath: null,
       title: 'About Us | freetoolsnosignup.com',
       description: desc,
-      ssrBodyHtml: renderGenericSsrBody('en', '/about', 'About freetoolsnosignup.com', desc),
+      pageSchemaPayload,
+      ssrBodyHtml: renderTrustSsrBody('about', '/about', 'About freetoolsnosignup.com', desc),
     };
   }
 
   if (strippedPath === '/contact' || strippedPath === '/contact.html') {
     if (activeLang !== 'en' || strippedPath.endsWith('.html')) return { status: 301, location: '/contact' };
     const desc =
-      'Contact the freetoolsnosignup.com team for feedback, bug reports, feature requests, or partnership inquiries regarding our free browser tools.';
+      'Contact the freetoolsnosignup.com team for feedback, bug reports, translation improvements, or partnership inquiries regarding our 820+ free browser tools.';
+    const pageSchemaPayload = [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'ContactPage',
+        name: 'Contact freetoolsnosignup.com',
+        description: desc,
+        url: `${SITE_ORIGIN}/contact`,
+        inLanguage: 'en',
+      },
+      buildBreadcrumbSchema([
+        { name: 'Home', url: `${SITE_ORIGIN}/` },
+        { name: 'Contact Us', url: `${SITE_ORIGIN}/contact` },
+      ]),
+    ];
     return {
       status: 200,
       lang: 'en',
@@ -865,7 +1024,8 @@ export function evaluateSpaRoute(rawPathname: string, depth = 0): EvaluatedSpaRo
       hreflangBasePath: null,
       title: 'Contact Us | freetoolsnosignup.com',
       description: desc,
-      ssrBodyHtml: renderGenericSsrBody('en', '/contact', 'Contact freetoolsnosignup.com', desc),
+      pageSchemaPayload,
+      ssrBodyHtml: renderTrustSsrBody('contact', '/contact', 'Contact freetoolsnosignup.com', desc),
     };
   }
 
@@ -873,6 +1033,20 @@ export function evaluateSpaRoute(rawPathname: string, depth = 0): EvaluatedSpaRo
     if (activeLang !== 'en' || strippedPath !== '/privacy') return { status: 301, location: '/privacy' };
     const desc =
       'Privacy Policy for freetoolsnosignup.com. Most PDF, image, video, and calculator tools process files locally in your browser with zero uploads or accounts.';
+    const pageSchemaPayload = [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: 'Privacy Policy — freetoolsnosignup.com',
+        description: desc,
+        url: `${SITE_ORIGIN}/privacy`,
+        inLanguage: 'en',
+      },
+      buildBreadcrumbSchema([
+        { name: 'Home', url: `${SITE_ORIGIN}/` },
+        { name: 'Privacy Policy', url: `${SITE_ORIGIN}/privacy` },
+      ]),
+    ];
     return {
       status: 200,
       lang: 'en',
@@ -880,14 +1054,29 @@ export function evaluateSpaRoute(rawPathname: string, depth = 0): EvaluatedSpaRo
       hreflangBasePath: null,
       title: 'Privacy Policy | freetoolsnosignup.com',
       description: desc,
-      ssrBodyHtml: renderGenericSsrBody('en', '/privacy', 'Privacy Policy', desc),
+      pageSchemaPayload,
+      ssrBodyHtml: renderTrustSsrBody('privacy', '/privacy', 'Privacy Policy', desc),
     };
   }
 
   if (strippedPath === '/terms' || strippedPath === '/terms.html' || strippedPath === '/terms-of-service') {
     if (activeLang !== 'en' || strippedPath !== '/terms') return { status: 301, location: '/terms' };
     const desc =
-      'Terms of Service for freetoolsnosignup.com covering fair use of our free online browser utilities, client-side processing, and intellectual property.';
+      'Terms of Service for freetoolsnosignup.com covering fair use of our 820+ free online browser utilities, client-side processing, and disclaimers.';
+    const pageSchemaPayload = [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: 'Terms of Service — freetoolsnosignup.com',
+        description: desc,
+        url: `${SITE_ORIGIN}/terms`,
+        inLanguage: 'en',
+      },
+      buildBreadcrumbSchema([
+        { name: 'Home', url: `${SITE_ORIGIN}/` },
+        { name: 'Terms of Service', url: `${SITE_ORIGIN}/terms` },
+      ]),
+    ];
     return {
       status: 200,
       lang: 'en',
@@ -895,7 +1084,8 @@ export function evaluateSpaRoute(rawPathname: string, depth = 0): EvaluatedSpaRo
       hreflangBasePath: null,
       title: 'Terms of Service | freetoolsnosignup.com',
       description: desc,
-      ssrBodyHtml: renderGenericSsrBody('en', '/terms', 'Terms of Service', desc),
+      pageSchemaPayload,
+      ssrBodyHtml: renderTrustSsrBody('terms', '/terms', 'Terms of Service', desc),
     };
   }
 
@@ -930,12 +1120,28 @@ export function evaluateSpaRoute(rawPathname: string, depth = 0): EvaluatedSpaRo
               datePublished: article.publishedAt || article.updatedDate,
               inLanguage: activeLang,
               mainEntityOfPage: canonicalFull,
+              author: {
+                '@type': 'Organization',
+                name: 'freetoolsnosignup.com Editorial Team',
+                url: `${SITE_ORIGIN}/about`,
+              },
               publisher: {
                 '@type': 'Organization',
                 name: 'freetoolsnosignup.com',
                 url: `${SITE_ORIGIN}/`,
+                logo: {
+                  '@type': 'ImageObject',
+                  url: `${SITE_ORIGIN}/og-image.png`,
+                  width: 1200,
+                  height: 630,
+                },
               },
             },
+            buildBreadcrumbSchema([
+              { name: 'Home', url: `${SITE_ORIGIN}${buildLocalizedPath('/', activeLang)}` },
+              { name: uiPack.navBlog, url: `${SITE_ORIGIN}${buildLocalizedPath('/blog', activeLang)}` },
+              { name: activeLang === 'en' ? article.title : meta.h1, url: canonicalFull },
+            ]),
             ...(mainToolSeo && mainToolSeo.faqs.length > 0
               ? [
                   {
@@ -1006,7 +1212,20 @@ export function evaluateSpaRoute(rawPathname: string, depth = 0): EvaluatedSpaRo
     const localToolName = getTranslatedToolName(toolObj, activeLang);
     const canonicalPath = toCanonical(`/tool/${resolved}`);
     const canonicalFull = `${SITE_ORIGIN}${canonicalPath}`;
+    const studioCat =
+      CATEGORY_BY_ID[
+        toolObj.studio === 'gif'
+          ? 'video'
+          : toolObj.studio === 'notion'
+            ? 'business'
+            : (toolObj.studio as CategoryId)
+      ] || CATEGORY_BY_ID.pdf;
     const toolSchemaPayload = [
+      buildBreadcrumbSchema([
+        { name: 'Home', url: `${SITE_ORIGIN}${buildLocalizedPath('/', activeLang)}` },
+        { name: studioCat.title, url: `${SITE_ORIGIN}${buildLocalizedPath(studioCat.path, activeLang)}` },
+        { name: localToolName, url: canonicalFull },
+      ]),
       {
         '@context': 'https://schema.org',
         '@type': 'SoftwareApplication',
@@ -1183,6 +1402,25 @@ export function injectSsrSeoHtml(
   }
 
   const safeJsonStringify = (obj: unknown) => JSON.stringify(obj).replace(/</g, '\\u003c');
+  const organizationSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'freetoolsnosignup.com',
+    url: `${SITE_ORIGIN}/`,
+    logo: {
+      '@type': 'ImageObject',
+      url: `${SITE_ORIGIN}/og-image.png`,
+      width: 1200,
+      height: 630,
+    },
+    email: 'hello@freetoolsnosignup.com',
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'customer support',
+      email: 'hello@freetoolsnosignup.com',
+      url: `${SITE_ORIGIN}/contact`,
+    },
+  };
   const websiteSchema = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
@@ -1198,7 +1436,7 @@ export function injectSsrSeoHtml(
   const defaultAppSchema = {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
-    name: evaluated.title || 'freetoolsnosignup.com — 511 Free Online Tools',
+    name: evaluated.title || 'freetoolsnosignup.com — 820+ Free Online Tools',
     applicationCategory: 'UtilitiesApplication',
     operatingSystem: 'Any',
     url: canonicalFull,
@@ -1216,17 +1454,22 @@ export function injectSsrSeoHtml(
   if (evaluated.toolSchemaPayload) {
     html = html.replace(
       /<script id="ftns-jsonld" type="application\/ld\+json">[\s\S]*?<\/script>/,
-      `<script id="ftns-jsonld" type="application/ld+json">${safeJsonStringify([websiteSchema])}</script>\n    <script id="ftns-tool-schema" type="application/ld+json">${safeJsonStringify(evaluated.toolSchemaPayload)}</script>`,
+      `<script id="ftns-jsonld" type="application/ld+json">${safeJsonStringify([organizationSchema, websiteSchema])}</script>\n    <script id="ftns-tool-schema" type="application/ld+json">${safeJsonStringify(evaluated.toolSchemaPayload)}</script>`,
     );
   } else if (evaluated.articleSchemaPayload) {
     html = html.replace(
       /<script id="ftns-jsonld" type="application\/ld\+json">[\s\S]*?<\/script>/,
-      `<script id="ftns-jsonld" type="application/ld+json">${safeJsonStringify([websiteSchema])}</script>\n    <script id="ftns-article-schema" type="application/ld+json">${safeJsonStringify(evaluated.articleSchemaPayload)}</script>`,
+      `<script id="ftns-jsonld" type="application/ld+json">${safeJsonStringify([organizationSchema, websiteSchema])}</script>\n    <script id="ftns-article-schema" type="application/ld+json">${safeJsonStringify(evaluated.articleSchemaPayload)}</script>`,
+    );
+  } else if (evaluated.pageSchemaPayload) {
+    html = html.replace(
+      /<script id="ftns-jsonld" type="application\/ld\+json">[\s\S]*?<\/script>/,
+      `<script id="ftns-jsonld" type="application/ld+json">${safeJsonStringify([organizationSchema, websiteSchema, ...evaluated.pageSchemaPayload])}</script>`,
     );
   } else {
     html = html.replace(
       /<script id="ftns-jsonld" type="application\/ld\+json">[\s\S]*?<\/script>/,
-      `<script id="ftns-jsonld" type="application/ld+json">${safeJsonStringify([websiteSchema, defaultAppSchema])}</script>`,
+      `<script id="ftns-jsonld" type="application/ld+json">${safeJsonStringify([organizationSchema, websiteSchema, defaultAppSchema])}</script>`,
     );
   }
 

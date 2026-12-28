@@ -1,0 +1,33 @@
+# freetoolsnosignup.com
+
+> Free, privacy-first browser-based utility platform with 820+ tools across 10 studios in 40 languages. No account, no signup, no watermark.
+
+## Key Facts
+- Canonical origin: https://www.freetoolsnosignup.com/
+- Architecture: Client-side browser processing (HTML5 Canvas, WebAssembly, pdf-lib, Web Audio, Web Crypto) so user files remain on the user's device for local utilities.
+- Total active unique tools: 823 (cataloged in 10 primary studio hubs)
+- Total published blog guides: 94
+- Languages: 40 locales (default English at `/`, localized prefixes such as `/es/`, `/fr/`, `/de/`, `/ja/`, `/pt/`, `/ru/`, `/vi/`, `/ar/`, `/hi/`)
+
+## Primary Studio Hubs
+- [PDF Studio](https://www.freetoolsnosignup.com/pdf-studio): Merge, split, compress, sign, grayscale, OCR, and convert PDF documents.
+- [Image Studio](https://www.freetoolsnosignup.com/image-studio): Resize, compress, convert, crop, and edit images locally.
+- [Video & GIF Studio](https://www.freetoolsnosignup.com/video-studio): GIF maker, GIF compressor, GIF to MP4, video compressor, trimmer, reverser, and screen recorder.
+- [Audio Studio](https://www.freetoolsnosignup.com/audio-studio): Browser-based audio trimming, conversion, and editing utilities.
+- [Writing & SEO Studio](https://www.freetoolsnosignup.com/writing-studio): Keyword research, SEO score checker, backlink checker, SERP checker, plagiarism checker, grammar checker, paraphrase tool, and word counter.
+- [Converter Studio](https://www.freetoolsnosignup.com/converter-studio): Document, unit, data format, and file converters.
+- [Calculator Studio](https://www.freetoolsnosignup.com/calculator-studio): EMI loan, mortgage, SIP, salary, tax/GST, and freelance rate calculators.
+- [Developer Studio](https://www.freetoolsnosignup.com/dev-studio): JSON, Base64, regex, QR, barcode, robots.txt, and sitemap generators.
+- [Business Studio](https://www.freetoolsnosignup.com/business-studio): Invoice generator, salary slip generator, global tax ID checker, and business templates.
+- [Fun Studio](https://www.freetoolsnosignup.com/fun-studio): Random pickers, decision wheels, and quick utilities.
+
+## Guides & Trust Pages
+- [Blog & How-To Guides](https://www.freetoolsnosignup.com/blog)
+- [About](https://www.freetoolsnosignup.com/about)
+- [Contact](https://www.freetoolsnosignup.com/contact)
+- [Privacy Policy](https://www.freetoolsnosignup.com/privacy)
+- [Terms of Service](https://www.freetoolsnosignup.com/terms)
+- [Sitemap Index](https://www.freetoolsnosignup.com/sitemap-index.xml)
+
+## Contact
+- Support: hello@freetoolsnosignup.com

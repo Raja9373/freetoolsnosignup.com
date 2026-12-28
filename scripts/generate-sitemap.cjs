@@ -293,19 +293,40 @@ function renderEntryXml(item) {
   return xml;
 }
 
-const MAX_CHUNK_URLS = 3000;
+const MAX_CHUNK_URLS = 10000;
+const MAX_CHUNK_BYTES = Math.floor(4.6 * 1024 * 1024); // strictly under 5MB uncompressed
+const XML_HEADER = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n`;
+const XML_FOOTER = `</urlset>\n`;
+const BASE_OVERHEAD_BYTES = Buffer.byteLength(XML_HEADER + XML_FOOTER, 'utf8');
+
 const chunkFiles = [];
-for (let i = 0, part = 1; i < uniqueEntries.length; i += MAX_CHUNK_URLS, part++) {
-  const slice = uniqueEntries.slice(i, i + MAX_CHUNK_URLS);
-  const filename = `sitemap-${part}.xml`;
-  let chunkXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n`;
-  for (const item of slice) {
-    chunkXml += renderEntryXml(item);
-  }
-  chunkXml += `</urlset>\n`;
+let currentUrls = [];
+let currentBytes = BASE_OVERHEAD_BYTES;
+let part = 1;
+
+function flushChunk() {
+  if (currentUrls.length === 0) return;
+  const filename = `sitemap-${part++}.xml`;
+  const chunkXml = XML_HEADER + currentUrls.join('') + XML_FOOTER;
   fs.writeFileSync(path.join(publicDir, filename), chunkXml, 'utf-8');
   chunkFiles.push(filename);
+  currentUrls = [];
+  currentBytes = BASE_OVERHEAD_BYTES;
 }
+
+for (const item of uniqueEntries) {
+  const entryXml = renderEntryXml(item);
+  const entryBytes = Buffer.byteLength(entryXml, 'utf8');
+  if (
+    currentUrls.length > 0 &&
+    (currentUrls.length >= MAX_CHUNK_URLS || currentBytes + entryBytes > MAX_CHUNK_BYTES)
+  ) {
+    flushChunk();
+  }
+  currentUrls.push(entryXml);
+  currentBytes += entryBytes;
+}
+flushChunk();
 
 let sitemapIndexXml = `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
 for (const filename of chunkFiles) {
